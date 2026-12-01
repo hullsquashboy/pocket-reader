@@ -1,0 +1,40 @@
+POCKET READER - putting it online so you can install it on every device
+=======================================================================
+
+These files are the Pocket Reader app. Put them on a free GitHub Pages website once,
+then install the app from that website on your iPhone, iPad, Android phone and PC.
+Your books never go online - they stay on each device.
+
+1. Make a free GitHub account at https://github.com/signup (skip if you have one).
+
+2. Make a place for the app:
+   - Click the "+" at the top right, then "New repository".
+   - Repository name:  pocket-reader
+   - Choose "Public" (GitHub Pages is free for public ones; only the app is in it, not your books).
+   - Click "Create repository".
+
+3. Upload the app:
+   - On the new page click "uploading an existing file".
+   - Drag in ALL the files from this folder (index.html, sw.js, manifest.webmanifest and the icon-*.png files).
+     (This text file can be left out.)
+   - Click "Commit changes".
+
+4. Switch the website on:
+   - Click "Settings" (top of the repository), then "Pages" on the left.
+   - Under "Branch" choose "main" and "/ (root)", then "Save".
+   - After a minute or two the page shows your address, like:
+       https://YOUR-NAME.github.io/pocket-reader/
+
+5. Install it on each device by opening that address:
+   - iPhone / iPad (Safari): tap the Share button, then "Add to Home Screen".
+   - Android (Chrome): tap the menu (three dots), then "Install app" or "Add to Home screen".
+   - Windows (Edge or Chrome): click the install icon at the right of the address bar,
+     or the menu, then "Apps" > "Install this site as an app". It then appears in the Start menu.
+
+6. Open the installed app and add your book (Add a ZIP), as before.
+   Once it has opened once, it works with no internet connection.
+
+UPDATES
+When you get a new index.html, open the repository on GitHub, click "Add file" > "Upload files",
+drag in the new index.html and commit. Each device picks up the new version the next time
+it opens the app while online. Your books, bookmarks and highlights are kept.
