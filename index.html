@@ -82,6 +82,8 @@ main{flex:1;position:relative;overflow:hidden}
 #page h1{font-size:1.6em}#page h2{font-size:1.35em}#page h3{font-size:1.15em}
 #page img{max-width:100%;height:auto}
 #page a{color:light-dark(#1a4fb5,#8fb4ff);text-decoration:none}
+#page a[data-chip]{display:inline-block;padding:.08em .5em;margin:.14em .1em;border-radius:6px;line-height:1.3;white-space:nowrap;text-indent:0}
+@media (hover:hover){#page a[data-chip][href]:hover{text-decoration:none;filter:brightness(1.08)}}
 body.night #page a{color:#8fb4ff}body.paper #page a,body.sepia #page a{color:#1a4fb5}
 @media (hover:hover){#page a[href]:hover{text-decoration:underline;text-underline-offset:.18em}}
 #page a span{text-decoration-color:transparent}
@@ -406,6 +408,8 @@ function decodeHtml(buf){
   const u8 = new Uint8Array(buf);
   if (u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);
   if (u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
+  // A page that is really UTF-8 (even if it says otherwise) is read as UTF-8, so ’ and – never turn into â€™ and â€“
+  if (u8.some(b => b > 127)) { try { return new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch(e){} }
   const head = new TextDecoder('windows-1252').decode(u8.subarray(0, 4096));
   const m = head.match(/charset\s*=\s*["']?([\w:-]+)/i);
   try { return new TextDecoder(m ? m[1].toLowerCase() : 'utf-8').decode(buf); } catch(e){ return new TextDecoder('utf-8').decode(buf); }
@@ -469,6 +473,34 @@ function applyWordSpacing(root, rules){
 }
 function clean(root, dark, keepFont, rules){
   const spacing = rules ? applyWordSpacing(root, rules) : [];
+  // Rows of coloured "button" links side by side (e.g. the Bible book names on the Contents page) become
+  // neat buttons that wrap between books, never in the middle of a name. Single coloured links inside
+  // ordinary text (highlighted words, footnote letters) are left exactly as they are.
+  const chipBg = a => {
+    const own = a.style.backgroundColor;
+    if (own && own !== 'transparent') return own;
+    const sp = [...a.querySelectorAll('span[style*="background"]')].map(x => x.style.backgroundColor).filter(c => c && c !== 'transparent');
+    return sp[0] || '';
+  };
+  const blank = n => n && n.nodeType === 3 && !n.nodeValue.replace(/[\s\u00a0]/g, '');
+  const nextLink = a => { let n = a.nextSibling; while (blank(n)) n = n.nextSibling; return n && n.nodeType === 1 && n.tagName === 'A' ? n : null; };
+  const seenChip = new Set();
+  for (const a of root.querySelectorAll('a')){
+    if (seenChip.has(a) || !chipBg(a)) continue;
+    const run = [a]; let n = nextLink(a);
+    while (n && chipBg(n)) { run.push(n); n = nextLink(n); }
+    run.forEach(x => seenChip.add(x));
+    if (run.length < 3) continue;
+    for (const x of run){
+      const spans = [...x.querySelectorAll('span[style*="background"]')];
+      x.dataset.chip = '1'; x.style.backgroundColor = chipBg(x);
+      spans.forEach(y => { y.style.background = ''; y.style.backgroundColor = ''; });
+      const tn = textNodes(x).filter(t => t.nodeValue.replace(/[\s\u00a0]/g, ''));
+      if (tn.length) { tn[0].nodeValue = tn[0].nodeValue.replace(/^[\s\u00a0]+/, ''); const l = tn[tn.length - 1]; l.nodeValue = l.nodeValue.replace(/[\s\u00a0]+$/, ''); }
+      textNodes(x).forEach(t => { if (!t.nodeValue.replace(/[\s\u00a0]/g, '') && !tn.includes(t)) t.nodeValue = ''; });
+      if (x !== run[run.length - 1] && x.nextSibling && x.nextSibling.nodeType === 1) x.after(root.ownerDocument.createTextNode(' '));
+    }
+  }
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT); const cm = [];
   while (tw.nextNode()) cm.push(tw.currentNode); cm.forEach(c => c.remove());
   root.querySelectorAll('script,style,meta,link,title,xml,iframe,object,embed,form').forEach(n => n.remove());
