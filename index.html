@@ -631,17 +631,20 @@ function applyWordSpacing(root, rules){
 // their web address wherever they appear and aren't already linked. Spaces and non-breaking spaces match alike.
 function applyWebLinks(root, list){
   if (!list.length) return;
+  list = [...list].sort((x, y) => String(y.text).length - String(x.text).length);   // longest first, so "w18.05 19 ¶8-9" wins over "w18.05 19"
   const sp = /[\s\u00a0]/;
   const build = () => {
     const nodes = textNodes(root), map = []; let norm = '', prevSpace = false;
     for (const n of nodes) { const v = n.nodeValue; for (let i = 0; i < v.length; i++) { const isSp = sp.test(v[i]); if (isSp && prevSpace) continue; norm += isSp ? ' ' : v[i]; map.push([n, i]); prevSpace = isSp; } }
     return {norm, map};
   };
+  // the page's text is gathered once and only again after a link is made, so a long list of links stays quick
+  let cur = build();
   for (const link of list){
-    const want = String(link.text).replace(/[\s\u00a0]+/g, ' ').trim(); if (!want) continue;
+    const want = String(link.text).replace(/[\s\u00a0]+/g, ' ').trim(); if (!want || !cur.norm.includes(want)) continue;
     let from = 0;
     for (let guard = 0; guard < 500; guard++){
-      const {norm, map} = build();
+      const {norm, map} = cur;
       const at = norm.indexOf(want, from); if (at < 0) break;
       from = at + want.length;
       const segs = new Map();
@@ -654,6 +657,7 @@ function applyWebLinks(root, list){
         if (++k === segs.size) el.dataset.web = '1'; else el.dataset.webpart = '1';
         t.replaceWith(el); el.append(t);
       }
+      cur = build();
     }
   }
 }
@@ -1664,6 +1668,7 @@ $('#srvList').addEventListener('click', e => { const b = e.target.closest('[data
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['1.9', 'Watchtower and Awake! references linked by the builder open the article on wol.jw.org; pages with many web links open faster.'],
   ['1.8', 'Read aloud; keep the screen on; enlarge pictures and wide tables; a page beside the page on wide screens; books from an address or your NAS, with one-tap updates.'],
   ['1.7', 'Library shows when each book was made and when it was added to this device.'],
   ['1.6', 'About and Help (Aa menu, library screen, or F1).'],
@@ -1751,7 +1756,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.8', APP_DATE = '2 December 2026';
+const APP_VERSION = '1.9', APP_DATE = '2 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
