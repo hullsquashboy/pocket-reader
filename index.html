@@ -112,6 +112,11 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
 .mkio input{position:absolute;width:1px;height:1px;opacity:0}
 #hlPop{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:flex;gap:6px;background:var(--ink);color:var(--bg);padding:6px;border-radius:14px;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 #hlPop[hidden]{display:none}
+#findBar{position:absolute;top:8px;right:max(10px,2vw);z-index:9;display:flex;align-items:center;gap:2px;background:var(--bar);border:1px solid var(--rule);border-radius:12px;padding:2px 4px 2px 12px;box-shadow:0 6px 20px rgb(0 0 0 / .18);font-size:14px;max-width:calc(100% - 20px)}
+#findBar[hidden]{display:none}
+@media (max-width:520px){#tBack,#tFwd{display:none}}
+#fbText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px;font-variant-numeric:tabular-nums}
+#findBar button{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
 #pv{position:fixed;z-index:30;display:flex;flex-direction:column;max-height:min(55vh,480px);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 34px rgb(0 0 0 / .25);overflow:hidden;color:var(--ink)}
 #pv[hidden]{display:none}
 .pvh{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 14px;border-bottom:1px solid var(--rule);background:var(--bar);font:600 14px "Source Sans 3",sans-serif}
@@ -157,6 +162,8 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
 <div class="bar" id="topbar">
   <button id="bLib" aria-label="Library" title="Library"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v16M8 4v16M12 5l5 15M17 4h3v16h-3z"/></svg></button>
   <h1 id="ttl">Pocket Bible Reader</h1>
+  <button id="tBack" aria-label="Back" title="Back one step (Backspace)" hidden disabled><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <button id="tFwd" aria-label="Forward" title="Forward one step (Alt+Right)" hidden disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <button id="bHome" aria-label="Home (start page)" title="Home (start page)" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button>
   <button id="bMark" aria-label="Bookmarks and highlights" title="Bookmarks and highlights" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
   <button id="bToc" aria-label="Contents" title="Contents" hidden><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
@@ -179,6 +186,7 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
   <section class="view" id="rd" hidden>
     <article id="page"></article>
   </section>
+  <div id="findBar" hidden><span id="fbText"></span><button id="fbPrev" aria-label="Previous match" title="Previous match (Shift+F3)"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button id="fbNext" aria-label="Next match" title="Next match (F3)"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button id="fbList" title="Show all matches">All</button><button id="fbX" aria-label="Close find">✕</button></div>
   <div id="toast" role="status" hidden></div>
   <div id="pv" hidden role="dialog" aria-label="Verse preview"><div class="pvh"><span id="pvT"></span><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
   <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button></div>
@@ -191,7 +199,9 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
   <aside class="panel" id="pFind" hidden aria-label="Search">
     <header><h3>Search this book</h3><button class="x" aria-label="Close">✕</button></header>
     <div class="pb"><form class="srch" id="fSrch"><input id="q" type="search" placeholder="Word or phrase" enterkeyhint="search"><button type="submit">Find</button></form>
-    <div class="scope"><label><input type="radio" name="scope" value="page" checked> This page</label><label><input type="radio" name="scope" value="book"> Whole book</label></div>
+    <div class="scope"><label><input type="radio" name="scope" value="page"> This page</label><label><input type="radio" name="scope" value="book" checked> Whole book</label></div>
+    <div class="scope"><label><input type="checkbox" id="qCase"> Match case</label></div>
+    <p class="note">Find goes to the next match from where you are reading. Then use ◀ ▶ in the find bar (or F3 / Shift+F3) to step through them all, like iSilo.</p>
     <p class="note" id="sInfo"></p><ul class="lst" id="hits"></ul></div>
   </aside>
   <aside class="panel" id="pMarks" hidden aria-label="Bookmarks and highlights">
@@ -667,7 +677,7 @@ async function openBook(id, page){
   B.opened = Date.now(); put('books', B);
   lower = new Map(); byName = new Map();
   for (const f of B.files) { lower.set(f.toLowerCase(), f); const nm = f.split('/').pop().toLowerCase(); if (!byName.has(nm)) byName.set(nm, f); }
-  textCache = new Map(); cur = null; loadHist(); await loadMarks(); $('#hits').innerHTML = ''; $('#sInfo').textContent = ''; $('#q').value = '';
+  textCache = new Map(); cur = null; loadHist(); await loadMarks(); $('#hits').innerHTML = ''; $('#sInfo').textContent = ''; $('#q').value = ''; fHits = []; fIdx = -1; $('#findBar').hidden = true;
   const s = await get('state', id);
   let own = null; try { own = JSON.parse(localStorage.getItem('pr-s-' + id) || 'null'); } catch(e){}
   show('rd');
@@ -722,7 +732,7 @@ function setPos(p){
 /* ---------- back / forward history (kept per book on this device) ---------- */
 let fwd = [];
 const STANDALONE = (() => { try { return window.top === window && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true); } catch(e){ return false; } })();
-function navUI(){ $('#bBack').disabled = !hist.length; $('#bFwd').disabled = !fwd.length; }
+function navUI(){ $('#bBack').disabled = $('#tBack').disabled = !hist.length; $('#bFwd').disabled = $('#tFwd').disabled = !fwd.length; }
 function saveHist(){ try { localStorage.setItem('pr-h-' + B.id, JSON.stringify({hist: hist.slice(-60), fwd: fwd.slice(-60)})); } catch(e){} }
 function loadHist(){ try { const o = JSON.parse(localStorage.getItem('pr-h-' + B.id) || 'null'); hist = (o && o.hist) || []; fwd = (o && o.fwd) || []; } catch(e){ hist = []; fwd = []; } hist = hist.filter(h => B.pages.includes(h.page) || lookup(h.page)); fwd = fwd.filter(h => B.pages.includes(h.page) || lookup(h.page)); navUI(); }
 function pushHist(){
@@ -1023,10 +1033,23 @@ async function textOf(p){
   textCache.set(p, t); put('state', t, tKey(p));
   return t;
 }
-$('#fSrch').addEventListener('submit', async e => {
-  e.preventDefault(); const q = $('#q').value.trim(); if (!q) return;
+// Search like iSilo: Find goes to the next match from where you are reading; the find bar steps through them.
+let fHits = [], fIdx = -1, fQuery = '', fWhole = true;
+function visibleOffset(){
+  const top = rd.getBoundingClientRect().top + 4;
+  for (const n of textNodes($('#page'))){
+    if (!n.nodeValue.trim()) continue;
+    const r = n.parentElement.getBoundingClientRect();
+    if (r.bottom >= top) return offsetOf(n, 0);
+  }
+  return 0;
+}
+async function runSearch(){
+  const q = $('#q').value.trim(); if (!q) return false;
+  const matchCase = $('#qCase').checked, flat = t => t.replace(/\u00a0/g, ' ');
+  const qq = matchCase ? flat(q) : flat(q).toLowerCase();
   $('#sInfo').textContent = 'Searching…'; $('#hits').innerHTML = '';
-  const ql = q.toLowerCase(), hits = [];
+  const hits = [];
   const whole = document.querySelector('input[name=scope]:checked').value === 'book';
   if (whole) await loadTextIndex();
   const list = whole ? B.pages : [cur];
@@ -1040,22 +1063,54 @@ $('#fSrch').addEventListener('submit', async e => {
       t = await textOf(p);
       if (++k % 200 === 0) await new Promise(r => setTimeout(r));
     }
-    const tl = t.toLowerCase(); let i = tl.indexOf(ql);
-    while (i >= 0 && hits.length < 500){
-      hits.push({p, s: i, pre: t.slice(Math.max(0, i - 50), i), m: t.slice(i, i + q.length), post: t.slice(i + q.length, i + q.length + 60)});
-      i = tl.indexOf(ql, i + ql.length);
+    const tl = matchCase ? flat(t) : flat(t).toLowerCase(); let i = tl.indexOf(qq);
+    while (i >= 0 && hits.length < 2000){
+      hits.push({p, s: i, l: q.length, pre: t.slice(Math.max(0, i - 50), i), m: t.slice(i, i + q.length), post: t.slice(i + q.length, i + q.length + 60)});
+      i = tl.indexOf(qq, i + qq.length);
     }
-    if (hits.length >= 500) break;
+    if (hits.length >= 2000) break;
   }
-  $('#sInfo').textContent = hits.length ? `${hits.length >= 500 ? '500+' : hits.length} match${hits.length === 1 ? '' : 'es'}` : 'No matches.';
-  $('#hits').innerHTML = hits.map(h => `<li><button data-p="${esc(h.p)}" data-s="${h.s}" data-l="${h.m.length}">…${esc(h.pre)}<mark>${esc(h.m)}</mark>${esc(h.post)}…${whole ? `<small>${esc(pageName(h.p))}</small>` : ''}</button></li>`).join('');
+  fHits = hits; fQuery = q; fWhole = whole;
+  $('#sInfo').textContent = hits.length ? `${hits.length >= 2000 ? '2000+' : hits.length} match${hits.length === 1 ? '' : 'es'}` : 'No matches.';
+  $('#hits').innerHTML = hits.slice(0, 500).map((h, n) => `<li><button data-n="${n}">…${esc(h.pre)}<mark>${esc(h.m)}</mark>${esc(h.post)}…${whole ? `<small>${esc(pageName(h.p))}</small>` : ''}</button></li>`).join('');
+  return true;
+}
+async function showHit(n){
+  if (!fHits.length) return;
+  fIdx = (n + fHits.length) % fHits.length;
+  const h = fHits[fIdx];
+  if (h.p !== cur) await go(h.p, null, 0);
+  unmark('flash');
+  const m = markOffsets($('#page'), h.s, h.s + h.l, 'flash');
+  if (m) m.scrollIntoView({block: 'center'});
+  $('#fbText').textContent = `“${fQuery.length > 24 ? fQuery.slice(0, 24) + '…' : fQuery}”  ${fIdx + 1} of ${fHits.length}${fWhole && h.p !== B.start ? '' : ''}`;
+  $('#findBar').hidden = false;
+}
+function closeFind(){ $('#findBar').hidden = true; if (cur) unmark('flash'); }
+$('#fSrch').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!(await runSearch())) return;
+  if (!fHits.length) { closeFind(); toast(`“${fQuery}” wasn’t found${fWhole ? ' in this book' : ' on this page'}.`); return; }
+  // first match at or after where you are reading (wrapping round to the start, as iSilo does)
+  const here = visibleOffset(), ci = B.pages.indexOf(cur);
+  let n = fHits.findIndex(h => (h.p === cur && h.s >= here) || (fWhole && B.pages.indexOf(h.p) > ci));
+  if (n < 0) n = 0;
+  closePanels(); pushHist();
+  await showHit(n);
 });
 $('#hits').addEventListener('click', async e => {
-  const b = e.target.closest('[data-p]'); if (!b) return; closePanels();
-  if (b.dataset.p !== cur) await go(b.dataset.p, null, 0); else pushHist();
-  unmark('flash');
-  const m = markOffsets($('#page'), +b.dataset.s, +b.dataset.s + +b.dataset.l, 'flash');
-  if (m) m.scrollIntoView({block:'center'});
+  const b = e.target.closest('[data-n]'); if (!b) return; closePanels();
+  if (fHits[+b.dataset.n] && fHits[+b.dataset.n].p === cur) pushHist();
+  await showHit(+b.dataset.n);
+});
+$('#fbNext').onclick = () => showHit(fIdx + 1);
+$('#fbPrev').onclick = () => showHit(fIdx - 1);
+$('#fbList').onclick = () => openPanel('#pFind');
+$('#fbX').onclick = closeFind;
+document.addEventListener('keydown', e => {
+  if (rd.hidden) return;
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); openPanel('#pFind'); setTimeout(() => $('#q').select(), 40); return; }
+  if (e.key === 'F3' || ((e.ctrlKey || e.metaKey) && (e.key === 'g' || e.key === 'G'))) { e.preventDefault(); if (fHits.length) showHit(fIdx + (e.shiftKey ? -1 : 1)); else { openPanel('#pFind'); } }
 });
 
 /* ---------- marks: bookmarks and highlights (kept on this device, and kept when a book is rebuilt) ---------- */
@@ -1213,10 +1268,12 @@ $('#scrim').onclick = closePanels;
 document.querySelectorAll('.panel .x').forEach(b => b.onclick = closePanels);
 $('#bHome').onclick = () => { closePanels(); if (B && B.start) { if (cur === B.start) { pushHist(); rd.scrollTop = 0; } else go(B.start, null, 0); } };
 $('#bHome2').onclick = () => $('#bHome').onclick();
+$('#tBack').onclick = () => goBack(); $('#tFwd').onclick = () => goFwd();
 $('#bToc').onclick = () => openPanel('#pToc'); $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => openPanel('#pSet');
 function show(v){
   $('#lib').hidden = v !== 'lib'; rd.hidden = v !== 'rd'; $('#botbar').hidden = v !== 'rd';
-  $('#bToc').hidden = $('#bFind').hidden = $('#bHome').hidden = $('#bMark').hidden = v !== 'rd';
+  $('#bToc').hidden = $('#bFind').hidden = $('#bHome').hidden = $('#bMark').hidden = $('#tBack').hidden = $('#tFwd').hidden = v !== 'rd';
+  if (v !== 'rd') closeFind();
   if (v === 'lib') { $('#ttl').textContent = 'Pocket Bible Reader'; S = {...G}; applyS(); renderLib(); selBar.hidden = true; $('#hlPop').hidden = true; }
   closePanels();
 }
@@ -1225,7 +1282,7 @@ $('#bLib').onclick = () => { savePos(); if (B) saveHist(); show('lib'); };
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.3', APP_DATE = '2 December 2026';
+const APP_VERSION = '1.4', APP_DATE = '2 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
