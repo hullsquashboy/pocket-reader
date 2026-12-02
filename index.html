@@ -162,6 +162,13 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 .info .bk{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin:0 0 8px;background:var(--bar);font-size:14px}
 .info .bk b{font-size:15px}
 #verSet{margin:18px 0 0}
+/* this week */
+.week{border:1px solid var(--rule);border-radius:12px;background:var(--bar);padding:6px 8px 8px;margin:4px 0 14px;max-width:760px}
+.wkh{display:flex;align-items:center;gap:4px}.wkh div{flex:1;text-align:center;display:flex;flex-direction:column;line-height:1.25}.wkh b{font-size:16px}.wkh span{font-size:13px;color:var(--mute)}
+.wkn{font-size:22px;min-width:40px;min-height:40px;padding:0}
+.wkb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:46px;padding:6px 10px;margin-top:6px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:inherit;text-decoration:none;font-size:15px;line-height:1.3}
+.wkb:hover{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}.wkb .i{flex:none;color:var(--rib)}
+.week .note{margin:6px 4px 0;font-size:14px}
 /* side-by-side */
 #side{position:absolute;top:0;bottom:0;left:50%;right:0;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--rule);z-index:2}
 main.split #rd{right:50%}
@@ -235,6 +242,7 @@ main.split #rd{right:50%}
     <form class="urlf" id="urlForm" hidden><input id="urlIn" type="url" placeholder="https://yournas.your-tailnet.ts.net/NWT-2026-Notes.zip" aria-label="Address of the book file" required><button type="submit">Add</button></form>
     <div class="urlnote" id="urlNote" hidden>The address of a book file on your NAS (through Tailscale) or a web site. The reader remembers it, so the book can be updated with one tap.
       <br><label><input type="checkbox" id="autoUpd"> Download new versions automatically when the library opens</label></div>
+    <div class="week" id="weekLib"></div>
     <div id="srv" hidden><h3>Books on this server</h3><div id="srvList"></div></div>
     <p id="msg" role="status"></p>
     <div class="shelf" id="shelf"></div>
@@ -255,7 +263,7 @@ main.split #rd{right:50%}
   <div class="scrim" id="scrim" hidden></div>
   <aside class="panel" id="pToc" hidden aria-label="Contents">
     <header><h3>Contents</h3><button class="x" aria-label="Close">✕</button></header>
-    <div class="pb"><h4>On this page</h4><ul class="lst" id="heads"></ul><h4>Pages in this book</h4><ul class="lst" id="pages"></ul></div>
+    <div class="pb"><div class="week" id="weekToc"></div><h4>On this page</h4><ul class="lst" id="heads"></ul><h4>Pages in this book</h4><ul class="lst" id="pages"></ul></div>
   </aside>
   <aside class="panel" id="pFind" hidden aria-label="Search">
     <header><h3>Search this book</h3><button class="x" aria-label="Close">✕</button></header>
@@ -478,7 +486,7 @@ async function importEntries(entries, fallback, from){
   let title = man && man.title ? String(man.title) : '';
   if (!title) try { const d = new DOMParser().parseFromString(decodeHtml(entries.find(e => e.path === start).data), 'text/html'); title = (d.title || '').trim(); } catch(e){}
   if (!title || /^(untitled|document\d*)$/i.test(title)) title = pages.length === 1 ? start.replace(/\.html?$/i, '').split('/').pop() : (fallback || start.replace(/\.html?$/i, ''));
-  const book = {id, title: title.replace(/\.zip$/i, ''), pages, titles, strict: !!man, built: man && man.built, webLinks: man && Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : [], builder: man && man.builderVersion ? String(man.builderVersion) : '', display: man && man.display, files: entries.map(e => e.path), start, added: old ? old.added : Date.now(), updated: old ? Date.now() : undefined, src: (from && from.src) || (old && old.src) || undefined, srcTag: from ? from.srcTag : (old && old.srcTag), color: old ? old.color : SPINES[Math.floor(Math.random() * SPINES.length)]};
+  const book = {id, title: title.replace(/\.zip$/i, ''), pages, titles, strict: !!man, built: man && man.built, webLinks: man && Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : [], builder: man && man.builderVersion ? String(man.builderVersion) : '', weeks: man && Array.isArray(man.weeks) ? man.weeks.filter(w => w && w.reading).map(w => ({y: +w.y, w: +w.w, reading: String(w.reading)})) : [], display: man && man.display, files: entries.map(e => e.path), start, added: old ? old.added : Date.now(), updated: old ? Date.now() : undefined, src: (from && from.src) || (old && old.src) || undefined, srcTag: from ? from.srcTag : (old && old.srcTag), color: old ? old.color : SPINES[Math.floor(Math.random() * SPINES.length)]};
   await put('books', book);
   return book;
 }
@@ -513,6 +521,7 @@ async function renderLib(){
   $('#verLib').textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   const books = (await all('books')).sort((a, b) => (b.opened || b.added) - (a.opened || a.added));
   const sh = $('#shelf');
+  $('#weekLib').hidden = !books.length; if (books.length) { $('#weekLib').innerHTML = weekHTML(books); }
   if (!books.length){
     sh.innerHTML = `<div class="empty"><b>No books yet.</b> To add one:<ol>
       <li>On your PC, open <b>Pocket Bible Reader Builder</b>, import your iSiloX list (or choose your Contents page) and click <b>Build</b>. It follows the links and makes one book file (a <b>.zip</b>).</li>
@@ -766,7 +775,7 @@ async function fileRec(p){ return get('files', B.id + '/' + p); }
 function frac(){ const max = rd.scrollHeight - rd.clientHeight; return max > 0 ? rd.scrollTop / max : 0; }
 function setFrac(f){ const max = rd.scrollHeight - rd.clientHeight; rd.scrollTop = Math.round(max * f); }
 
-async function openBook(id, page){
+async function openBook(id, page, anchor){
   B = await get('books', id); if (!B) return;
   B.opened = Date.now(); put('books', B);
   lower = new Map(); byName = new Map();
@@ -777,7 +786,7 @@ async function openBook(id, page){
   show('rd');
   S = {...G, ...fromDisplay(B.display), ...(own ? fixOld(own) : {})}; applyS();
   if (STANDALONE) try { history.replaceState({pr: 0}, ''); history.pushState({pr: 1}, ''); } catch(e){}
-  if (page && lookup(page)) await go(lookup(page), null, 0, false);
+  if (page && lookup(page)) await go(lookup(page), anchor || null, 0, false);
   else await go(s && B.pages.includes(s.page) ? s.page : B.start, null, s || 0, false);
 }
 
@@ -1368,7 +1377,7 @@ document.querySelectorAll('.panel .x').forEach(b => b.onclick = closePanels);
 $('#bHome').onclick = () => { closePanels(); if (B && B.start) { if (cur === B.start) { pushHist(); rd.scrollTop = 0; } else go(B.start, null, 0); } };
 $('#bHome2').onclick = () => $('#bHome').onclick();
 $('#tBack').onclick = () => goBack(); $('#tFwd').onclick = () => goFwd();
-$('#bToc').onclick = () => openPanel('#pToc'); $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => openPanel('#pSet');
+$('#bToc').onclick = () => { weekOff = 0; renderWeek(); openPanel('#pToc'); }; $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => openPanel('#pSet');
 function show(v){
   $('#lib').hidden = v !== 'lib'; rd.hidden = v !== 'rd'; $('#botbar').hidden = v !== 'rd';
   $('#bSpeak').hidden = v !== 'rd' || !canSpeak;
@@ -1666,8 +1675,57 @@ async function checkRemote(books){
 }
 $('#srvList').addEventListener('click', e => { const b = e.target.closest('[data-srv]'); if (b && srvBooks) { b.disabled = true; handle(() => addFromUrl(srvBooks[+b.dataset.srv].file)); } });
 
+/* ---------- this week's meeting ---------- */
+// The meeting week runs Monday to Sunday; the Online Library numbers the weeks like the calendar (ISO weeks).
+let weekOff = 0;
+function weekInfo(off){
+  const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7) + 7 * off);
+  const sun = new Date(mon); sun.setDate(sun.getDate() + 6);
+  const t = new Date(Date.UTC(mon.getFullYear(), mon.getMonth(), mon.getDate() + 3));   // that week's Thursday
+  const y = t.getUTCFullYear(), w = Math.floor((t - Date.UTC(y, 0, 1)) / 86400000 / 7) + 1;
+  return {mon, sun, y, w, url: `https://wol.jw.org/en/wol/meetings/r1/lp-e/${y}/${w}`};
+}
+const dayText = d => `${d.toLocaleDateString('en-GB', {weekday: 'short'})} ${d.getDate()} ${d.toLocaleDateString('en-GB', {month: 'short'})}`;
+const bookKey = s => String(s || '').toUpperCase().replace(/\.HTML?$/, '').replace(/[^A-Z0-9]/g, '').replace(/^PSALM$/, 'PSALMS');
+// "EZEKIEL 1-2" -> the page for Ezekiel in a book of your notes, at chapter 1
+function notesFor(book, reading){
+  const m = /^(.*?)\s+(\d+)(?:-(\d+))?$/.exec(reading || ''); if (!m || !book) return null;
+  const want = bookKey(m[1]);
+  const page = book.pages.find(p => bookKey(p.split('/').pop()) === want) || book.pages.find(p => book.titles && bookKey(book.titles[p]) === want);
+  return page ? {book, page, anchor: `chpt_${m[2]}_1`, reading: m[1].replace(/\b(\w)(\w*)/g, (x, a, b) => a + b.toLowerCase()) + ' ' + m[2] + (m[3] ? '-' + m[3] : '')} : null;
+}
+function readingOf(book, wi){ const x = (book && book.weeks || []).find(k => k.y === wi.y && k.w === wi.w); return x ? x.reading : ''; }
+let weekTarget = null;
+function weekHTML(books){
+  const wi = weekInfo(weekOff);
+  let reading = '', target = null;
+  for (const b of books) { const r = readingOf(b, wi); if (r) { reading = reading || r; target = notesFor(b, r); if (target) break; } }
+  weekTarget = target;
+  const label = weekOff === 0 ? 'This week' : weekOff === 1 ? 'Next week' : weekOff === -1 ? 'Last week' : (weekOff > 0 ? `In ${weekOff} weeks` : `${-weekOff} weeks ago`);
+  const nice = reading && reading.replace(/\b(\w)(\w*)/g, (x, a, b) => a + b.toLowerCase());
+  return `<div class="wkh"><button class="wkn" data-wk="-1" aria-label="Previous week">‹</button><div><b>${label}</b><span>${dayText(wi.mon)} – ${dayText(wi.sun)}</span></div><button class="wkn" data-wk="1" aria-label="Next week">›</button></div>
+    ${target ? `<button class="wkb" data-wknotes="1"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z M12 5.5V19"/></svg><span><b>${esc(target.reading)}</b> in your notes</span></button>`
+      : reading ? `<p class="note">Bible reading: <b>${esc(nice)}</b> (not found in your notes).</p>` : ''}
+    <a class="wkb" href="${wi.url}" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg><span><b>Meeting workbook &amp; Watchtower study</b> on wol.jw.org</span></a>
+    ${!books.some(b => b.weeks && b.weeks.length) ? '<p class="note">To open each week’s Bible reading in your notes, rebuild the book with Pocket Bible Reader Builder 1.10 or later.</p>' : ''}`;
+}
+async function renderWeek(){
+  const html = B ? weekHTML([B]) : weekHTML(await all('books'));
+  for (const id of ['#weekToc', '#weekLib']) { const el = $(id); if (el && (id === '#weekToc' ? B : !B || rd.hidden)) el.innerHTML = html; }
+}
+for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async e => {
+  const n = e.target.closest('[data-wk]');
+  if (n) { weekOff += +n.dataset.wk; renderWeek(); return; }
+  if (e.target.closest('[data-wknotes]') && weekTarget) {
+    const t = weekTarget; closePanels();
+    if (B && B.id === t.book.id && !rd.hidden) go(t.page, t.anchor, 0); else openBook(t.book.id, t.page, t.anchor);
+  }
+});
+
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['1.10', 'This week: the meeting week’s Bible reading in your notes, and the workbook on wol.jw.org (library screen and Contents button).'],
   ['1.9', 'Watchtower and Awake! references linked by the builder open the article on wol.jw.org; pages with many web links open faster.'],
   ['1.8', 'Read aloud; keep the screen on; enlarge pictures and wide tables; a page beside the page on wide screens; books from an address or your NAS, with one-tap updates.'],
   ['1.7', 'Library shows when each book was made and when it was added to this device.'],
@@ -1720,6 +1778,9 @@ const HELP_HTML = `<h3>Help</h3>
   <li>On a phone or tablet, <b>swipe right</b> for Back and <b>left</b> for Forward. Tap near the left or right edge to move up or down a screen.</li>
   <li>The list button shows the headings on this page and all pages in the book; the ‹ › buttons go to the previous or next page.</li>
   <li>Keyboard: <kbd>Backspace</kbd> or <kbd>Alt</kbd>+<kbd>←</kbd> Back, <kbd>Alt</kbd>+<kbd>→</kbd> Forward, <kbd>←</kbd> <kbd>→</kbd> / <kbd>PgUp</kbd> <kbd>PgDn</kbd> a screen, <kbd>F1</kbd> this help.</li></ul>
+  <h4>This week’s meeting</h4>
+  <ul><li>The library screen and the <b>Contents</b> button show <b>This week</b>: tap the Bible reading (e.g. <b>Ezekiel 1-2</b>) to open those chapters in your notes, or <b>Meeting workbook &amp; Watchtower study</b> to open this week on wol.jw.org. ‹ › change the week.</li>
+  <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li></ul>
   <h4>Reading aloud</h4>
   <ul><li>Tap the speaker button at the top to hear the page from where you are, using the device’s own voice. The sentence being read is shaded and the page follows along. Use ❚❚ to pause, ■ to stop, and choose the speed.</li>
   <li>To hear just part of a page, select the words and tap <b>Read aloud</b>.</li></ul>
@@ -1756,7 +1817,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.9', APP_DATE = '2 December 2026';
+const APP_VERSION = '1.10', APP_DATE = '2 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
