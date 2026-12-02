@@ -1,7 +1,7 @@
-POCKET READER - putting it online so you can install it on every device
+POCKET BIBLE READER - putting it online so you can install it on every device
 =======================================================================
 
-These files are the Pocket Reader app. Put them on a free GitHub Pages website once,
+These files are the Pocket Bible Reader app. Put them on a free GitHub Pages website once,
 then install the app from that website on your iPhone, iPad, Android phone and PC.
 Your books never go online - they stay on each device.
 

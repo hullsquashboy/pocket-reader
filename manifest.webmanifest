@@ -1,6 +1,6 @@
 {
-  "name": "Pocket Reader",
-  "short_name": "Pocket Reader",
+  "name": "Pocket Bible Reader",
+  "short_name": "Bible Reader",
   "description": "Read your Word web-page books, with links, tables and pictures, offline.",
   "start_url": "./",
   "scope": "./",

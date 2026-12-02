@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pocket Reader</title>
+<title>Pocket Bible Reader</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f5d50">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pocket Reader">
+<meta name="apple-mobile-web-app-title" content="Bible Reader">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +67,9 @@ main{flex:1;position:relative;overflow:hidden}
 .drop{outline:3px dashed var(--rib);outline-offset:-12px}
 /* reader */
 #rd{scroll-behavior:auto}
-#page{max-width:var(--mw,40em);margin:0 auto;padding:24px max(5vw,18px) 40vh;font-family:var(--ff,Literata,Georgia,serif);font-size:var(--fs,19px);line-height:var(--lh,1.6);overflow-wrap:break-word}
+#page{max-width:var(--mw,40em);margin:0 auto;padding:24px max(5vw,18px) 40vh;}
+#page.full{max-width:none;padding-left:clamp(10px,1.6vw,28px);padding-right:clamp(10px,1.6vw,28px)}
+#page{font-family:var(--ff,Literata,Georgia,serif);font-size:var(--fs,19px);line-height:var(--lh,1.6);overflow-wrap:break-word}
 .sel{font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bar);width:100%}
 #page p{margin:0 0 var(--pm,.25em)}
 #page .gap{height:var(--gap,.6em);margin:0;padding:0;overflow:hidden;font-size:0;line-height:0}
@@ -81,13 +83,12 @@ main{flex:1;position:relative;overflow:hidden}
 #page h1,#page h2,#page h3,#page h4{line-height:1.2;margin:.9em 0 .35em;text-wrap:balance}
 #page h1{font-size:1.6em}#page h2{font-size:1.35em}#page h3{font-size:1.15em}
 #page img{max-width:100%;height:auto}
-#page a{color:light-dark(#1a4fb5,#8fb4ff);text-decoration:none}
+#page a{color:light-dark(#1a4fb5,#8fb4ff);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
 #page a[data-web]::after{content:'\2197';font-size:.7em;vertical-align:super;margin-left:1px;opacity:.7}
-#page a[data-chip]{display:inline-block;padding:.08em .5em;margin:.14em .1em;border-radius:6px;line-height:1.3;white-space:nowrap;text-indent:0}
+#page a[data-chip]{text-decoration:none;display:inline-block;padding:.08em .5em;margin:.14em .1em;border-radius:6px;line-height:1.3;white-space:nowrap;text-indent:0}
 @media (hover:hover){#page a[data-chip][href]:hover{text-decoration:none;filter:brightness(1.08)}}
 body.night #page a{color:#8fb4ff}body.paper #page a,body.sepia #page a{color:#1a4fb5}
-@media (hover:hover){#page a[href]:hover{text-decoration:underline;text-underline-offset:.18em}}
-#page a span{text-decoration-color:transparent}
+@media (hover:hover){#page a[href]:hover{text-decoration-thickness:2px}}
 #page .tw{overflow-x:auto;margin:.8em 0}
 #page table{border-collapse:collapse;font-size:.88em;line-height:1.35}
 #page td,#page th{border:1px solid var(--rule);padding:.2em .4em;vertical-align:top}
@@ -155,7 +156,7 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
 <body>
 <div class="bar" id="topbar">
   <button id="bLib" aria-label="Library" title="Library"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v16M8 4v16M12 5l5 15M17 4h3v16h-3z"/></svg></button>
-  <h1 id="ttl">Pocket Reader</h1>
+  <h1 id="ttl">Pocket Bible Reader</h1>
   <button id="bHome" aria-label="Home (start page)" title="Home (start page)" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button>
   <button id="bMark" aria-label="Bookmarks and highlights" title="Bookmarks and highlights" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
   <button id="bToc" aria-label="Contents" title="Contents" hidden><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
@@ -208,7 +209,7 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
       <h4>Text size</h4><div class="row"><button id="fsD" aria-label="Smaller">A−</button><span class="val" id="fsV"></span><button id="fsU" aria-label="Larger">A+</button></div>
       <h4><label for="selFont">Font</label></h4><select class="sel" id="selFont"></select>
       <h4>Line spacing</h4><div class="seg" id="sLh"><button data-v="1.15">Compact</button><button data-v="1.3">Normal</button><button data-v="1.5">Roomy</button></div>
-      <h4>Page width</h4><div class="seg" id="sMw"><button data-v="32em">Narrow</button><button data-v="40em">Medium</button><button data-v="60em">Wide</button></div>
+      <h4>Page width</h4><div class="seg" id="sMw"><button data-v="32em">Narrow</button><button data-v="40em">Medium</button><button data-v="60em">Wide</button><button data-v="full">Full</button></div>
       <h4>Colours</h4><div class="seg" id="sTheme"><button data-v="paper">White</button><button data-v="auto">Match device</button><button data-v="sepia">Sepia</button><button data-v="night">Night</button></div>
       <h4>Paragraph spacing</h4><div class="seg" id="sPs"><button data-v="word">As in Word</button><button data-v="even">Even</button></div>
       <p class="note">“As in Word” keeps the gaps you set in Word between paragraphs, like iSilo. “Even” puts the same small gap after every paragraph.</p>
@@ -269,7 +270,7 @@ const FONTS = {
   original:['Word’s own fonts', 'Calibri,Carlito,"Segoe UI",system-ui,sans-serif']
 };
 $('#selFont').innerHTML = Object.entries(FONTS).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('');
-const DEF = {fs:19, font:'literata', lh:'1.3', mw:'40em', theme:'paper', tap:'on', ps:'word', swipe:'on', pv: matchMedia('(hover: hover)').matches ? 'hover' : 'tap'};
+const DEF = {fs:19, font:'literata', lh:'1.3', mw:'full', theme:'paper', tap:'on', ps:'word', swipe:'on', pv: matchMedia('(hover: hover)').matches ? 'hover' : 'tap'};
 // One-time move to the new defaults: light colours everywhere, and verse previews on tap on phones and tablets
 try {
   if (!localStorage.getItem('pr-v2')) {
@@ -280,6 +281,17 @@ try {
       try { const o = JSON.parse(localStorage.getItem(k)); if (o) { if (o.theme === 'auto') o.theme = 'paper'; if (touch && (!o.pv || o.pv === 'off')) o.pv = 'tap'; localStorage.setItem(k, JSON.stringify(o)); } } catch(e){}
     }
     localStorage.setItem('pr-v2', '1');
+  }
+} catch(e){}
+// One-time move (version 1.3): pages fill the window, as in iSilo
+try {
+  if (!localStorage.getItem('pr-v3')) {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k !== 'pr-settings' && !k.startsWith('pr-s-')) continue;
+      try { const o = JSON.parse(localStorage.getItem(k)); if (o) { o.mw = 'full'; localStorage.setItem(k, JSON.stringify(o)); } } catch(e){}
+    }
+    localStorage.setItem('pr-v3', '1');
   }
 } catch(e){}
 const LH_PM = {'1.15':'0', '1.3':'.25em', '1.5':'.55em'};        // line spacing -> space after paragraphs
@@ -303,12 +315,12 @@ function fromDisplay(d){                // starting settings chosen in the Book 
   if (LH_PM[lh] !== undefined) o.lh = lh;
   if (['auto','paper','sepia','night'].includes(d.theme)) o.theme = d.theme === 'auto' ? 'paper' : d.theme;
   if (['word','even'].includes(d.paraSpacing)) o.ps = d.paraSpacing;
-  if (['32em','40em','60em'].includes(d.width)) o.mw = d.width;
+  if (['32em','40em','60em','full'].includes(d.width)) o.mw = d.width;
   return o;
 }
 function applyS(){
   const p = $('#page');
-  p.style.setProperty('--fs', S.fs + 'px'); p.style.setProperty('--lh', S.lh); p.style.setProperty('--pm', LH_PM[S.lh] ?? '.25em'); p.style.setProperty('--gap', LH_GAP[S.lh] ?? '.7em'); p.style.setProperty('--mw', S.mw);
+  p.style.setProperty('--fs', S.fs + 'px'); p.style.setProperty('--lh', S.lh); p.style.setProperty('--pm', LH_PM[S.lh] ?? '.25em'); p.style.setProperty('--gap', LH_GAP[S.lh] ?? '.7em'); p.style.setProperty('--mw', S.mw === 'full' ? 'none' : S.mw); p.classList.toggle('full', S.mw === 'full');
   p.style.setProperty('--ff', (FONTS[S.font] || FONTS.literata)[1]);
   $('#selFont').value = FONTS[S.font] ? S.font : 'literata';
   $('#setScope').textContent = reading() ? `These settings are remembered for “${B.title}” on this device.` : 'These settings are used for books that have none of their own.';
@@ -917,7 +929,7 @@ async function showPreview(a, tapped){
   pvFor = a;
   $('#pvT').textContent = a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) + (res.page !== cur ? ' — ' + pageName(res.page) : '');
   pvB.replaceChildren(res.node);
-  const ps = $('#page').style; pvB.style.fontFamily = ps.getPropertyValue('--ff'); pvB.style.fontSize = 'calc(' + (ps.getPropertyValue('--fs') || '19px') + ' * .92)'; pvB.style.lineHeight = ps.getPropertyValue('--lh') || '1.3';
+  const ps = $('#page').style; pvB.style.fontFamily = ps.getPropertyValue('--ff'); pvB.style.fontSize = 'max(12px, calc(' + (ps.getPropertyValue('--fs') || '19px') + ' - 6px))'; pvB.style.lineHeight = ps.getPropertyValue('--lh') || '1.3';
   pv.style.backgroundColor = getComputedStyle(rd).backgroundColor;
   pv.hidden = false; pvB.scrollTop = 0; placePreview(a);
 }
@@ -1094,7 +1106,7 @@ $('#mkSave').onclick = async () => {
     let h = null; try { h = JSON.parse(localStorage.getItem('pr-h-' + b.id) || 'null'); } catch(e){}
     out.books.push({title: b.title, marks: (await get('state', b.id + '#marks')) || [], place: (await get('state', b.id)) || null, history: h});
   }
-  const name = 'Pocket Reader marks ' + new Date().toISOString().slice(0, 10) + '.json';
+  const name = 'Pocket Bible Reader marks ' + new Date().toISOString().slice(0, 10) + '.json';
   const file = new File([JSON.stringify(out)], name, {type: 'application/json'});
   try { if (!matchMedia('(hover: hover)').matches && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: name}); toast('Choose “Save to Files” (or OneDrive) to keep it.'); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click();
@@ -1103,8 +1115,8 @@ $('#mkSave').onclick = async () => {
 };
 $('#mkLoad').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-  let data; try { data = JSON.parse(await f.text()); } catch(err){ toast('That file isn’t a Pocket Reader marks file.'); return; }
-  if (!data || data.format !== 'pocket-reader-marks' || !Array.isArray(data.books)) { toast('That file isn’t a Pocket Reader marks file.'); return; }
+  let data; try { data = JSON.parse(await f.text()); } catch(err){ toast('That file isn’t a Pocket Bible Reader marks file.'); return; }
+  if (!data || data.format !== 'pocket-reader-marks' || !Array.isArray(data.books)) { toast('That file isn’t a Pocket Bible Reader marks file.'); return; }
   const books = await all('books'); let n = 0;
   for (const ib of data.books){
     const b = books.find(x => x.title === ib.title); if (!b) continue; n++;
@@ -1205,17 +1217,17 @@ $('#bToc').onclick = () => openPanel('#pToc'); $('#bFind').onclick = () => openP
 function show(v){
   $('#lib').hidden = v !== 'lib'; rd.hidden = v !== 'rd'; $('#botbar').hidden = v !== 'rd';
   $('#bToc').hidden = $('#bFind').hidden = $('#bHome').hidden = $('#bMark').hidden = v !== 'rd';
-  if (v === 'lib') { $('#ttl').textContent = 'Pocket Reader'; S = {...G}; applyS(); renderLib(); selBar.hidden = true; $('#hlPop').hidden = true; }
+  if (v === 'lib') { $('#ttl').textContent = 'Pocket Bible Reader'; S = {...G}; applyS(); renderLib(); selBar.hidden = true; $('#hlPop').hidden = true; }
   closePanels();
 }
 $('#bLib').onclick = () => { savePos(); if (B) saveHist(); show('lib'); };
 
 /* ---------- start ---------- */
-// The version of Pocket Reader. It is raised every time the reader changes, and shown on the library
+// The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.2', APP_DATE = '1 December 2026';
-$('#verSet').textContent = `Pocket Reader version ${APP_VERSION} (${APP_DATE})`;
-try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
+const APP_VERSION = '1.3', APP_DATE = '2 December 2026';
+$('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
+try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 openDb().then(d => { db = d; renderLib(); if (!d) say('This browser is not letting the reader save books, so they will be forgotten when you close it.', true); });
