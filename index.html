@@ -152,6 +152,7 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
 .val{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
 .note{color:var(--mute);font-size:14px}
 .ver{color:var(--mute);font-size:13px;margin:-14px 0 18px;font-variant-numeric:tabular-nums}
+.book .dates{display:flex;flex-direction:column;gap:1px;margin-top:4px}.book .dates b{font-weight:600;color:var(--ink)}.book .dates .dim{font-size:.88em}
 .infolinks{margin:-12px 0 18px;color:var(--mute);font-size:14px}
 .lnk{min-height:32px;min-width:0;padding:0 4px;color:var(--rib);font-weight:600;text-decoration:underline;text-underline-offset:.15em}
 .info h3{font-size:20px;margin:6px 0 2px}.info h4{font-size:13px;color:var(--mute);margin:18px 0 6px;font-weight:600}
@@ -442,6 +443,16 @@ libEl.addEventListener('dragleave', () => libEl.classList.remove('drop'));
 libEl.addEventListener('drop', e => { e.preventDefault(); libEl.classList.remove('drop'); if (e.dataTransfer.files.length) handle(() => fromFiles(e.dataTransfer.files)); });
 
 /* ---------- library view ---------- */
+// "2026-12-02 15:33" (from the builder) -> Date, and a Date -> "Wed 2 Dec 2026, 15:33 · 2 hours ago"
+function builtDate(t){ const m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(t || ''); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : null; }
+function whenText(d){
+  if (!d || isNaN(d)) return '';
+  const day = `${d.toLocaleDateString('en-GB', {weekday:'short'})} ${d.getDate()} ${d.toLocaleDateString('en-GB', {month:'short'})} ${d.getFullYear()}`, time = d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  const mins = Math.round((Date.now() - d) / 60000), startOf = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+  const days = Math.round((startOf(new Date()) - startOf(d)) / 86400000);
+  const ago = mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : days === 0 ? `${Math.round(mins / 60)} hour${Math.round(mins / 60) > 1 ? 's' : ''} ago` : days === 1 ? 'yesterday' : days < 0 ? '' : `${days} days ago`;
+  return `${day}, ${time}${ago ? ' · ' + ago : ''}`;
+}
 async function renderLib(){
   $('#verLib').textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   const books = (await all('books')).sort((a, b) => (b.opened || b.added) - (a.opened || a.added));
@@ -461,7 +472,7 @@ async function renderLib(){
     return `<div class="book"><div class="spine" style="background:${esc(b.color)}"></div><div class="bd">
       <button class="t" data-open="${esc(b.id)}">${esc(b.title)}</button>
       <div class="m">${b.pages.length} page${b.pages.length > 1 ? 's' : ''} · ${s ? pct + '% read' : 'not started'}</div>
-      ${b.built ? `<div class="m">Built ${esc(b.built)}${b.builder ? ' · builder ' + esc(b.builder) : ''}</div>` : ''}
+      <div class="m dates">${b.built ? `<span><b>Book made</b> ${esc(whenText(builtDate(b.built)) || b.built)}</span>` : ''}<span><b>${b.updated ? 'Updated here' : 'Added here'}</b> ${esc(whenText(new Date(b.updated || b.added)))}</span>${b.builder ? `<span class="dim">builder ${esc(b.builder)}</span>` : ''}</div>
       ${pins[b.id].length ? `<div class="pins">${pins[b.id].map(m => `<button data-open="${esc(b.id)}" data-page="${esc(m.page)}"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;margin-right:4px"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${esc(m.label || m.page)}</button>`).join('')}</div>` : ''}
       <div class="acts"><button data-del="${esc(b.id)}">Remove</button></div></div></div>`; }).join('');
 }
@@ -1295,6 +1306,7 @@ $('#bLib').onclick = () => { savePos(); if (B) saveHist(); show('lib'); };
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['1.7', 'Library shows when each book was made and when it was added to this device.'],
   ['1.6', 'About and Help (Aa menu, library screen, or F1).'],
   ['1.5', 'Bottom-bar Back / Forward use the same arrows as the top.'],
   ['1.4', 'Search like iSilo: Find goes to the next match; find bar with ◀ ▶, F3 / Shift+F3, Ctrl+F; Match case. Back / Forward in the top bar.'],
@@ -1367,7 +1379,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.6', APP_DATE = '2 December 2026';
+const APP_VERSION = '1.7', APP_DATE = '2 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
