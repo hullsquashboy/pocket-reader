@@ -152,6 +152,14 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
 .val{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
 .note{color:var(--mute);font-size:14px}
 .ver{color:var(--mute);font-size:13px;margin:-14px 0 18px;font-variant-numeric:tabular-nums}
+.infolinks{margin:-12px 0 18px;color:var(--mute);font-size:14px}
+.lnk{min-height:32px;min-width:0;padding:0 4px;color:var(--rib);font-weight:600;text-decoration:underline;text-underline-offset:.15em}
+.info h3{font-size:20px;margin:6px 0 2px}.info h4{font-size:13px;color:var(--mute);margin:18px 0 6px;font-weight:600}
+.info p,.info li{font-size:15px;line-height:1.45;margin:0 0 8px}.info ul{padding-left:18px;margin:0 0 8px}
+.info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:0}.info dt{color:var(--mute)}.info dd{margin:0;overflow-wrap:anywhere}
+.info kbd{font:12px "Source Sans 3",sans-serif;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--bar)}
+.info .bk{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin:0 0 8px;background:var(--bar);font-size:14px}
+.info .bk b{font-size:15px}
 #verSet{margin:18px 0 0}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(90vw,460px);font-size:15px;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 .scope{display:flex;gap:16px;margin:10px 0 4px;font-size:15px}
@@ -175,6 +183,7 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
     <h2>Your library</h2>
     <p class="sub">Read the HTML pages you saved from Word, with their links, tables and pictures. Books stay on this device, in this browser.</p>
     <p class="ver" id="verLib"></p>
+    <p class="infolinks"><button class="lnk" data-info="about">About</button> · <button class="lnk" data-info="help">Help</button></p>
     <div class="imp">
       <label class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Add a ZIP<input type="file" id="fZip" accept=".zip,application/zip"></label>
       <label><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>Add files<input type="file" id="fFiles" multiple accept=".htm,.html,image/*,.xml,.css"></label>
@@ -213,6 +222,10 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
       <p class="note">Save your bookmarks, highlights, pinned pages and reading places to a file (e.g. in OneDrive), then load it on your other devices.</p>
       <div class="mkio"><button id="mkSave">Save marks to a file</button><label>Load marks from a file<input type="file" id="mkLoad" accept=".json,application/json"></label></div></div>
   </aside>
+  <aside class="panel" id="pInfo" hidden aria-label="About and Help">
+    <header><div class="seg" id="infoTabs"><button data-v="about">About</button><button data-v="help">Help</button></div><span style="flex:1"></span><button class="x" aria-label="Close">✕</button></header>
+    <div class="pb info" id="infoBody"></div>
+  </aside>
   <aside class="panel" id="pSet" hidden aria-label="Display settings">
     <header><h3>Display</h3><button class="x" aria-label="Close">✕</button></header>
     <div class="pb">
@@ -231,6 +244,7 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
       <p class="note">With “Tap edges”, tap the left or right edge of the page to go back or forward a screen.</p>
       <p class="note" id="setScope"></p>
       <p class="ver" id="verSet"></p>
+      <div class="row"><button class="addbm" data-info="about" style="flex:1">About</button><button class="addbm" data-info="help" style="flex:1">Help</button></div>
     </div>
   </aside>
 </main>
@@ -1279,10 +1293,81 @@ function show(v){
 }
 $('#bLib').onclick = () => { savePos(); if (B) saveHist(); show('lib'); };
 
+/* ---------- About and Help ---------- */
+const HISTORY = [
+  ['1.6', 'About and Help (Aa menu, library screen, or F1).'],
+  ['1.5', 'Bottom-bar Back / Forward use the same arrows as the top.'],
+  ['1.4', 'Search like iSilo: Find goes to the next match; find bar with ◀ ▶, F3 / Shift+F3, Ctrl+F; Match case. Back / Forward in the top bar.'],
+  ['1.3', 'Full-width pages; renamed Pocket Bible Reader; smaller pop-up text; links underlined again.'],
+  ['1.2', 'Web links: references such as “rr 37-38 ¶18-19” open jw.org.'],
+  ['1.1', 'Bible-book buttons on the Contents page flow as one group.'],
+  ['1.0', 'Version numbers; footnote, note and name pop-ups; swipe; Copy with reference; pinned pages; saving marks to a file; night colours.']
+];
+async function showInfo(which){
+  for (const b of $('#infoTabs').children) b.setAttribute('aria-pressed', b.dataset.v === which);
+  const el = $('#infoBody');
+  if (which === 'help') { el.innerHTML = HELP_HTML; openPanel('#pInfo'); el.scrollTop = 0; return; }
+  const books = (await all('books')).sort((a, b) => a.title.localeCompare(b.title));
+  let used = '', persisted = '';
+  try { const e = await navigator.storage.estimate(); used = `${(e.usage / 1048576).toFixed(0)} MB used of about ${(e.quota / 1073741824).toFixed(1)} GB available`; } catch(err){ used = 'not available'; }
+  try { persisted = (await navigator.storage.persisted()) ? 'kept safe (won’t be cleared by the browser)' : 'may be cleared if the device runs short of space'; } catch(err){ persisted = 'unknown'; }
+  const rows = [];
+  for (const b of books){
+    const mk = (await get('state', b.id + '#marks')) || [];
+    const n = t => mk.filter(m => m.type === t).length;
+    rows.push(`<div class="bk"><b>${esc(b.title)}</b><br>${b.pages.length} pages${b.built ? ` · built ${esc(b.built)}` : ''}${b.builder ? ` with builder ${esc(b.builder)}` : ''}<br>Added ${new Date(b.added).toLocaleDateString()}${b.updated ? ` · last updated ${new Date(b.updated).toLocaleDateString()}` : ''}<br>${n('bm')} bookmarks · ${n('hl')} highlights · ${n('pin')} pinned pages${b.webLinks && b.webLinks.length ? ` · ${b.webLinks.length} web links` : ''}</div>`);
+  }
+  el.innerHTML = `<h3>Pocket Bible Reader</h3>
+    <p>Version <b>${APP_VERSION}</b> · ${esc(APP_DATE)}</p>
+    <p>Reads the Word web pages you build with Pocket Bible Reader Builder — with their links, tables and pictures — on your iPhone, iPad, Android tablet and PC, like iSilo.</p>
+    <h4>This device</h4>
+    <dl><dt>Running as</dt><dd>${STANDALONE ? 'an installed app' : 'a web page in the browser'}</dd>
+    <dt>Address</dt><dd>${esc(location.href.split('#')[0])}</dd>
+    <dt>Storage</dt><dd>${esc(used)}</dd>
+    <dt>Your books</dt><dd>${esc(persisted)}</dd>
+    <dt>Settings</dt><dd>${esc((FONTS[S.font] || FONTS.literata)[0])}, ${S.fs}px, ${{'1.15':'compact','1.3':'normal','1.5':'roomy'}[S.lh] || S.lh} spacing, ${{'paper':'white','auto':'match device','sepia':'sepia','night':'night'}[S.theme] || S.theme}, ${S.mw === 'full' ? 'full width' : S.mw}</dd></dl>
+    <div class="row" style="margin-top:10px"><button class="addbm" id="chkUpd" style="flex:1">Check for an update</button></div>
+    <h4>Books on this device</h4>${rows.join('') || '<p class="note">No books yet.</p>'}
+    <h4>Version history</h4><ul>${HISTORY.map(([v, t]) => `<li><b>${v}</b> — ${esc(t)}</li>`).join('')}</ul>`;
+  $('#chkUpd').onclick = async () => {
+    try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch(err){}
+    toast('Checking… the app will reload with the newest version.'); setTimeout(() => location.reload(), 1200);
+  };
+  openPanel('#pInfo'); el.scrollTop = 0;
+}
+const HELP_HTML = `<h3>Help</h3>
+  <h4>Adding and updating a book</h4>
+  <ul><li>On your PC, build the book with <b>Pocket Bible Reader Builder</b> (save it to OneDrive).</li>
+  <li>Here, tap <b>Add a ZIP</b> and choose the file. To update after a rebuild, add the new file the same way — your reading place, bookmarks and highlights are kept.</li></ul>
+  <h4>Moving around</h4>
+  <ul><li><b>Home</b> (house) goes to the Contents page. <b>← →</b> go back and forward one step (top and bottom bars).</li>
+  <li>On a phone or tablet, <b>swipe right</b> for Back and <b>left</b> for Forward. Tap near the left or right edge to move up or down a screen.</li>
+  <li>The list button shows the headings on this page and all pages in the book; the ‹ › buttons go to the previous or next page.</li>
+  <li>Keyboard: <kbd>Backspace</kbd> or <kbd>Alt</kbd>+<kbd>←</kbd> Back, <kbd>Alt</kbd>+<kbd>→</kbd> Forward, <kbd>←</kbd> <kbd>→</kbd> / <kbd>PgUp</kbd> <kbd>PgDn</kbd> a screen, <kbd>F1</kbd> this help.</li></ul>
+  <h4>Pop-ups</h4>
+  <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone, tap it once with <b>Tap first</b> on) to see it in a box; <b>Open</b> goes there. Change this in <b>Aa → Verse previews</b>.</li>
+  <li>References with a small ↗ open jw.org (they need an internet connection).</li></ul>
+  <h4>Search</h4>
+  <ul><li>Magnifier or <kbd>Ctrl</kbd>+<kbd>F</kbd>. <b>Find</b> goes to the next match from where you’re reading; then use ◀ ▶ in the find bar or <kbd>F3</kbd> / <kbd>Shift</kbd>+<kbd>F3</kbd>. <b>All</b> lists every match.</li>
+  <li>Choose <b>This page</b> or <b>Whole book</b>, and <b>Match case</b>. The first whole-book search on a device takes a moment to prepare.</li></ul>
+  <h4>Bookmarks, highlights and copying</h4>
+  <ul><li>Ribbon button: <b>Bookmark this place</b>, <b>Pin this page to the library</b>, and your lists.</li>
+  <li>Select words, then <b>Highlight</b> or <b>Copy with reference</b> (adds e.g. “(Ephesians 1:4)”). Tap a highlight to remove it.</li>
+  <li>To carry them to another device: <b>Save marks to a file</b> (into OneDrive), then <b>Load marks from a file</b> on the other device.</li></ul>
+  <h4>How it looks</h4>
+  <ul><li><b>Aa</b>: text size, font, line and paragraph spacing, page width, colours (White, Sepia, Night or Match device), page turning and swiping. Each device remembers its own choices for each book.</li></ul>
+  <h4>If something isn’t right</h4>
+  <ul><li><b>Old version showing?</b> Close the app fully and open it again while online, or use <b>About → Check for an update</b>. The version is shown on the library screen.</li>
+  <li><b>A link is crossed out</b> — that page isn’t in the book: it may be deeper than the builder’s link depth, or missing (see the build report on your PC).</li>
+  <li><b>Pictures missing</b> — rebuild with pictures included (builder’s Pictures tab).</li></ul>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-info]'); if (b) { e.preventDefault(); showInfo(b.dataset.info); } });
+$('#infoTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showInfo(b.dataset.v); });
+document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefault(); showInfo('help'); } else if (e.key === 'Escape' && rd.hidden && !$('#pInfo').hidden) closePanels(); });
+
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.5', APP_DATE = '2 December 2026';
+const APP_VERSION = '1.6', APP_DATE = '2 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
@@ -1290,8 +1375,6 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 openDb().then(d => { db = d; renderLib(); if (!d) say('This browser is not letting the reader save books, so they will be forgotten when you close it.', true); });
 }
 </script>
-<script>
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-</script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>
