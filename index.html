@@ -235,8 +235,8 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
   </aside>
 </main>
 <div class="bar bottom" id="botbar" hidden>
-  <button id="bBack" aria-label="Back" title="Back to where you were" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-  <button id="bFwd" aria-label="Forward" title="Forward again" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button id="bBack" aria-label="Back" title="Back one step (Backspace)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <button id="bFwd" aria-label="Forward" title="Forward one step (Alt+Right)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <button id="bHome2" aria-label="Home (start page)" title="Home (start page)"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button>
   <button id="bPrev" aria-label="Previous page file" title="Previous page"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
   <div class="prog" id="prog"></div>
@@ -1282,7 +1282,7 @@ $('#bLib').onclick = () => { savePos(); if (B) saveHist(); show('lib'); };
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.4', APP_DATE = '2 December 2026';
+const APP_VERSION = '1.5', APP_DATE = '2 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
