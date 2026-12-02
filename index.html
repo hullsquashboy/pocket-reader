@@ -67,41 +67,41 @@ main{flex:1;position:relative;overflow:hidden}
 .drop{outline:3px dashed var(--rib);outline-offset:-12px}
 /* reader */
 #rd{scroll-behavior:auto}
-#page{max-width:var(--mw,40em);margin:0 auto;padding:24px max(5vw,18px) 40vh;}
-#page.full{max-width:none;padding-left:clamp(10px,1.6vw,28px);padding-right:clamp(10px,1.6vw,28px)}
-#page{font-family:var(--ff,Literata,Georgia,serif);font-size:var(--fs,19px);line-height:var(--lh,1.6);overflow-wrap:break-word}
+:is(#page,#sdPage){max-width:var(--mw,40em);margin:0 auto;padding:24px max(5vw,18px) 40vh;}
+:is(#page,#sdPage).full{max-width:none;padding-left:clamp(10px,1.6vw,28px);padding-right:clamp(10px,1.6vw,28px)}
+:is(#page,#sdPage){font-family:var(--ff,Literata,Georgia,serif);font-size:var(--fs,19px);line-height:var(--lh,1.6);overflow-wrap:break-word}
 .sel{font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bar);width:100%}
-#page p{margin:0 0 var(--pm,.25em)}
-#page .gap{height:var(--gap,.6em);margin:0;padding:0;overflow:hidden;font-size:0;line-height:0}
-#page td .gap,#page th .gap{height:0}
-#page.wsp p,#page.wsp li{margin:0}
-#page.wsp .gap{font-size:inherit;height:calc(var(--lh) * .7em)}
-#page.wsp td .gap,#page.wsp th .gap{height:calc(var(--lh) * .7em)}
-#page.wsp .tw{margin:0}
-#page.wsp td,#page.wsp th{padding:0 .35em}
-#page li{margin:0}
-#page h1,#page h2,#page h3,#page h4{line-height:1.2;margin:.9em 0 .35em;text-wrap:balance}
-#page h1{font-size:1.6em}#page h2{font-size:1.35em}#page h3{font-size:1.15em}
-#page img{max-width:100%;height:auto}
-#page a{color:light-dark(#1a4fb5,#8fb4ff);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
-#page a[data-web]::after{content:'\2197';font-size:.7em;vertical-align:super;margin-left:1px;opacity:.7}
-#page a[data-chip]{text-decoration:none;display:inline-block;padding:.08em .5em;margin:.14em .1em;border-radius:6px;line-height:1.3;white-space:nowrap;text-indent:0}
-@media (hover:hover){#page a[data-chip][href]:hover{text-decoration:none;filter:brightness(1.08)}}
-body.night #page a{color:#8fb4ff}body.paper #page a,body.sepia #page a{color:#1a4fb5}
-@media (hover:hover){#page a[href]:hover{text-decoration-thickness:2px}}
-#page .tw{overflow-x:auto;margin:.8em 0}
-#page table{border-collapse:collapse;font-size:.88em;line-height:1.35}
-#page td,#page th{border:1px solid var(--rule);padding:.2em .4em;vertical-align:top}
-#page td p,#page th p{margin:0}
-#page mark{background:var(--hl);color:inherit}
-#page mark.flash{animation:fl 1.6s ease-out}
+:is(#page,#sdPage) p{margin:0 0 var(--pm,.25em)}
+:is(#page,#sdPage) .gap{height:var(--gap,.6em);margin:0;padding:0;overflow:hidden;font-size:0;line-height:0}
+:is(#page,#sdPage) td .gap,:is(#page,#sdPage) th .gap{height:0}
+:is(#page,#sdPage).wsp p,:is(#page,#sdPage).wsp li{margin:0}
+:is(#page,#sdPage).wsp .gap{font-size:inherit;height:calc(var(--lh) * .7em)}
+:is(#page,#sdPage).wsp td .gap,:is(#page,#sdPage).wsp th .gap{height:calc(var(--lh) * .7em)}
+:is(#page,#sdPage).wsp .tw{margin:0}
+:is(#page,#sdPage).wsp td,:is(#page,#sdPage).wsp th{padding:0 .35em}
+:is(#page,#sdPage) li{margin:0}
+:is(#page,#sdPage) h1,:is(#page,#sdPage) h2,:is(#page,#sdPage) h3,:is(#page,#sdPage) h4{line-height:1.2;margin:.9em 0 .35em;text-wrap:balance}
+:is(#page,#sdPage) h1{font-size:1.6em}:is(#page,#sdPage) h2{font-size:1.35em}:is(#page,#sdPage) h3{font-size:1.15em}
+:is(#page,#sdPage) img{max-width:100%;height:auto}
+:is(#page,#sdPage) a{color:light-dark(#1a4fb5,#8fb4ff);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+:is(#page,#sdPage) a[data-web]::after{content:'\2197';font-size:.7em;vertical-align:super;margin-left:1px;opacity:.7}
+:is(#page,#sdPage) a[data-chip]{text-decoration:none;display:inline-block;padding:.08em .5em;margin:.14em .1em;border-radius:6px;line-height:1.3;white-space:nowrap;text-indent:0}
+@media (hover:hover){:is(#page,#sdPage) a[data-chip][href]:hover{text-decoration:none;filter:brightness(1.08)}}
+body.night :is(#page,#sdPage) a{color:#8fb4ff}body.paper :is(#page,#sdPage) a,body.sepia :is(#page,#sdPage) a{color:#1a4fb5}
+@media (hover:hover){:is(#page,#sdPage) a[href]:hover{text-decoration-thickness:2px}}
+:is(#page,#sdPage) .tw{overflow-x:auto;margin:.8em 0}
+:is(#page,#sdPage) table{border-collapse:collapse;font-size:.88em;line-height:1.35}
+:is(#page,#sdPage) td,:is(#page,#sdPage) th{border:1px solid var(--rule);padding:.2em .4em;vertical-align:top}
+:is(#page,#sdPage) td p,:is(#page,#sdPage) th p{margin:0}
+:is(#page,#sdPage) mark{background:var(--hl);color:inherit}
+:is(#page,#sdPage) mark.flash{animation:fl 1.6s ease-out}
 @keyframes fl{0%{box-shadow:0 0 0 6px var(--hl)}100%{box-shadow:0 0 0 0 transparent}}
-@media (prefers-reduced-motion:reduce){#page mark.flash{animation:none}}
+@media (prefers-reduced-motion:reduce){:is(#page,#sdPage) mark.flash{animation:none}}
 .missing{display:inline-block;border:1px dashed var(--rule);color:var(--mute);font:13px "Source Sans 3",sans-serif;padding:4px 8px}
 .missing::after{content:attr(data-label)}
-#page.big>*{content-visibility:auto;contain-intrinsic-size:auto 1.6em}
-#page mark.hl{background:#ffe066;color:#111;border-radius:2px}
-body.night #page mark.hl{background:#7a6514;color:#fff}
+:is(#page,#sdPage).big>*{content-visibility:auto;contain-intrinsic-size:auto 1.6em}
+:is(#page,#sdPage) mark.hl{background:#ffe066;color:#111;border-radius:2px}
+body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 #selBar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:flex;gap:8px;white-space:nowrap}
 #selBar button{background:var(--rib);color:#fff;border-radius:22px;padding:0 18px;font-weight:600;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 #selBar #cpBtn{background:var(--ink);color:var(--bg)}
@@ -162,6 +162,46 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
 .info .bk{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin:0 0 8px;background:var(--bar);font-size:14px}
 .info .bk b{font-size:15px}
 #verSet{margin:18px 0 0}
+/* side-by-side */
+#side{position:absolute;top:0;bottom:0;left:50%;right:0;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--rule);z-index:2}
+main.split #rd{right:50%}
+.sdh{display:flex;align-items:center;gap:2px;padding:2px 4px 2px 6px;background:var(--bar);border-bottom:1px solid var(--rule);font:600 14px "Source Sans 3",sans-serif;flex:none}
+.sdh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.sdh button{min-height:38px;font-size:14px}
+#sdScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sdPage{padding-bottom:30vh}
+#pvSide{font-weight:600}
+/* read aloud */
+#ttsBar{position:absolute;top:8px;left:max(10px,2vw);z-index:9;display:flex;align-items:center;gap:2px;background:var(--bar);border:1px solid var(--rule);border-radius:12px;padding:2px 4px 2px 12px;box-shadow:0 6px 20px rgb(0 0 0 / .18);font-size:14px}
+#ttsBar button{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
+#ttsBar select{min-height:34px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:14px;margin:0 4px}
+.speaking{background:color-mix(in srgb,var(--hl) 60%,transparent);border-radius:3px;box-shadow:0 0 0 3px color-mix(in srgb,var(--hl) 60%,transparent)}
+/* zoom */
+:is(#page,#sdPage) img{cursor:zoom-in}:is(#page,#sdPage) a img{cursor:pointer}
+.zbtn{display:block;margin:2px 0 2px auto;min-height:30px;min-width:30px;padding:0 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bar);font:600 13px "Source Sans 3",sans-serif;color:var(--mute);cursor:zoom-in}
+.zbtn::after{content:'\2922  Enlarge table'}
+#zoom{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+#zoom .zh{display:flex;align-items:center;gap:4px;padding:4px max(8px,env(safe-area-inset-left));background:var(--bar);border-bottom:1px solid var(--rule)}
+#zoom .zh span{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zStage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#zIn{position:absolute;left:0;top:0;transform-origin:0 0}
+#zIn img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+#zIn table{background:var(--bg)}
+/* library: from an address or a server */
+.imp button.impb{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--rule);background:var(--bar);font-weight:600}
+.urlf{display:flex;gap:8px;flex-wrap:wrap;margin:-14px 0 8px;max-width:760px}
+.urlf input[type=url]{flex:1 1 320px;min-height:44px;border:1px solid var(--rule);border-radius:10px;padding:0 12px;background:var(--bg)}
+.urlf button{border:1px solid var(--rib);background:var(--rib);color:#fff;font-weight:600}
+.urlnote{color:var(--mute);font-size:14px;margin:0 0 22px;max-width:760px}
+.urlnote label{display:inline-flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;color:var(--ink)}
+#srv{margin:0 0 26px;max-width:760px}
+#srv h3{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:600}
+.srvb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--rule);border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:8px;background:var(--bar)}
+.srvb div{flex:1 1 220px;font-size:14px;color:var(--mute)}.srvb b{display:block;font-size:16px;color:var(--ink)}
+.srvb button{border:1px solid var(--rule);background:var(--bg);font-weight:600}
+.srvb button.go{background:var(--rib);border-color:var(--rib);color:#fff}
+.book .newv{color:var(--rib);font-weight:600;font-size:14px}
+.book .acts button.upd{color:#fff;background:var(--rib);border-color:var(--rib);font-weight:600}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(90vw,460px);font-size:15px;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 .scope{display:flex;gap:16px;margin:10px 0 4px;font-size:15px}
 .scope label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
@@ -176,6 +216,7 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
   <button id="bHome" aria-label="Home (start page)" title="Home (start page)" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button>
   <button id="bMark" aria-label="Bookmarks and highlights" title="Bookmarks and highlights" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
   <button id="bToc" aria-label="Contents" title="Contents" hidden><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+  <button id="bSpeak" aria-label="Read aloud" title="Read this page aloud" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
   <button id="bFind" aria-label="Search" title="Search" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
   <button id="bSet" aria-label="Display settings" title="Display settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M6 14h6M15 19l3-8 3 8M16 17h4"/></svg></button>
 </div>
@@ -188,18 +229,28 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
     <div class="imp">
       <label class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Add a ZIP<input type="file" id="fZip" accept=".zip,application/zip"></label>
       <label><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>Add files<input type="file" id="fFiles" multiple accept=".htm,.html,image/*,.xml,.css"></label>
+      <button class="impb" id="bUrl" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Add from address</button>
       <label id="lDir" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>Add a folder<input type="file" id="fDir" webkitdirectory multiple></label>
     </div>
+    <form class="urlf" id="urlForm" hidden><input id="urlIn" type="url" placeholder="https://yournas.your-tailnet.ts.net/NWT-2026-Notes.zip" aria-label="Address of the book file" required><button type="submit">Add</button></form>
+    <div class="urlnote" id="urlNote" hidden>The address of a book file on your NAS (through Tailscale) or a web site. The reader remembers it, so the book can be updated with one tap.
+      <br><label><input type="checkbox" id="autoUpd"> Download new versions automatically when the library opens</label></div>
+    <div id="srv" hidden><h3>Books on this server</h3><div id="srvList"></div></div>
     <p id="msg" role="status"></p>
     <div class="shelf" id="shelf"></div>
   </section>
   <section class="view" id="rd" hidden>
     <article id="page"></article>
   </section>
+  <section id="side" hidden aria-label="Page beside">
+    <div class="sdh"><button id="sdBack" aria-label="Back in this pane" title="Back" disabled><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span id="sdT"></span><button id="sdMain" title="Open this page in the main pane">Open here</button><button id="sdX" aria-label="Close the pane beside" title="Close">✕</button></div>
+    <div id="sdScroll"><article id="sdPage"></article></div>
+  </section>
+  <div id="ttsBar" hidden><span>Reading aloud</span><button id="ttsPause" aria-label="Pause">❚❚</button><button id="ttsStop" aria-label="Stop">■</button><select id="ttsRate" aria-label="Speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></div>
   <div id="findBar" hidden><span id="fbText"></span><button id="fbPrev" aria-label="Previous match" title="Previous match (Shift+F3)"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button id="fbNext" aria-label="Next match" title="Next match (F3)"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button id="fbList" title="Show all matches">All</button><button id="fbX" aria-label="Close find">✕</button></div>
   <div id="toast" role="status" hidden></div>
-  <div id="pv" hidden role="dialog" aria-label="Verse preview"><div class="pvh"><span id="pvT"></span><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
-  <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button></div>
+  <div id="pv" hidden role="dialog" aria-label="Verse preview"><div class="pvh"><span id="pvT"></span><button id="pvSide" title="Open beside this page">Beside</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
+  <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button></div>
   <div id="hlPop" hidden><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div>
   <div class="scrim" id="scrim" hidden></div>
   <aside class="panel" id="pToc" hidden aria-label="Contents">
@@ -243,12 +294,15 @@ body.night #page mark.hl{background:#7a6514;color:#fff}
       <p class="note">On a phone or tablet, swipe right to go Back and left to go Forward.</p>
       <h4>Page turning</h4><div class="seg" id="sTap"><button data-v="on">Tap edges</button><button data-v="off">Scroll only</button></div>
       <p class="note">With “Tap edges”, tap the left or right edge of the page to go back or forward a screen.</p>
+      <h4>Keep the screen on</h4><div class="seg" id="sWake"><button data-v="on">While reading</button><button data-v="off">Off</button></div>
+      <p class="note" id="wakeNote">Stops the phone or tablet dimming and locking while a book is open — handy at meetings. This is set for this device.</p>
       <p class="note" id="setScope"></p>
       <p class="ver" id="verSet"></p>
       <div class="row"><button class="addbm" data-info="about" style="flex:1">About</button><button class="addbm" data-info="help" style="flex:1">Help</button></div>
     </div>
   </aside>
 </main>
+<div id="zoom" hidden role="dialog" aria-label="Enlarged view"><div class="zh"><span id="zT"></span><button id="zOut" aria-label="Zoom out">−</button><button id="zIn2" aria-label="Zoom in">+</button><button id="zFit">Fit</button><button id="zX" aria-label="Close">✕</button></div><div id="zStage"><div id="zIn"></div></div></div>
 <div class="bar bottom" id="botbar" hidden>
   <button id="bBack" aria-label="Back" title="Back one step (Backspace)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   <button id="bFwd" aria-label="Forward" title="Forward one step (Alt+Right)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -343,24 +397,26 @@ function fromDisplay(d){                // starting settings chosen in the Book 
   if (['32em','40em','60em','full'].includes(d.width)) o.mw = d.width;
   return o;
 }
-function applyS(){
-  const p = $('#page');
+function applyLook(p){
   p.style.setProperty('--fs', S.fs + 'px'); p.style.setProperty('--lh', S.lh); p.style.setProperty('--pm', LH_PM[S.lh] ?? '.25em'); p.style.setProperty('--gap', LH_GAP[S.lh] ?? '.7em'); p.style.setProperty('--mw', S.mw === 'full' ? 'none' : S.mw); p.classList.toggle('full', S.mw === 'full');
   p.style.setProperty('--ff', (FONTS[S.font] || FONTS.literata)[1]);
+  p.classList.toggle('wsp', S.ps !== 'even');
+}
+function applyS(){
+  for (const p of [$('#page'), $('#sdPage')]) applyLook(p);
   $('#selFont').value = FONTS[S.font] ? S.font : 'literata';
   $('#setScope').textContent = reading() ? `These settings are remembered for “${B.title}” on this device.` : 'These settings are used for books that have none of their own.';
   document.body.classList.remove('sepia','night','paper');
   if (S.theme !== 'auto') document.body.classList.add(S.theme);
   document.body.classList.toggle('tapz', S.tap === 'on');
   $('#fsV').textContent = S.fs;
-  $('#page').classList.toggle('wsp', S.ps !== 'even');
   for (const [id, key] of [['#sLh','lh'],['#sMw','mw'],['#sTheme','theme'],['#sTap','tap'],['#sPs','ps'],['#sPv','pv'],['#sSw','swipe']])
     for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === S[key]);
 }
 for (const [id, key] of [['#sLh','lh'],['#sMw','mw'],['#sTheme','theme'],['#sTap','tap'],['#sPs','ps'],['#sPv','pv'],['#sSw','swipe']])
-  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const keep = frac(); S[key] = b.dataset.v; saveS(); applyS(); if ((key === 'theme' || key === 'ps') && reading() && cur) go(cur, null, keep, false); else setFrac(keep); });
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const keep = frac(); S[key] = b.dataset.v; saveS(); applyS(); if ((key === 'theme' || key === 'ps') && reading() && cur) { go(cur, null, keep, false); refreshSide(); } else setFrac(keep); if (key === 'mw' || key === 'lh') setTimeout(() => { markWide($('#page')); markWide($('#sdPage')); }, 50); });
 $('#selFont').addEventListener('change', e => { const keep = frac(); const was = S.font; S.font = e.target.value; saveS(); applyS();
-  if (reading() && cur && (was === 'original' || S.font === 'original')) go(cur, null, keep, false); else setFrac(keep); });
+  if (reading() && cur && (was === 'original' || S.font === 'original')) { go(cur, null, keep, false); refreshSide(); } else setFrac(keep); setTimeout(() => { markWide($('#page')); markWide($('#sdPage')); }, 50); });
 $('#fsD').onclick = () => { const k = frac(); S.fs = Math.max(13, S.fs - 1); saveS(); applyS(); setFrac(k); };
 $('#fsU').onclick = () => { const k = frac(); S.fs = Math.min(36, S.fs + 1); saveS(); applyS(); setFrac(k); };
 
@@ -393,7 +449,7 @@ const ext = p => (p.match(/\.([^./]+)$/) || [,''])[1].toLowerCase();
 const natural = (a, b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'});
 const isPage = p => /\.html?$/i.test(p) && !/(^|\/)[^/]*_(files|archivos|fichiers|dateien|bestanden|file)\//i.test(p);
 
-async function importEntries(entries, fallback){
+async function importEntries(entries, fallback, from){
   entries = entries.filter(e => !/(^|\/)(__MACOSX|\.DS_Store|Thumbs\.db)|(^|\/)\._/i.test(e.path)).map(e => ({...e, path:e.path.replace(/\\/g,'/').replace(/^\/+/, '')}));
   const parts = entries.map(e => e.path.split('/'));
   if (entries.length && parts.every(x => x.length > 1 && x[0] === parts[0][0])) { fallback = parts[0][0]; entries.forEach(e => e.path = e.path.split('/').slice(1).join('/')); }
@@ -422,7 +478,7 @@ async function importEntries(entries, fallback){
   let title = man && man.title ? String(man.title) : '';
   if (!title) try { const d = new DOMParser().parseFromString(decodeHtml(entries.find(e => e.path === start).data), 'text/html'); title = (d.title || '').trim(); } catch(e){}
   if (!title || /^(untitled|document\d*)$/i.test(title)) title = pages.length === 1 ? start.replace(/\.html?$/i, '').split('/').pop() : (fallback || start.replace(/\.html?$/i, ''));
-  const book = {id, title: title.replace(/\.zip$/i, ''), pages, titles, strict: !!man, built: man && man.built, webLinks: man && Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : [], builder: man && man.builderVersion ? String(man.builderVersion) : '', display: man && man.display, files: entries.map(e => e.path), start, added: old ? old.added : Date.now(), updated: old ? Date.now() : undefined, color: old ? old.color : SPINES[Math.floor(Math.random() * SPINES.length)]};
+  const book = {id, title: title.replace(/\.zip$/i, ''), pages, titles, strict: !!man, built: man && man.built, webLinks: man && Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : [], builder: man && man.builderVersion ? String(man.builderVersion) : '', display: man && man.display, files: entries.map(e => e.path), start, added: old ? old.added : Date.now(), updated: old ? Date.now() : undefined, src: (from && from.src) || (old && old.src) || undefined, srcTag: from ? from.srcTag : (old && old.srcTag), color: old ? old.color : SPINES[Math.floor(Math.random() * SPINES.length)]};
   await put('books', book);
   return book;
 }
@@ -463,22 +519,31 @@ async function renderLib(){
       <li>Get that file onto this device, for example through OneDrive.</li>
       <li>Tap <b>Add a ZIP</b> and choose it.</li></ol>
       <p style="margin:10px 0 0">For a single Word page, you can also zip the <b>.htm</b> with its <b>_files</b> folder, or use <b>Add files</b>.</p></div>`;
+    checkRemote([]);
     return;
   }
   const st = {}, pins = {};
   for (const b of books) { st[b.id] = await get('state', b.id); pins[b.id] = ((await get('state', b.id + '#marks')) || []).filter(m => m.type === 'pin'); }
   sh.innerHTML = books.map(b => { const s = st[b.id]; const pi = s ? b.pages.indexOf(s.page) : -1;
     const pct = s ? Math.round(((Math.max(pi, 0) + (s.frac || 0)) / b.pages.length) * 100) : 0;
-    return `<div class="book"><div class="spine" style="background:${esc(b.color)}"></div><div class="bd">
+    return `<div class="book" data-id="${esc(b.id)}"><div class="spine" style="background:${esc(b.color)}"></div><div class="bd">
       <button class="t" data-open="${esc(b.id)}">${esc(b.title)}</button>
       <div class="m">${b.pages.length} page${b.pages.length > 1 ? 's' : ''} · ${s ? pct + '% read' : 'not started'}</div>
       <div class="m dates">${b.built ? `<span><b>Book made</b> ${esc(whenText(builtDate(b.built)) || b.built)}</span>` : ''}<span><b>${b.updated ? 'Updated here' : 'Added here'}</b> ${esc(whenText(new Date(b.updated || b.added)))}</span>${b.builder ? `<span class="dim">builder ${esc(b.builder)}</span>` : ''}</div>
       ${pins[b.id].length ? `<div class="pins">${pins[b.id].map(m => `<button data-open="${esc(b.id)}" data-page="${esc(m.page)}"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;margin-right:4px"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${esc(m.label || m.page)}</button>`).join('')}</div>` : ''}
-      <div class="acts"><button data-del="${esc(b.id)}">Remove</button></div></div></div>`; }).join('');
+      ${b.src ? `<div class="m">From ${esc((() => { try { return new URL(b.src).host; } catch(e){ return b.src; } })())} <span class="newv" hidden>· a new version is ready</span></div>` : ''}
+      <div class="acts">${b.src ? `<button data-upd="${esc(b.id)}">Update</button>` : ''}<button data-del="${esc(b.id)}">Remove</button></div></div></div>`; }).join('');
+  checkRemote(books);
 }
 $('#shelf').addEventListener('click', async e => {
-  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]'), u = e.target.closest('[data-upd]');
   if (o) openBook(o.dataset.open, o.dataset.page);
+  if (u) { const b = await get('books', u.dataset.upd); if (!b || !b.src) return;
+    if (u.classList.contains('upd')) { handle(() => addFromUrl(b.src)); return; }
+    u.disabled = true; u.textContent = 'Checking…'; const t = await remoteTag(b.src); u.disabled = false;
+    if (t === null) { u.textContent = 'Update'; say(netMsg(b.src), true); }
+    else if (t === b.srcTag) { u.textContent = 'Update'; say(`“${b.title}” is up to date.`); }
+    else handle(() => addFromUrl(b.src)); }
   if (d){ if (d.classList.contains('warn')) { await delBook(d.dataset.del); say('Book removed from this device.'); renderLib(); }
           else { d.classList.add('warn'); d.textContent = 'Tap again to remove'; setTimeout(() => { if (d.isConnected){ d.classList.remove('warn'); d.textContent = 'Remove'; } }, 4000); } }
 });
@@ -792,11 +857,8 @@ function unmark(cls){ $('#page').querySelectorAll('mark.' + cls).forEach(m => m.
 
 /* ---------- showing a page ---------- */
 function isDark(){ const rt = document.documentElement.dataset.theme; return S.theme === 'night' || (S.theme === 'auto' && (rt === 'dark' || (!rt && matchMedia('(prefers-color-scheme: dark)').matches))); }
-async function go(path, anchor, pos, push = true){
-  hidePreview();
-  if (push && cur) pushHist();
-  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
-  const dark = isDark();
+// Reads a page and gets it ready to show: pictures from the book, links marked with the page they go to.
+async function preparePage(path, dark, list){
   // A link straight to a picture (a slide, a quote image…) shows that picture on its own page.
   const {doc, body} = /\.html?$/i.test(path) ? await buildPage(path, dark) : (() => {
     const d = document.implementation.createHTMLDocument(path.split('/').pop());
@@ -809,7 +871,7 @@ async function go(path, anchor, pos, push = true){
     if (/^(data|blob):/i.test(src)) continue;
     const real = /^https?:/i.test(src) ? null : lookup(resolvePath(path, src));
     const rec = real && await fileRec(real);
-    if (rec && rec.type.startsWith('image/')) { const u = URL.createObjectURL(new Blob([rec.data], {type:rec.type})); urls.push(u); img.src = u; }
+    if (rec && rec.type.startsWith('image/')) { const u = URL.createObjectURL(new Blob([rec.data], {type:rec.type})); list.push(u); img.src = u; }
     else { const sp = document.createElement('span'); sp.className = 'missing'; sp.dataset.label = 'Picture not found' + (img.alt ? ': ' + img.alt : ''); img.replaceWith(sp); }
   }
   for (const a of body.querySelectorAll('a[href]')){
@@ -828,6 +890,14 @@ async function go(path, anchor, pos, push = true){
   // Word wraps the page in plain section boxes; unwrap them so very large pages can be shown quickly.
   let again = true;
   while (again){ again = false; for (const d of [...body.children]) if (d.tagName === 'DIV' && !d.attributes.length) { d.replaceWith(...d.childNodes); again = true; } }
+  return {doc, body};
+}
+async function go(path, anchor, pos, push = true){
+  hidePreview(); stopSpeak();
+  if (push && cur) pushHist();
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  const dark = isDark();
+  const {doc, body} = await preparePage(path, dark, urls);
   cur = path;
   const pg = $('#page'); pg.replaceChildren(...body.childNodes);
   pg.classList.toggle('big', pg.children.length > 800);
@@ -845,7 +915,7 @@ async function go(path, anchor, pos, push = true){
   restoring = true;
   if (anchor) jump(anchor); else setPos(pos || 0);
   setTimeout(() => { restoring = false; savePos(); }, 50);
-  buildToc();
+  buildToc(); markWide($('#page'));
 }
 // finds a bookmark by name, ignoring capital letters if needed (Word links like "#Chpt_1_31" still work)
 function findAnchor(root, name){
@@ -911,7 +981,7 @@ function verseRange(name, text){
   return r;
 }
 async function buildPreview(a){
-  const page = a.dataset.page || cur, name = a.dataset.anchor;
+  const page = a.dataset.page || ($('#sdPage').contains(a) ? sd.path : cur), name = a.dataset.anchor;
   if (!name || !/\.html?$/i.test(page)) return null;
   const body = await previewBody(page), doc = body.ownerDocument;
   const start = findAnchor(body, name);
@@ -969,21 +1039,21 @@ async function showPreview(a, tapped){
   pv.hidden = false; pvB.scrollTop = 0; placePreview(a);
 }
 function hidePreview(){ clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; pv.hidden = true; pvFor = null; }
-$('#pvGo').onclick = () => { const a = pvFor; if (a && a.isConnected) followLink(a); else hidePreview(); };
+$('#pvGo').onclick = () => { const a = pvFor; if (a && a.isConnected) { if ($('#sdPage').contains(a)) sideFollow(a); else followLink(a); } else hidePreview(); };
 $('#pvX').onclick = hidePreview;
-$('#page').addEventListener('mouseover', e => {
+for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseover', e => {
   if (S.pv !== 'hover') return;
   const a = e.target.closest('a'); if (!a || !a.dataset.anchor) return;
   clearTimeout(pvHideT); if (pvFor === a) return;
   clearTimeout(pvTimer); pvTimer = setTimeout(() => showPreview(a, false), 350);
 });
-$('#page').addEventListener('mouseout', e => {
+for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseout', e => {
   const a = e.target.closest('a'); if (!a || a.contains(e.relatedTarget)) return;
   clearTimeout(pvTimer); if (S.pv === 'hover') pvHideT = setTimeout(hidePreview, 350);
 });
 pv.addEventListener('mouseenter', () => clearTimeout(pvHideT));
 pv.addEventListener('mouseleave', () => { if (S.pv === 'hover') pvHideT = setTimeout(hidePreview, 350); });
-rd.addEventListener('scroll', () => { if (!pv.hidden && S.pv === 'hover') hidePreview(); }, {passive: true});
+for (const sc of [rd, $('#sdScroll')]) sc.addEventListener('scroll', () => { if (!pv.hidden && S.pv === 'hover') hidePreview(); }, {passive: true});
 $('#bBack').onclick = () => goBack();
 $('#bFwd').onclick = () => goFwd();
 $('#bPrev').onclick = () => { const i = B.pages.indexOf(cur); if (i > 0) go(B.pages[i - 1], null, 0); };
@@ -1297,15 +1367,304 @@ $('#tBack').onclick = () => goBack(); $('#tFwd').onclick = () => goFwd();
 $('#bToc').onclick = () => openPanel('#pToc'); $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => openPanel('#pSet');
 function show(v){
   $('#lib').hidden = v !== 'lib'; rd.hidden = v !== 'rd'; $('#botbar').hidden = v !== 'rd';
+  $('#bSpeak').hidden = v !== 'rd' || !canSpeak;
+  if (v !== 'rd') { stopSpeak(); closeSide(); }
   $('#bToc').hidden = $('#bFind').hidden = $('#bHome').hidden = $('#bMark').hidden = $('#tBack').hidden = $('#tFwd').hidden = v !== 'rd';
   if (v !== 'rd') closeFind();
   if (v === 'lib') { $('#ttl').textContent = 'Pocket Bible Reader'; S = {...G}; applyS(); renderLib(); selBar.hidden = true; $('#hlPop').hidden = true; }
-  closePanels();
+  closePanels(); wake();
 }
 $('#bLib').onclick = () => { savePos(); if (B) saveHist(); show('lib'); };
 
+/* ---------- page beside (side-by-side on a wide screen) ---------- */
+const sd = {path: null, hist: [], urls: []};
+const wideScreen = () => matchMedia('(min-width: 800px)').matches;
+async function openSide(path, anchor, push = true, top){
+  if (!wideScreen()) { go(path, anchor, 0); return; }
+  hidePreview();
+  if (push && sd.path) sd.hist.push({path: sd.path, top: $('#sdScroll').scrollTop});
+  sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = [];
+  const {doc, body} = await preparePage(path, isDark(), sd.urls);
+  sd.path = path;
+  const p = $('#sdPage'); p.replaceChildren(...body.childNodes);
+  $('#sdT').textContent = (B.titles && B.titles[path]) || (doc.title || '').trim() || pageName(path);
+  $('#sdBack').disabled = !sd.hist.length;
+  $('#side').hidden = false; $('#main').classList.add('split');
+  const bg = doc.body ? (doc.body.getAttribute('bgcolor') || doc.body.style.backgroundColor || '') : '';
+  $('#sdScroll').style.backgroundColor = (!isDark() && (S.theme === 'auto' || S.theme === 'paper') && bg) ? bg : '';
+  await Promise.race([Promise.all([...p.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 1500))]);
+  const el = anchor ? findAnchor(p, anchor) : null;
+  const sc = $('#sdScroll');
+  if (el && p.contains(el)) sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top; else sc.scrollTop = top || 0;
+  markWide(p);
+}
+function closeSide(){ sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = []; sd.path = null; sd.hist = []; $('#sdPage').replaceChildren(); $('#side').hidden = true; $('#main').classList.remove('split'); }
+function refreshSide(){ if (sd.path) openSide(sd.path, null, false, $('#sdScroll').scrollTop); }
+function sideFollow(a){
+  hidePreview();
+  if (a.dataset.page) openSide(a.dataset.page, a.dataset.anchor);
+  else if (a.dataset.anchor !== undefined) openSide(sd.path, a.dataset.anchor);
+}
+$('#sdX').onclick = closeSide;
+$('#sdBack').onclick = () => { const h = sd.hist.pop(); if (h) openSide(h.path, null, false, h.top); };
+$('#sdMain').onclick = async () => { const path = sd.path, sc = $('#sdScroll'), f = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0; closeSide(); await go(path, null, 0); setFrac(f); };
+$('#sdPage').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  if (a.dataset.broken) { e.preventDefault(); toast('That page isn’t in this book (it may be deeper than the link depth, or missing).'); return; }
+  if (a.dataset.page || a.dataset.anchor !== undefined) {
+    e.preventDefault();
+    if (S.pv === 'tap' && a.dataset.anchor && pvFor !== a) { showPreview(a, true); return; }
+    sideFollow(a);
+  }
+});
+// Ctrl+click (or the middle mouse button) on a link opens it beside the page
+function besideClick(e){
+  const a = e.target.closest('a'); if (!a || !(a.dataset.page || a.dataset.anchor) || !wideScreen()) return false;
+  e.preventDefault(); e.stopPropagation();
+  openSide(a.dataset.page || cur, a.dataset.anchor);
+  return true;
+}
+$('#page').addEventListener('click', e => { if ((e.ctrlKey || e.metaKey) && besideClick(e)) e.stopImmediatePropagation(); }, true);
+$('#page').addEventListener('auxclick', e => { if (e.button === 1) besideClick(e); });
+$('#pvSide').onclick = () => { const a = pvFor; if (!a || !a.isConnected) return hidePreview(); const inSide = $('#sdPage').contains(a); openSide(a.dataset.page || (inSide ? sd.path : cur), a.dataset.anchor); };
+function updPvSide(){ $('#pvSide').hidden = !wideScreen(); }
+addEventListener('resize', () => { updPvSide(); if (!wideScreen() && sd.path) closeSide(); clearTimeout(wideT); wideT = setTimeout(() => { markWide($('#page')); markWide($('#sdPage')); }, 250); });
+let wideT; updPvSide();
+
+/* ---------- keep the screen on ---------- */
+let wakeOn = false, wl = null;
+try { wakeOn = localStorage.getItem('pr-wake') === 'on'; } catch(e){}
+async function wake(){
+  const want = wakeOn && !rd.hidden && !document.hidden;
+  if (want && !wl && 'wakeLock' in navigator) { try { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } catch(e){ wl = null; } }
+  else if (!want && wl) { try { await wl.release(); } catch(e){} wl = null; }
+}
+function wakeUI(){ for (const b of $('#sWake').children) b.setAttribute('aria-pressed', b.dataset.v === (wakeOn ? 'on' : 'off')); if (!('wakeLock' in navigator)) $('#wakeNote').textContent = 'This browser can’t keep the screen on. (On iPhone and iPad it needs iOS 16.4 or later; in the installed app, iOS 18.4 or later.)'; }
+$('#sWake').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wakeOn = b.dataset.v === 'on'; try { localStorage.setItem('pr-wake', wakeOn ? 'on' : 'off'); } catch(err){} wakeUI(); wake(); });
+document.addEventListener('visibilitychange', wake);
+wakeUI();
+
+/* ---------- read aloud (the device's own voice) ---------- */
+const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const tts = {on: false, paused: false, parts: [], i: 0, u: null, rate: 1};
+try { tts.rate = +localStorage.getItem('pr-rate') || 1; } catch(e){}
+$('#ttsRate').value = String(tts.rate);
+const BLOCKS = 'p,li,h1,h2,h3,h4,h5,h6,td,th,dd,dt,blockquote,pre';
+function cleanSpeech(t){ return t.replace(/\s+/g, ' ').trim(); }
+function splitParts(text, el){
+  const out = [];
+  for (const piece of text.match(/[^.!?;:]+[.!?;:]*["”’)\]]*\s*|.+$/g) || []) {
+    const last = out[out.length - 1];
+    if (last && last.text.length + piece.length < 220) last.text += piece; else out.push({el, text: piece});
+  }
+  return out.map(p => ({el: p.el, text: p.text.trim()})).filter(p => /[\p{L}\p{N}]/u.test(p.text));
+}
+function blockText(el){ const c = el.cloneNode(true); c.querySelectorAll('sup, .missing, .zbtn, script, style').forEach(x => x.remove()); return cleanSpeech(c.textContent); }
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  return vs.find(v => v.lang === 'en-GB' && v.localService) || vs.find(v => v.lang === 'en-GB') || vs.find(v => /^en/i.test(v.lang) && v.default) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+function speakFromHere(root){
+  root = root || $('#page');
+  const sc = root === $('#sdPage') ? $('#sdScroll') : rd, top = sc.getBoundingClientRect().top;
+  const els = [...root.querySelectorAll(BLOCKS)].filter(e => !e.querySelector(BLOCKS));
+  let k = els.findIndex(e => e.getBoundingClientRect().bottom > top + 4); if (k < 0) k = 0;
+  const parts = []; for (const e of els.slice(k)) { const t = blockText(e); if (t) parts.push(...splitParts(t, e)); }
+  if (!parts.length) { toast('There’s no text to read here.'); return; }
+  startSpeak(parts);
+}
+function startSpeak(parts){
+  stopSpeak(); tts.parts = parts; tts.i = 0; tts.on = true; tts.paused = false;
+  $('#ttsBar').hidden = false; $('#ttsPause').textContent = '❚❚'; $('#ttsPause').setAttribute('aria-label', 'Pause');
+  speakNow();
+}
+function speakNow(){
+  document.querySelectorAll('.speaking').forEach(x => x.classList.remove('speaking'));
+  if (!tts.on || tts.paused) return;
+  if (tts.i >= tts.parts.length) { stopSpeak(); return; }
+  const part = tts.parts[tts.i];
+  if (part.el && part.el.isConnected) {
+    part.el.classList.add('speaking');
+    const sc = part.el.closest('#sdScroll') || rd, r = part.el.getBoundingClientRect(), b = sc.getBoundingClientRect();
+    if (r.top < b.top + 8 || r.bottom > b.bottom - 8) sc.scrollTop += r.top - b.top - sc.clientHeight * 0.25;
+  }
+  const u = new SpeechSynthesisUtterance(part.text);
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+  u.rate = tts.rate; tts.u = u;
+  u.onend = () => { if (tts.u === u && tts.on && !tts.paused) { tts.i++; speakNow(); } };
+  u.onerror = ev => { if (tts.u === u && tts.on && !tts.paused && ev.error !== 'interrupted' && ev.error !== 'canceled') { tts.i++; speakNow(); } };
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){
+  if (!canSpeak) return;
+  tts.on = false; tts.paused = false; tts.u = null;
+  try { speechSynthesis.cancel(); } catch(e){}
+  document.querySelectorAll('.speaking').forEach(x => x.classList.remove('speaking'));
+  $('#ttsBar').hidden = true;
+}
+// Pausing stops the voice and remembers the sentence; carrying on starts that sentence again (works on every device).
+$('#ttsPause').onclick = () => {
+  if (!tts.on) return;
+  tts.paused = !tts.paused;
+  if (tts.paused) { tts.u = null; speechSynthesis.cancel(); $('#ttsPause').textContent = '▶'; $('#ttsPause').setAttribute('aria-label', 'Carry on'); }
+  else { $('#ttsPause').textContent = '❚❚'; $('#ttsPause').setAttribute('aria-label', 'Pause'); speakNow(); }
+};
+$('#ttsStop').onclick = stopSpeak;
+$('#ttsRate').onchange = e => { tts.rate = +e.target.value || 1; try { localStorage.setItem('pr-rate', String(tts.rate)); } catch(err){} if (tts.on && !tts.paused) { tts.u = null; speechSynthesis.cancel(); speakNow(); } };
+$('#bSpeak').onclick = () => { if (tts.on) stopSpeak(); else speakFromHere(); };
+$('#spBtn').onclick = () => { const t = cleanSpeech(String(window.getSelection())); if (!t) return; selBar.hidden = true; startSpeak(splitParts(t, null)); };
+if (!canSpeak) $('#spBtn').hidden = true;
+
+/* ---------- enlarge pictures and wide tables (pinch, wheel or + / − to zoom; drag to move) ---------- */
+function markWide(root){
+  if (!root) return;
+  root.querySelectorAll('.zbtn').forEach(b => b.remove());
+  for (const w of root.querySelectorAll('.tw')) {
+    if (w.scrollWidth > w.clientWidth + 8) { const b = document.createElement('button'); b.className = 'zbtn'; b.type = 'button'; b.setAttribute('aria-label', 'Enlarge table'); w.before(b); }
+  }
+}
+const zm = {s: 1, x: 0, y: 0, w: 0, h: 0, src: null, pts: new Map(), moved: 0, pinch: null};
+function zApply(){ $('#zIn').style.transform = `translate(${zm.x}px,${zm.y}px) scale(${zm.s})`; }
+function zFit(){
+  const st = $('#zStage').getBoundingClientRect(), pad = 12;
+  const f = Math.min((st.width - pad * 2) / zm.w, (st.height - pad * 2) / zm.h);
+  zm.s = Math.min(zm.isImg ? Math.max(f, 0.05) : Math.max(f, 0.05), zm.isImg ? 4 : 1.5);
+  if (!zm.isImg && f < 0.45) zm.s = Math.min(1, (st.width - pad * 2) / zm.w * 1.0 < 0.45 ? 0.45 : f);
+  zm.x = Math.max(pad, (st.width - zm.w * zm.s) / 2); zm.y = Math.max(pad, (st.height - zm.h * zm.s) / 2);
+  zApply();
+}
+function zZoom(factor, cx, cy){
+  const st = $('#zStage').getBoundingClientRect();
+  if (cx === undefined) { cx = st.width / 2; cy = st.height / 2; }
+  const ns = Math.min(8, Math.max(0.05, zm.s * factor)); factor = ns / zm.s;
+  zm.x = cx - (cx - zm.x) * factor; zm.y = cy - (cy - zm.y) * factor; zm.s = ns; zApply();
+}
+async function openZoom(el, title){
+  const box = $('#zIn'); box.replaceChildren(); zm.src = el; zm.isImg = el.tagName === 'IMG';
+  if (zm.isImg) { const im = new Image(); im.src = el.src; im.alt = el.alt || ''; box.append(im); await (im.decode ? im.decode().catch(() => {}) : 0); zm.w = im.naturalWidth || el.width; zm.h = im.naturalHeight || el.height; }
+  else {
+    const art = document.createElement('div'); art.id = 'zArt';
+    const ps = $('#page').style; art.style.cssText = `font-family:${ps.getPropertyValue('--ff')};font-size:${ps.getPropertyValue('--fs')};line-height:${ps.getPropertyValue('--lh')};padding:8px;background:${getComputedStyle(rd).backgroundColor}`;
+    const t = el.cloneNode(true); t.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); art.append(t); box.append(art);
+  }
+  $('#zT').textContent = title || (zm.isImg ? (el.alt || 'Picture') : 'Table');
+  $('#zoom').hidden = false; hidePreview();
+  if (!zm.isImg) { const r = box.firstChild.getBoundingClientRect(); zm.w = r.width; zm.h = r.height; }
+  zFit();
+}
+function closeZoom(){ $('#zoom').hidden = true; $('#zIn').replaceChildren(); zm.pts.clear(); zm.src = null; }
+for (const root of ['#page', '#sdPage']) $(root).addEventListener('click', e => {
+  const z = e.target.closest('.zbtn');
+  if (z) { e.preventDefault(); const tw = z.nextElementSibling; const t = tw && tw.querySelector('table'); if (t) openZoom(t); return; }
+  const im = e.target.closest('img');
+  if (im && !im.closest('a') && !e.defaultPrevented) { const r = im.getBoundingClientRect(); if (Math.max(r.width, r.height) >= 48) { e.preventDefault(); openZoom(im); } }
+});
+$('#zX').onclick = closeZoom; $('#zFit').onclick = zFit; $('#zOut').onclick = () => zZoom(1 / 1.4); $('#zIn2').onclick = () => zZoom(1.4);
+const zs = $('#zStage');
+zs.addEventListener('wheel', e => { e.preventDefault(); const r = zs.getBoundingClientRect(); if (e.ctrlKey || !e.shiftKey && Math.abs(e.deltaY) > 0 && !e.deltaX) zZoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), e.clientX - r.left, e.clientY - r.top); else { zm.x -= e.deltaX; zm.y -= e.deltaY; zApply(); } }, {passive: false});
+zs.addEventListener('pointerdown', e => { zs.setPointerCapture(e.pointerId); zm.pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (zm.pts.size === 1) zm.moved = 0; zm.pinch = null; });
+zs.addEventListener('pointermove', e => {
+  const p = zm.pts.get(e.pointerId); if (!p) return;
+  const r = zs.getBoundingClientRect();
+  if (zm.pts.size === 1) { zm.x += e.clientX - p.x; zm.y += e.clientY - p.y; zm.moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY; zApply(); return; }
+  p.x = e.clientX; p.y = e.clientY;
+  const [a, b] = [...zm.pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+  if (zm.pinch) { zm.x += cx - zm.pinch.cx; zm.y += cy - zm.pinch.cy; zZoom(d / zm.pinch.d, cx, cy); }
+  zm.pinch = {d, cx, cy}; zm.moved += 10;
+});
+const zUp = e => { zm.pts.delete(e.pointerId); zm.pinch = null; };
+zs.addEventListener('pointerup', zUp); zs.addEventListener('pointercancel', zUp);
+let zTap = 0;
+zs.addEventListener('click', e => {
+  if (zm.moved > 8) return;
+  const hit = document.elementFromPoint(e.clientX, e.clientY), a = hit && hit.closest('#zIn a');
+  if (a && !zm.isImg && zm.src) {
+    // a link in an enlarged table goes where the same link in the page goes
+    const i = [...$('#zIn').querySelectorAll('a')].indexOf(a), orig = zm.src.querySelectorAll('a')[i];
+    if (orig) { e.preventDefault(); closeZoom(); orig.click(); }
+    return;
+  }
+  const now = Date.now(), r = zs.getBoundingClientRect();
+  if (now - zTap < 320) { zTap = 0; if (zm.s < 1.5) zZoom(2.5 / zm.s, e.clientX - r.left, e.clientY - r.top); else zFit(); } else zTap = now;
+});
+addEventListener('keydown', e => {
+  if ($('#zoom').hidden) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); closeZoom(); }
+  else if (e.key === '+' || e.key === '=') zZoom(1.4); else if (e.key === '-') zZoom(1 / 1.4); else if (e.key === '0') zFit();
+}, true);
+addEventListener('resize', () => { if (!$('#zoom').hidden) zFit(); });
+
+/* ---------- books from an address (a NAS through Tailscale, or a web site) ---------- */
+const tagOf = h => h.get('etag') || h.get('last-modified') || (h.get('content-length') ? 'size ' + h.get('content-length') : '');
+function netMsg(url){
+  if (location.protocol === 'https:' && /^http:/i.test(url)) return 'This reader is a secure (https) page, so browsers won’t let it download from an http:// address. Use the https:// address (Tailscale Serve gives your NAS one).';
+  return 'Couldn’t download from that address. Check the device is connected (Tailscale on), and the address is right. If the book is on a different site from this reader, open the reader from the same address as your books (see Help → Books from your NAS).';
+}
+let fetching = false;
+async function fetchBook(url){
+  let res;
+  try { res = await fetch(url, {cache: 'no-store'}); } catch(e){ throw new Error(netMsg(url)); }
+  if (!res.ok) throw new Error(`The address answered “${res.status} ${res.statusText || ''}”. Check the address is right.`);
+  const total = +res.headers.get('content-length') || 0, chunks = []; let got = 0, last = 0;
+  if (res.body && res.body.getReader) {
+    const rdr = res.body.getReader();
+    for (;;) { const {done, value} = await rdr.read(); if (done) break; chunks.push(value); got += value.length;
+      if (Date.now() - last > 300) { last = Date.now(); say(`Downloading… ${(got / 1048576).toFixed(0)}${total ? ' of ' + (total / 1048576).toFixed(0) : ''} MB`); } }
+  } else chunks.push(new Uint8Array(await res.arrayBuffer()));
+  const buf = await new Blob(chunks).arrayBuffer(); chunks.length = 0;
+  return {buf, tag: tagOf(res.headers)};
+}
+async function addFromUrl(url){
+  if (fetching) throw new Error('Another book is downloading — please wait.');
+  fetching = true;
+  try {
+    url = new URL(url, location.href).href;
+    const {buf, tag} = await fetchBook(url);
+    say('Opening the book…');
+    let name = ''; try { name = decodeURIComponent(new URL(url).pathname.split('/').pop()); } catch(e){}
+    return await importEntries(await unzip(buf), name, {src: url, srcTag: tag});
+  } finally { fetching = false; }
+}
+async function remoteTag(url){ try { const r = await fetch(url, {method: 'HEAD', cache: 'no-store'}); return r.ok ? tagOf(r.headers) : null; } catch(e){ return null; } }
+let autoUpd = false; try { autoUpd = localStorage.getItem('pr-auto') === 'on'; } catch(e){}
+$('#autoUpd').checked = autoUpd;
+$('#autoUpd').onchange = e => { autoUpd = e.target.checked; try { localStorage.setItem('pr-auto', autoUpd ? 'on' : 'off'); } catch(err){} };
+$('#bUrl').onclick = () => { const f = $('#urlForm'); f.hidden = !f.hidden; $('#urlNote').hidden = f.hidden; if (!f.hidden) $('#urlIn').focus(); };
+$('#urlForm').onsubmit = e => { e.preventDefault(); const u = $('#urlIn').value.trim(); if (!u) return; handle(() => addFromUrl(u)).then(() => { $('#urlForm').hidden = $('#urlNote').hidden = true; }); };
+// The builder can put the reader and a list of books (books.json) in a NAS folder; opened from there, the reader lists them.
+let srvBooks = null;
+async function loadServerList(){
+  if (!/^https?:/.test(location.protocol)) return null;
+  try { const r = await fetch('books.json', {cache: 'no-store'}); if (!r.ok) return null; const j = await r.json(); if (j && j.format === 'pocket-reader-library' && Array.isArray(j.books)) return j.books.filter(b => b && b.file); } catch(e){}
+  return null;
+}
+async function checkRemote(books){
+  srvBooks = await loadServerList();
+  const srvUrl = f => new URL(f, location.href).href;
+  if (srvBooks && srvBooks.length) {
+    $('#srv').hidden = false;
+    $('#srvList').innerHTML = srvBooks.map((sb, i) => {
+      const url = srvUrl(sb.file), have = books.find(b => b.src === url || (b.strict && b.title === sb.title));
+      const state = !have ? 'add' : (sb.built && have.built === sb.built) ? 'same' : 'new';
+      return `<div class="srvb"><div><b>${esc(sb.title || sb.file)}</b>Made ${esc(whenText(builtDate(sb.built)) || sb.built || '?')}${sb.size ? ' · ' + (sb.size / 1048576).toFixed(0) + ' MB' : ''}</div>${state === 'same' ? '<span class="m">Up to date on this device</span>' : `<button class="${state === 'new' ? 'go' : ''}" data-srv="${i}">${state === 'add' ? 'Add to this device' : 'Get the new version'}</button>`}</div>`;
+    }).join('');
+    if (autoUpd && !fetching) { const i = srvBooks.findIndex(sb => { const h = books.find(b => b.src === srvUrl(sb.file) || (b.strict && b.title === sb.title)); return h && sb.built && h.built !== sb.built; }); if (i >= 0) handle(() => addFromUrl(srvBooks[i].file)); }
+  } else $('#srv').hidden = true;
+  // books added from an address: ask the address whether the file has changed
+  for (const b of books) {
+    if (!b.src || (srvBooks && srvBooks.some(sb => srvUrl(sb.file) === b.src))) continue;
+    const t = await remoteTag(b.src), card = document.querySelector(`.book[data-id="${CSS.escape(b.id)}"]`); if (!card) continue;
+    const isNew = t && t !== b.srcTag;
+    card.querySelector('.newv').hidden = !isNew;
+    const u = card.querySelector('[data-upd]'); u.classList.toggle('upd', !!isNew); u.textContent = isNew ? 'Get new version' : 'Update';
+    if (isNew && autoUpd && !fetching) handle(() => addFromUrl(b.src));
+  }
+}
+$('#srvList').addEventListener('click', e => { const b = e.target.closest('[data-srv]'); if (b && srvBooks) { b.disabled = true; handle(() => addFromUrl(srvBooks[+b.dataset.srv].file)); } });
+
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['1.8', 'Read aloud; keep the screen on; enlarge pictures and wide tables; a page beside the page on wide screens; books from an address or your NAS, with one-tap updates.'],
   ['1.7', 'Library shows when each book was made and when it was added to this device.'],
   ['1.6', 'About and Help (Aa menu, library screen, or F1).'],
   ['1.5', 'Bottom-bar Back / Forward use the same arrows as the top.'],
@@ -1356,6 +1715,14 @@ const HELP_HTML = `<h3>Help</h3>
   <li>On a phone or tablet, <b>swipe right</b> for Back and <b>left</b> for Forward. Tap near the left or right edge to move up or down a screen.</li>
   <li>The list button shows the headings on this page and all pages in the book; the ‹ › buttons go to the previous or next page.</li>
   <li>Keyboard: <kbd>Backspace</kbd> or <kbd>Alt</kbd>+<kbd>←</kbd> Back, <kbd>Alt</kbd>+<kbd>→</kbd> Forward, <kbd>←</kbd> <kbd>→</kbd> / <kbd>PgUp</kbd> <kbd>PgDn</kbd> a screen, <kbd>F1</kbd> this help.</li></ul>
+  <h4>Reading aloud</h4>
+  <ul><li>Tap the speaker button at the top to hear the page from where you are, using the device’s own voice. The sentence being read is shaded and the page follows along. Use ❚❚ to pause, ■ to stop, and choose the speed.</li>
+  <li>To hear just part of a page, select the words and tap <b>Read aloud</b>.</li></ul>
+  <h4>Pictures and wide tables</h4>
+  <ul><li>Tap a picture to see it full-screen. Pinch (or use the mouse wheel, or + and −) to zoom, drag to move, double-tap to zoom in or back to fit.</li>
+  <li>A table too wide for the screen has an <b>Enlarge table</b> button above it. Links in the enlarged table still work.</li></ul>
+  <h4>A page beside the page (tablet or PC)</h4>
+  <ul><li>On a wide screen, open a link beside the page you’re reading: <b>Beside</b> in a verse pop-up, or <kbd>Ctrl</kbd>+click (or middle-click) a link. Links in that pane open in it; ← goes back there, <b>Open here</b> moves it to the main pane, ✕ closes it.</li></ul>
   <h4>Pop-ups</h4>
   <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone, tap it once with <b>Tap first</b> on) to see it in a box; <b>Open</b> goes there. Change this in <b>Aa → Verse previews</b>.</li>
   <li>References with a small ↗ open jw.org (they need an internet connection).</li></ul>
@@ -1367,7 +1734,12 @@ const HELP_HTML = `<h3>Help</h3>
   <li>Select words, then <b>Highlight</b> or <b>Copy with reference</b> (adds e.g. “(Ephesians 1:4)”). Tap a highlight to remove it.</li>
   <li>To carry them to another device: <b>Save marks to a file</b> (into OneDrive), then <b>Load marks from a file</b> on the other device.</li></ul>
   <h4>How it looks</h4>
-  <ul><li><b>Aa</b>: text size, font, line and paragraph spacing, page width, colours (White, Sepia, Night or Match device), page turning and swiping. Each device remembers its own choices for each book.</li></ul>
+  <ul><li><b>Aa</b>: text size, font, line and paragraph spacing, page width, colours (White, Sepia, Night or Match device), page turning and swiping. Each device remembers its own choices for each book.</li>
+  <li><b>Aa → Keep the screen on</b> stops the screen dimming or locking while a book is open — useful at meetings.</li></ul>
+  <h4>Books from your NAS</h4>
+  <ul><li><b>Add from address</b> downloads a book from an address, such as your NAS through Tailscale. The book card then has an <b>Update</b> button, and shows “a new version is ready” when the file has changed. Tick <b>Download new versions automatically</b> to have that done when the library opens.</li>
+  <li>Easiest: in the builder (Save tab) set <b>Reader app folder</b> to the NAS folder your books are copied to. The builder then puts the reader and a list of books there. Serve that folder with Tailscale and open its https address on each device: the library shows <b>Books on this server</b>, each with <b>Add</b> or <b>Get the new version</b>.</li>
+  <li>A reader opened from the NAS has its own library, separate from this website’s; move your marks across with Save / Load marks.</li></ul>
   <h4>If something isn’t right</h4>
   <ul><li><b>Old version showing?</b> Close the app fully and open it again while online, or use <b>About → Check for an update</b>. The version is shown on the library screen.</li>
   <li><b>A link is crossed out</b> — that page isn’t in the book: it may be deeper than the builder’s link depth, or missing (see the build report on your PC).</li>
@@ -1379,7 +1751,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.7', APP_DATE = '2 December 2026';
+const APP_VERSION = '1.8', APP_DATE = '2 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
