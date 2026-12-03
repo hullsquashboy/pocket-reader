@@ -117,6 +117,8 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 @media (max-width:520px){#tBack,#tFwd{display:none}}
 #fbText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px;font-variant-numeric:tabular-nums}
 #findBar button{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
+#pvScrim{position:fixed;inset:0;z-index:29;background:rgb(0 0 0 / .28)}
+#pv.modal{box-shadow:0 14px 44px rgb(0 0 0 / .4)}
 #pv{position:fixed;z-index:30;display:flex;flex-direction:column;max-height:min(55vh,480px);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 34px rgb(0 0 0 / .25);overflow:hidden;color:var(--ink)}
 #pv[hidden]{display:none}
 .pvh{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 14px;border-bottom:1px solid var(--rule);background:var(--bar);font:600 14px "Source Sans 3",sans-serif}
@@ -293,6 +295,7 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
   <div id="ttsBar" hidden><span>Reading aloud</span><button id="ttsPause" aria-label="Pause">❚❚</button><button id="ttsStop" aria-label="Stop">■</button><select id="ttsRate" aria-label="Speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></div>
   <div id="findBar" hidden><span id="fbText"></span><button id="fbPrev" aria-label="Previous match" title="Previous match (Shift+F3)"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button id="fbNext" aria-label="Next match" title="Next match (F3)"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button id="fbList" title="Show all matches">All</button><button id="fbX" aria-label="Close find">✕</button></div>
   <div id="toast" role="status" hidden></div>
+  <div id="pvScrim" hidden></div>
   <div id="pv" hidden role="dialog" aria-label="Verse preview"><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSide" title="Open beside this page">Beside</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
   <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
   <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
@@ -1166,24 +1169,33 @@ async function showPreview(a, tapped){
   $('#pvT').textContent = a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) + (res.page !== cur ? ' — ' + pageName(res.page) : '');
   pvB.replaceChildren(res.node);
   const ps = $('#page').style; pvB.style.fontFamily = ps.getPropertyValue('--ff'); pvB.style.fontSize = 'max(12px, calc(' + (ps.getPropertyValue('--fs') || '19px') + ' - 6px))'; pvB.style.lineHeight = ps.getPropertyValue('--lh') || '1.3';
-  pv.style.backgroundColor = getComputedStyle(rd).backgroundColor;
+  { const bgs = [rd, document.body, document.documentElement].map(x => getComputedStyle(x).backgroundColor); pv.style.backgroundColor = bgs.find(c => c && !/rgba\(.*,\s*0\)$|transparent/.test(c)) || '#fff'; }
   pv.hidden = false; pvB.scrollTop = 0; placePreview(a);
+  if (tapped || S.pv !== 'hover') pvLock();
 }
-function hidePreview(){ clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; pv.hidden = true; pvFor = null; }
+function hidePreview(){ clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; pv.hidden = true; pvFor = null; pv.classList.remove('modal'); $('#pvScrim').hidden = true; }
+// The pop-up stays put until it's closed (✕, Esc, or a tap outside it) once it's "modal": straight away when it was
+// opened by a tap, and - with "Show on hover" - as soon as the mouse moves into it.
+function pvLock(){ if (pv.hidden) return; clearTimeout(pvHideT); clearTimeout(pvTimer); pv.classList.add('modal'); $('#pvScrim').hidden = false; }
+const pvLocked = () => pv.classList.contains('modal');
 // Open: go to what the pop-up is showing now (in the pane it came from)
 $('#pvGo').onclick = () => { const v = pvView; hidePreview(); if (!v) return; if (v.side && wideScreen()) openSide(v.page, v.anchor || null); else go(v.page, v.anchor || null, 0); };
 $('#pvX').onclick = hidePreview;
 for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseover', e => {
   if (S.pv !== 'hover') return;
   const a = e.target.closest('a'); if (!a || !a.dataset.anchor) return;
+  if (pvLocked()) return;
   clearTimeout(pvHideT); if (pvFor === a) return;
   clearTimeout(pvTimer); pvTimer = setTimeout(() => showPreview(a, false), 350);
 });
 for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseout', e => {
   const a = e.target.closest('a'); if (!a || a.contains(e.relatedTarget)) return;
-  clearTimeout(pvTimer); if (S.pv === 'hover') pvHideT = setTimeout(hidePreview, 350);
+  clearTimeout(pvTimer); if (S.pv === 'hover' && !pvLocked()) pvHideT = setTimeout(hidePreview, 350);
 });
-pv.addEventListener('mouseenter', () => clearTimeout(pvHideT));
+pv.addEventListener('mouseenter', () => { clearTimeout(pvHideT); pvLock(); });
+pv.addEventListener('pointerdown', pvLock);
+$('#pvScrim').addEventListener('click', hidePreview);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pv.hidden) { e.stopImmediatePropagation(); hidePreview(); } }, true);
 // a link in the pop-up goes where it points (Ctrl+click: beside); web links open in a new tab
 // A link in the pop-up opens in the pop-up (‹ goes back); Ctrl+click opens it in the page instead.
 async function pvShow(v){
@@ -1211,8 +1223,8 @@ pvB.addEventListener('click', async e => {
   else if (ok === null) pvStack.pop();
 });
 $('#pvBack').onclick = async e => { e.stopPropagation(); const h = pvStack.pop(); if (!h) return; if (await pvShow(h.view)) pvB.scrollTop = h.scroll; $('#pvBack').hidden = !pvStack.length; };
-pv.addEventListener('mouseleave', () => { if (S.pv === 'hover') pvHideT = setTimeout(hidePreview, 350); });
-for (const sc of [rd, $('#sdScroll')]) sc.addEventListener('scroll', () => { if (!pv.hidden && S.pv === 'hover') hidePreview(); }, {passive: true});
+pv.addEventListener('mouseleave', () => { if (S.pv === 'hover' && !pvLocked()) pvHideT = setTimeout(hidePreview, 350); });
+for (const sc of [rd, $('#sdScroll')]) sc.addEventListener('scroll', () => { if (!pv.hidden && S.pv === 'hover' && !pvLocked()) hidePreview(); }, {passive: true});
 $('#bBack').onclick = () => goBack();
 $('#bFwd').onclick = () => goFwd();
 $('#bPrev').onclick = () => { const i = B.pages.indexOf(cur); if (i > 0) go(B.pages[i - 1], null, 0); };
@@ -2247,6 +2259,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.6', 'Pop-ups stay open until you close them (✕, Esc, or tap outside), with the page dimmed behind; with “Show on hover” this starts when the mouse moves into the pop-up.'],
   ['2.5.1', 'The line between the page and the page beside is clearer, with a bigger handle to drag on a tablet.'],
   ['2.5', 'Links in a pop-up open in the pop-up (‹ goes back); Open shows what the pop-up is showing in the page; Ctrl+click opens a link in the page.'],
   ['2.4', 'Links in verse and note pop-ups work: tap one to go there (Ctrl+click opens it beside).'],
@@ -2326,7 +2339,7 @@ const HELP_HTML = `<h3>Help</h3>
   <h4>A page beside the page (tablet or PC)</h4>
   <ul><li>On a wide screen, open a link beside the page you’re reading: <b>Beside</b> in a verse pop-up, or <kbd>Ctrl</kbd>+click (or middle-click) a link. Links in that pane open in it; ← goes back there, <b>Open here</b> moves it to the main pane, ✕ closes it. Drag the pane’s left edge to make it wider or narrower (double-click the edge for half and half).</li></ul>
   <h4>Pop-ups</h4>
-  <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone, tap it once with <b>Tap first</b> on) to see it in a box; <b>Open</b> goes there. Links in the box open in the box (‹ goes back); <kbd>Ctrl</kbd>+click opens one in the page. Change this in <b>Aa → Verse previews</b>.</li>
+  <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone, tap it once with <b>Tap first</b> on) to see it in a box; <b>Open</b> goes there. The box stays open until you close it (✕, <kbd>Esc</kbd>, or tap outside it). Links in the box open in the box (‹ goes back); <kbd>Ctrl</kbd>+click opens one in the page. Change this in <b>Aa → Verse previews</b>.</li>
   <li>References with a small ↗ open jw.org (they need an internet connection).</li></ul>
   <h4>Search</h4>
   <ul><li>Magnifier or <kbd>Ctrl</kbd>+<kbd>F</kbd>. <b>Find</b> goes to the next match from where you’re reading; then use ◀ ▶ in the find bar or <kbd>F3</kbd> / <kbd>Shift</kbd>+<kbd>F3</kbd>. <b>All</b> lists every match.</li>
@@ -2364,7 +2377,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.5.1', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.6', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
