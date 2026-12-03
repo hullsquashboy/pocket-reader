@@ -1742,19 +1742,29 @@ $('#srvList').addEventListener('click', e => { const b = e.target.closest('[data
 
 
 /* ---------- "a newer book is ready" (the builder leaves latest.json on the website after each build) ---------- */
+// Sent by the builder's "Open Pocket Bible Reader" button: ?nb=title&nbt=built&nbf=folder on this PC
+const fromBuilder = (() => {
+  try { const q = new URLSearchParams(location.search); if (!q.get('nb')) return null;
+        const v = {title: q.get('nb'), built: q.get('nbt') || '', local: q.get('nbf') || '', size: +q.get('nbs') || 0};
+        history.replaceState(null, '', location.pathname + location.hash); return v; } catch(e){ return null; }
+})();
+// On the Windows PC the book is in its save folder (e.g. W:\Skydrive); on the phone and tablet, in Google Drive.
+const onPC = /Windows NT/.test(navigator.userAgent);
 async function checkLatest(books){
   const box = $('#newer'); if (!box) return;
-  if (!/^https?:/.test(location.protocol) || !navigator.onLine) { box.hidden = true; return; }
-  let j = null;
-  try { const r = await fetch('latest.json', {cache: 'no-store'}); if (r.ok) j = await r.json(); } catch(e){}
-  const list = j && j.format === 'pocket-reader-latest' && Array.isArray(j.books) ? j.books : [];
+  let list = [];
+  if (/^https?:/.test(location.protocol) && navigator.onLine) {
+    try { const r = await fetch('latest.json', {cache: 'no-store'}); if (r.ok) { const j = await r.json(); if (j && j.format === 'pocket-reader-latest' && Array.isArray(j.books)) list = j.books; } } catch(e){}
+  }
+  if (fromBuilder) { const i = list.findIndex(x => x && x.title === fromBuilder.title); const merged = {...(i >= 0 ? list[i] : {}), ...fromBuilder}; if (i >= 0) list[i] = merged; else list.push(merged); }
   const rows = [];
   for (const nb of list) {
     if (!nb || !nb.title || !nb.built) continue;
     const have = books.find(b => b.title === nb.title);
     if (have && have.built && have.built >= nb.built) continue;
     const made = whenText(builtDate(nb.built)) || nb.built;
-    rows.push(`<div class="newer"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div>${have ? 'A newer' : 'A new book:'} <b>${esc(nb.title)}</b> was made ${esc(made)}${nb.size ? ` (${(nb.size / 1048576).toFixed(0)} MB)` : ''}.<br>Tap <b>Add a ZIP</b> and choose it${nb.where ? ` from <b>${esc(String(nb.where).replace(/ > /g, ' › '))}</b>` : ''}${have ? ' — your reading place, bookmarks and highlights are kept' : ''}.</div></div>`);
+    const where = onPC && nb.local ? nb.local : nb.where ? String(nb.where).replace(/ > /g, ' › ') : nb.local || '';
+    rows.push(`<div class="newer"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div>${have ? 'A newer' : 'A new book:'} <b>${esc(nb.title)}</b> was made ${esc(made)}${nb.size ? ` (${(nb.size / 1048576).toFixed(0)} MB)` : ''}.<br>Tap <b>Add a ZIP</b> and choose it${where ? ` from <b>${esc(where)}</b>` : ''}${have ? ' — your reading place, bookmarks and highlights are kept' : ''}.</div></div>`);
   }
   box.innerHTML = rows.join(''); box.hidden = !rows.length;
 }
@@ -2118,6 +2128,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.1', 'Opened from the builder’s “Open Pocket Bible Reader” button, the library says the new book is ready and where to find it (the save folder on your PC, Google Drive on your phone and tablet).'],
   ['2.0', 'Bible references in your notes link to your own Bible pages (with pop-ups); Go to a verse; recent pages; what’s new in a build; Bible reading tracker; notes on highlights; export highlights and notes; search all books; marks kept in step through GitHub; night colours in the evening; text size with Ctrl +/− or pinch; print; share.'],
   ['1.11', 'The library says when a newer book has been built (with builder 1.11 and a GitHub token), and where to find it.'],
   ['1.10', 'This week: the meeting week’s Bible reading in your notes, and the workbook on wol.jw.org (library screen and Contents button).'],
@@ -2226,7 +2237,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.0', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.1', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
