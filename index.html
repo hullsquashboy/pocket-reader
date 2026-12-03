@@ -83,11 +83,11 @@ main{flex:1;position:relative;overflow:hidden}
 :is(#page,#sdPage) h1,:is(#page,#sdPage) h2,:is(#page,#sdPage) h3,:is(#page,#sdPage) h4{line-height:1.2;margin:.9em 0 .35em;text-wrap:balance}
 :is(#page,#sdPage) h1{font-size:1.6em}:is(#page,#sdPage) h2{font-size:1.35em}:is(#page,#sdPage) h3{font-size:1.15em}
 :is(#page,#sdPage) img{max-width:100%;height:auto}
-:is(#page,#sdPage) a{color:light-dark(#1a4fb5,#8fb4ff);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
-:is(#page,#sdPage) a[data-web]::after{content:'\2197';font-size:.7em;vertical-align:super;margin-left:1px;opacity:.7}
+:is(#page,#sdPage,#pvB) a{color:light-dark(#1a4fb5,#8fb4ff);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+:is(#page,#sdPage,#pvB) a[data-web]::after{content:'\2197';font-size:.7em;vertical-align:super;margin-left:1px;opacity:.7}
 :is(#page,#sdPage) a[data-chip]{text-decoration:none;display:inline-block;padding:.08em .5em;margin:.14em .1em;border-radius:6px;line-height:1.3;white-space:nowrap;text-indent:0}
 @media (hover:hover){:is(#page,#sdPage) a[data-chip][href]:hover{text-decoration:none;filter:brightness(1.08)}}
-body.night :is(#page,#sdPage) a{color:#8fb4ff}body.paper :is(#page,#sdPage) a,body.sepia :is(#page,#sdPage) a{color:#1a4fb5}
+body.night :is(#page,#sdPage,#pvB) a{color:#8fb4ff}body.paper :is(#page,#sdPage,#pvB) a,body.sepia :is(#page,#sdPage,#pvB) a{color:#1a4fb5}
 @media (hover:hover){:is(#page,#sdPage) a[href]:hover{text-decoration-thickness:2px}}
 :is(#page,#sdPage) .tw{overflow-x:auto;margin:.8em 0}
 :is(#page,#sdPage) table{border-collapse:collapse;font-size:.88em;line-height:1.35}
@@ -1118,7 +1118,14 @@ async function buildPreview(a){
   box.querySelectorAll('img, script, style').forEach(n => n.remove());
   box.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
   box.querySelectorAll('[name]').forEach(n => n.removeAttribute('name'));
-  box.querySelectorAll('a').forEach(n => { const s = doc.createElement('span'); s.setAttribute('style', n.getAttribute('style') || ''); s.append(...n.childNodes); n.replaceWith(s); });
+  // links stay links: to another page of the book, a place on the same page, or a web page
+  box.querySelectorAll('a').forEach(n => {
+    const h = (n.getAttribute('href') || '').trim();
+    if (!h) { const s = doc.createElement('span'); s.setAttribute('style', n.getAttribute('style') || ''); s.append(...n.childNodes); n.replaceWith(s); return; }
+    if (h.startsWith('#')) { n.dataset.page = page; n.dataset.anchor = h.slice(1); }
+    else if (/^(https?|mailto|tel):/i.test(h)) { n.target = '_blank'; n.rel = 'noopener'; }
+    else { const real = lookup(resolvePath(page, h)); if (real) { n.dataset.page = real; n.dataset.anchor = h.includes('#') ? h.split('#')[1] : ''; } else n.dataset.broken = '1'; }
+  });
   box.querySelectorAll('.gap').forEach(n => n.remove());
   // leave out rows that are only links (e.g. a chapter's row of verse numbers "1 2 3 … 31")
   box.querySelectorAll('p, div, td').forEach(n => {
@@ -1169,6 +1176,18 @@ for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseout', e 
   clearTimeout(pvTimer); if (S.pv === 'hover') pvHideT = setTimeout(hidePreview, 350);
 });
 pv.addEventListener('mouseenter', () => clearTimeout(pvHideT));
+// a link in the pop-up goes where it points (Ctrl+click: beside); web links open in a new tab
+pvB.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  if (a.target === '_blank') { hidePreview(); return; }
+  e.preventDefault();
+  if (a.dataset.broken) { toast('That page isn’t in this book.'); return; }
+  if (!a.dataset.page) return;
+  const fromSide = pvFor && $('#sdPage').contains(pvFor);
+  hidePreview();
+  if ((e.ctrlKey || e.metaKey || fromSide) && wideScreen()) openSide(a.dataset.page, a.dataset.anchor || null);
+  else go(a.dataset.page, a.dataset.anchor || null, 0);
+});
 pv.addEventListener('mouseleave', () => { if (S.pv === 'hover') pvHideT = setTimeout(hidePreview, 350); });
 for (const sc of [rd, $('#sdScroll')]) sc.addEventListener('scroll', () => { if (!pv.hidden && S.pv === 'hover') hidePreview(); }, {passive: true});
 $('#bBack').onclick = () => goBack();
@@ -2205,6 +2224,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.4', 'Links in verse and note pop-ups work: tap one to go there (Ctrl+click opens it beside).'],
   ['2.3', 'The page beside can be made wider or narrower: drag its edge (double-click for half and half).'],
   ['2.2', 'Update button on each book: on a PC it opens the same book file again from where you added it; on a phone or tablet it opens the file picker.'],
   ['2.1.2', 'Bold, italic and colours set by Word’s styles are kept; text Word shows in the normal colour inside a coloured heading stays that colour.'],
@@ -2319,7 +2339,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.3', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.4', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
