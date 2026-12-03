@@ -198,9 +198,13 @@ mark.hl.hasnote{border-bottom:2px dotted var(--rib)}
 /* side-by-side */
 #side{position:absolute;top:0;bottom:0;left:var(--split,50%);right:0;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--rule);z-index:2}
 main.split #rd{right:calc(100% - var(--split,50%))}
-#sdGrip{position:absolute;left:-6px;top:0;bottom:0;width:12px;cursor:col-resize;z-index:3;touch-action:none}
-#sdGrip::after{content:'';position:absolute;left:4px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:3px;background:var(--rule)}
-#sdGrip:hover::after,#sdGrip.on::after{background:var(--rib)}
+/* the dividing line between the page and the page beside: a clear coloured line with a handle to drag */
+#side{border-left:3px solid color-mix(in srgb,var(--rib) 55%,var(--rule))}
+#sdGrip{position:absolute;left:-12px;top:0;bottom:0;width:22px;cursor:col-resize;z-index:3;touch-action:none}
+#sdGrip::after{content:'';position:absolute;left:5px;top:50%;width:10px;height:64px;margin-top:-32px;border-radius:6px;background:var(--rib);box-shadow:0 1px 4px rgb(0 0 0 / .25);
+  background-image:radial-gradient(circle,rgb(255 255 255 / .9) 1.2px,transparent 1.6px);background-size:10px 9px;background-position:center}
+#sdGrip:hover::after,#sdGrip.on::after{filter:brightness(1.15);width:12px;left:4px}
+@media (pointer:coarse){ #sdGrip{left:-20px;width:38px} #sdGrip::after{left:12px;width:14px;height:88px;margin-top:-44px;border-radius:8px} #side{border-left-width:4px} }
 main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging #side{pointer-events:none}
 .sdh{display:flex;align-items:center;gap:2px;padding:2px 4px 2px 6px;background:var(--bar);border-bottom:1px solid var(--rule);font:600 14px "Source Sans 3",sans-serif;flex:none}
 .sdh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
@@ -2243,6 +2247,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.5.1', 'The line between the page and the page beside is clearer, with a bigger handle to drag on a tablet.'],
   ['2.5', 'Links in a pop-up open in the pop-up (‹ goes back); Open shows what the pop-up is showing in the page; Ctrl+click opens a link in the page.'],
   ['2.4', 'Links in verse and note pop-ups work: tap one to go there (Ctrl+click opens it beside).'],
   ['2.3', 'The page beside can be made wider or narrower: drag its edge (double-click for half and half).'],
@@ -2359,7 +2364,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.5', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.5.1', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
