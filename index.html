@@ -629,7 +629,10 @@ function parseSpacing(text){
     const k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim();
     if (k === 'margin'){
       const parts = v.split(/\s+/).map(toPt); if (parts.some(x => x === null)) continue;
-      o = o || {}; o.mt = parts[0]; o.mb = parts.length >= 3 ? parts[2] : parts[0];
+      o = o || {}; o.mt = parts[0]; o.mb = parts.length >= 3 ? parts[2] : parts[0]; o.ml = parts.length >= 4 ? parts[3] : parts.length >= 2 ? parts[1] : parts[0];
+    } else if (k === 'margin-left' || k === 'text-indent'){
+      const pt = toPt(v); if (pt === null) continue;
+      o = o || {}; o[k === 'margin-left' ? 'ml' : 'ti'] = pt;
     } else if (k === 'margin-top' || k === 'margin-bottom'){
       const pt = toPt(v); if (pt === null) continue;
       o = o || {}; o[k === 'margin-top' ? 'mt' : 'mb'] = pt;
@@ -667,9 +670,11 @@ function applyWordSpacing(root, rules){
     Object.assign(r, rules[tag] || {});
     for (const c of el.classList){ const k = c.toLowerCase(); Object.assign(r, rules['.' + k] || {}, rules[tag + '.' + k] || {}); }
     Object.assign(r, parseSpacing(el.getAttribute('style') || '') || {});
-    if (r.mt === undefined && r.mb === undefined) continue;
+    if (r.mt === undefined && r.mb === undefined && r.ml === undefined && r.ti === undefined) continue;
     const em = v => Math.min(3, Math.max(0, (v || 0) / base)).toFixed(2) + 'em';
-    out.push([el, em(r.mt), em(r.mb)]);
+    // indents keep their size relative to the text, like spacing (Word's inches and points -> em)
+    const ind = v => v === undefined ? null : (Math.max(-20, Math.min(20, v / base))).toFixed(2) + 'em';
+    out.push([el, r.mt === undefined && r.mb === undefined ? null : em(r.mt), em(r.mb), r.ml !== undefined && r.ml > 0 ? ind(r.ml) : r.ml !== undefined ? '0' : null, ind(r.ti)]);
   }
   return out;
 }
@@ -707,7 +712,7 @@ function applyWebLinks(root, list){
     }
   }
 }
-function clean(root, dark, keepFont, rules){
+function clean(root, dark, keepFont, rules, useSpacing = true){
   const spacing = rules ? applyWordSpacing(root, rules) : [];
   // Rows of coloured "button" links side by side (e.g. the Bible book names on the Contents page) become
   // neat buttons that wrap between books, never in the middle of a name. Single coloured links inside
@@ -787,7 +792,13 @@ function clean(root, dark, keepFont, rules){
     if (prev && prev.classList.contains('gap')) { el.remove(); continue; }
     el.className = 'gap'; el.replaceChildren();
   }
-  for (const [el, mt, mb] of spacing) if (el.isConnected && !el.classList.contains('gap')) { el.style.marginTop = mt; el.style.marginBottom = mb; }
+  for (const [el, mt, mb, ml, ti] of spacing) {
+    if (!el.isConnected || el.classList.contains('gap')) continue;
+    if (useSpacing && mt !== null) { el.style.marginTop = mt; el.style.marginBottom = mb; }
+    // indents from Word (including those set by its styles, and hanging indents for numbered lines)
+    if (ml !== null) el.style.marginLeft = ml;
+    if (ti !== null && !(parseFloat(ti) < 0 && parseFloat(ml || el.style.marginLeft || 0) <= 0)) el.style.textIndent = ti;
+  }
   for (const t of [...root.querySelectorAll('table')]) if (!t.parentElement.closest('table')) { const w = document.createElement('div'); w.className = 'tw'; t.replaceWith(w); w.append(t); }
   return root;
 }
@@ -849,7 +860,7 @@ function fixBookmarks(html){
 async function buildPage(path, dark){
   const rec = await fileRec(path);
   const doc = new DOMParser().parseFromString(fixBookmarks(decodeHtml(rec.data)), 'text/html');
-  return {doc, body: clean(doc.body, dark, S.font === 'original', S.ps === 'even' ? null : wordRules(doc))};
+  return {doc, body: clean(doc.body, dark, S.font === 'original', wordRules(doc), S.ps !== 'even')};
 }
 
 /* ---------- position (works for very large pages too) ---------- */
@@ -2128,6 +2139,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.1.1', 'Indents from Word are kept (also those set by Word’s styles), including hanging indents.'],
   ['2.1', 'Opened from the builder’s “Open Pocket Bible Reader” button, the library says the new book is ready and where to find it (the save folder on your PC, Google Drive on your phone and tablet).'],
   ['2.0', 'Bible references in your notes link to your own Bible pages (with pop-ups); Go to a verse; recent pages; what’s new in a build; Bible reading tracker; notes on highlights; export highlights and notes; search all books; marks kept in step through GitHub; night colours in the evening; text size with Ctrl +/− or pinch; print; share.'],
   ['1.11', 'The library says when a newer book has been built (with builder 1.11 and a GitHub token), and where to find it.'],
@@ -2237,7 +2249,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.1', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.1.1', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
