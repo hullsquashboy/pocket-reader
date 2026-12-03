@@ -153,6 +153,8 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 .note{color:var(--mute);font-size:14px}
 .ver{color:var(--mute);font-size:13px;margin:-14px 0 18px;font-variant-numeric:tabular-nums}
 .book .dates{display:flex;flex-direction:column;gap:1px;margin-top:4px}.book .dates b{font-weight:600;color:var(--ink)}.book .dates .dim{font-size:.88em}
+.newer{display:flex;gap:10px;align-items:flex-start;max-width:760px;margin:-12px 0 20px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--rib) 45%,var(--rule));background:color-mix(in srgb,var(--rib) 8%,var(--bg));font-size:15px;line-height:1.4}
+.newer .i{flex:none;color:var(--rib);margin-top:1px}.newer b{color:var(--ink)}.newer + .newer{margin-top:-12px}
 .infolinks{margin:-12px 0 18px;color:var(--mute);font-size:14px}
 .lnk{min-height:32px;min-width:0;padding:0 4px;color:var(--rib);font-weight:600;text-decoration:underline;text-underline-offset:.15em}
 .info h3{font-size:20px;margin:6px 0 2px}.info h4{font-size:13px;color:var(--mute);margin:18px 0 6px;font-weight:600}
@@ -239,6 +241,7 @@ main.split #rd{right:50%}
       <button class="impb" id="bUrl" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Add from address</button>
       <label id="lDir" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>Add a folder<input type="file" id="fDir" webkitdirectory multiple></label>
     </div>
+    <div id="newer" hidden></div>
     <form class="urlf" id="urlForm" hidden><input id="urlIn" type="url" placeholder="https://yournas.your-tailnet.ts.net/NWT-2026-Notes.zip" aria-label="Address of the book file" required><button type="submit">Add</button></form>
     <div class="urlnote" id="urlNote" hidden>The address of a book file on your NAS (through Tailscale) or a web site. The reader remembers it, so the book can be updated with one tap.
       <br><label><input type="checkbox" id="autoUpd"> Download new versions automatically when the library opens</label></div>
@@ -528,7 +531,7 @@ async function renderLib(){
       <li>Get that file onto this device, for example through OneDrive.</li>
       <li>Tap <b>Add a ZIP</b> and choose it.</li></ol>
       <p style="margin:10px 0 0">For a single Word page, you can also zip the <b>.htm</b> with its <b>_files</b> folder, or use <b>Add files</b>.</p></div>`;
-    checkRemote([]);
+    checkRemote([]); checkLatest([]);
     return;
   }
   const st = {}, pins = {};
@@ -542,7 +545,7 @@ async function renderLib(){
       ${pins[b.id].length ? `<div class="pins">${pins[b.id].map(m => `<button data-open="${esc(b.id)}" data-page="${esc(m.page)}"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;margin-right:4px"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${esc(m.label || m.page)}</button>`).join('')}</div>` : ''}
       ${b.src ? `<div class="m">From ${esc((() => { try { return new URL(b.src).host; } catch(e){ return b.src; } })())} <span class="newv" hidden>· a new version is ready</span></div>` : ''}
       <div class="acts">${b.src ? `<button data-upd="${esc(b.id)}">Update</button>` : ''}<button data-del="${esc(b.id)}">Remove</button></div></div></div>`; }).join('');
-  checkRemote(books);
+  checkRemote(books); checkLatest(books);
 }
 $('#shelf').addEventListener('click', async e => {
   const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]'), u = e.target.closest('[data-upd]');
@@ -1675,6 +1678,25 @@ async function checkRemote(books){
 }
 $('#srvList').addEventListener('click', e => { const b = e.target.closest('[data-srv]'); if (b && srvBooks) { b.disabled = true; handle(() => addFromUrl(srvBooks[+b.dataset.srv].file)); } });
 
+
+/* ---------- "a newer book is ready" (the builder leaves latest.json on the website after each build) ---------- */
+async function checkLatest(books){
+  const box = $('#newer'); if (!box) return;
+  if (!/^https?:/.test(location.protocol) || !navigator.onLine) { box.hidden = true; return; }
+  let j = null;
+  try { const r = await fetch('latest.json', {cache: 'no-store'}); if (r.ok) j = await r.json(); } catch(e){}
+  const list = j && j.format === 'pocket-reader-latest' && Array.isArray(j.books) ? j.books : [];
+  const rows = [];
+  for (const nb of list) {
+    if (!nb || !nb.title || !nb.built) continue;
+    const have = books.find(b => b.title === nb.title);
+    if (have && have.built && have.built >= nb.built) continue;
+    const made = whenText(builtDate(nb.built)) || nb.built;
+    rows.push(`<div class="newer"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div>${have ? 'A newer' : 'A new book:'} <b>${esc(nb.title)}</b> was made ${esc(made)}${nb.size ? ` (${(nb.size / 1048576).toFixed(0)} MB)` : ''}.<br>Tap <b>Add a ZIP</b> and choose it${nb.where ? ` from <b>${esc(String(nb.where).replace(/ > /g, ' › '))}</b>` : ''}${have ? ' — your reading place, bookmarks and highlights are kept' : ''}.</div></div>`);
+  }
+  box.innerHTML = rows.join(''); box.hidden = !rows.length;
+}
+
 /* ---------- this week's meeting ---------- */
 // The meeting week runs Monday to Sunday; the Online Library numbers the weeks like the calendar (ISO weeks).
 let weekOff = 0;
@@ -1725,6 +1747,7 @@ for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['1.11', 'The library says when a newer book has been built (with builder 1.11 and a GitHub token), and where to find it.'],
   ['1.10', 'This week: the meeting week’s Bible reading in your notes, and the workbook on wol.jw.org (library screen and Contents button).'],
   ['1.9', 'Watchtower and Awake! references linked by the builder open the article on wol.jw.org; pages with many web links open faster.'],
   ['1.8', 'Read aloud; keep the screen on; enlarge pictures and wide tables; a page beside the page on wide screens; books from an address or your NAS, with one-tap updates.'],
@@ -1802,6 +1825,8 @@ const HELP_HTML = `<h3>Help</h3>
   <h4>How it looks</h4>
   <ul><li><b>Aa</b>: text size, font, line and paragraph spacing, page width, colours (White, Sepia, Night or Match device), page turning and swiping. Each device remembers its own choices for each book.</li>
   <li><b>Aa → Keep the screen on</b> stops the screen dimming or locking while a book is open — useful at meetings.</li></ul>
+  <h4>Knowing when there’s a newer book</h4>
+  <ul><li>Each book card shows <b>Book made</b>. If the builder has a GitHub token (Save tab), the library also shows <b>A newer … was made …</b> under Add a ZIP after each build, with the folder to choose it from. It goes away once you’ve added it.</li></ul>
   <h4>Books from your NAS</h4>
   <ul><li><b>Add from address</b> downloads a book from an address, such as your NAS through Tailscale. The book card then has an <b>Update</b> button, and shows “a new version is ready” when the file has changed. Tick <b>Download new versions automatically</b> to have that done when the library opens.</li>
   <li>Easiest: in the builder (Save tab) set <b>Reader app folder</b> to the NAS folder your books are copied to. The builder then puts the reader and a list of books there. Serve that folder with Tailscale and open its https address on each device: the library shows <b>Books on this server</b>, each with <b>Add</b> or <b>Get the new version</b>.</li>
@@ -1817,7 +1842,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.10', APP_DATE = '2 December 2026';
+const APP_VERSION = '1.11', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
