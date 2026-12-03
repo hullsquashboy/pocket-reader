@@ -154,7 +154,7 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 .ver{color:var(--mute);font-size:13px;margin:-14px 0 18px;font-variant-numeric:tabular-nums}
 .book .dates{display:flex;flex-direction:column;gap:1px;margin-top:4px}.book .dates b{font-weight:600;color:var(--ink)}.book .dates .dim{font-size:.88em}
 .newer{display:flex;gap:10px;align-items:flex-start;max-width:760px;margin:-12px 0 20px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--rib) 45%,var(--rule));background:color-mix(in srgb,var(--rib) 8%,var(--bg));font-size:15px;line-height:1.4}
-.newer .i{flex:none;color:var(--rib);margin-top:1px}.newer b{color:var(--ink)}.newer + .newer{margin-top:-12px}
+.newer .i{flex:none;color:var(--rib);margin-top:1px}.newer > div{flex:1}.newer button.go{flex:none;align-self:center;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--rib);background:var(--rib);color:#fff;font-weight:600}.newer b{color:var(--ink)}.newer + .newer{margin-top:-12px}
 .infolinks{margin:-12px 0 18px;color:var(--mute);font-size:14px}
 .lnk{min-height:32px;min-width:0;padding:0 4px;color:var(--rib);font-weight:600;text-decoration:underline;text-underline-offset:.15em}
 .info h3{font-size:20px;margin:6px 0 2px}.info h4{font-size:13px;color:var(--mute);margin:18px 0 6px;font-weight:600}
@@ -536,6 +536,37 @@ async function fromFiles(list){
   for (const f of list) entries.push({path: f.webkitRelativePath || f.name, data: await f.arrayBuffer()});
   return importEntries(entries, '');
 }
+/* ---------- Update: open the same book file again ----------
+   On a PC (Chrome or Edge) the reader remembers which file a book came from, so "Update" reads it again from the
+   same place (e.g. W:\Skydrive\NWT-2026-Notes.zip) - the browser may ask once to allow it. On a phone or tablet,
+   where browsers can't remember files, "Update" opens the file picker. */
+const canPick = 'showOpenFilePicker' in window;
+async function pickZip(){ const [h] = await showOpenFilePicker({id: 'pbr-zip', types: [{description: 'Pocket Bible Reader book', accept: {'application/zip': ['.zip']}}]}); return h; }
+async function fromHandle(h){
+  const f = await h.getFile(); const b = await fromFiles([f]);
+  try { await put('state', {h, name: f.name, t: f.lastModified}, b.id + '#fh'); } catch(e){}
+  return b;
+}
+function pickAndAdd(){ pickZip().then(h => handle(() => fromHandle(h)), e => { if (e && e.name !== 'AbortError') say(e.message, true); }); }
+if (canPick) $('#fZip').closest('label').addEventListener('click', e => { e.preventDefault(); pickAndAdd(); });
+async function updateBook(id){
+  const b = await get('books', id); if (!b) return;
+  const rec = await get('state', id + '#fh');
+  if (rec && rec.h) {
+    try {
+      let perm = await rec.h.queryPermission({mode: 'read'});
+      if (perm !== 'granted') perm = await rec.h.requestPermission({mode: 'read'});
+      if (perm === 'granted') {
+        const f = await rec.h.getFile();
+        if (f.lastModified === rec.t) { say(`“${b.title}” is already up to date – ${rec.name} hasn’t changed since you added it.`); return; }
+        handle(() => fromHandle(rec.h)); return;
+      }
+    } catch(e){ say(`Couldn’t open ${rec.name} again (it may have been moved or renamed) – choose it.`, true); }
+  }
+  if (canPick) pickAndAdd(); else $('#fZip').click();
+}
+document.addEventListener('click', e => { const u = e.target.closest('[data-updf]'); if (u) { e.preventDefault(); updateBook(u.dataset.updf); } });
+
 for (const id of ['#fZip','#fFiles','#fDir']) $(id).addEventListener('change', e => { const f = e.target.files; if (f && f.length) handle(() => fromFiles(f)); e.target.value = ''; });
 if ('webkitdirectory' in document.createElement('input') && !/iPhone|iPad|iPod/.test(navigator.userAgent)) $('#lDir').hidden = false;
 const libEl = $('#lib');
@@ -568,7 +599,8 @@ async function renderLib(){
     checkRemote([]); checkLatest([]);
     return;
   }
-  const st = {}, pins = {};
+  const st = {}, pins = {}, fh = {};
+  for (const b of books) { try { const r = await get('state', b.id + '#fh'); if (r && r.name) fh[b.id] = r.name; } catch(e){} }
   for (const b of books) { st[b.id] = await get('state', b.id); pins[b.id] = ((await get('state', b.id + '#marks')) || []).filter(m => m.type === 'pin'); }
   sh.innerHTML = books.map(b => { const s = st[b.id]; const pi = s ? b.pages.indexOf(s.page) : -1;
     const pct = s ? Math.round(((Math.max(pi, 0) + (s.frac || 0)) / b.pages.length) * 100) : 0;
@@ -578,7 +610,8 @@ async function renderLib(){
       <div class="m dates">${b.built ? `<span><b>Book made</b> ${esc(whenText(builtDate(b.built)) || b.built)}</span>` : ''}<span><b>${b.updated ? 'Updated here' : 'Added here'}</b> ${esc(whenText(new Date(b.updated || b.added)))}</span>${b.builder ? `<span class="dim">builder ${esc(b.builder)}</span>` : ''}</div>
       ${pins[b.id].length ? `<div class="pins">${pins[b.id].map(m => `<button data-open="${esc(b.id)}" data-page="${esc(m.page)}"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;margin-right:4px"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${esc(m.label || m.page)}</button>`).join('')}</div>` : ''}
       ${b.src ? `<div class="m">From ${esc((() => { try { return new URL(b.src).host; } catch(e){ return b.src; } })())} <span class="newv" hidden>· a new version is ready</span></div>` : ''}
-      <div class="acts">${b.src ? `<button data-upd="${esc(b.id)}">Update</button>` : ''}<button data-del="${esc(b.id)}">Remove</button></div></div></div>`; }).join('');
+      ${fh[b.id] ? `<div class="m dim">From ${esc(fh[b.id])}</div>` : ''}
+      <div class="acts">${b.src ? `<button data-upd="${esc(b.id)}">Update</button>` : `<button data-updf="${esc(b.id)}" title="${fh[b.id] ? 'Open ' + esc(fh[b.id]) + ' again' : 'Choose the newer book file'}">Update</button>`}<button data-del="${esc(b.id)}">Remove</button></div></div></div>`; }).join('');
   checkRemote(books); checkLatest(books);
 }
 $('#shelf').addEventListener('click', async e => {
@@ -1791,7 +1824,7 @@ async function checkLatest(books){
     if (have && have.built && have.built >= nb.built) continue;
     const made = whenText(builtDate(nb.built)) || nb.built;
     const where = onPC && nb.local ? nb.local : nb.where ? String(nb.where).replace(/ > /g, ' › ') : nb.local || '';
-    rows.push(`<div class="newer"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div>${have ? 'A newer' : 'A new book:'} <b>${esc(nb.title)}</b> was made ${esc(made)}${nb.size ? ` (${(nb.size / 1048576).toFixed(0)} MB)` : ''}.<br>Tap <b>Add a ZIP</b> and choose it${where ? ` from <b>${esc(where)}</b>` : ''}${have ? ' — your reading place, bookmarks and highlights are kept' : ''}.</div></div>`);
+    rows.push(`<div class="newer"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div>${have ? 'A newer' : 'A new book:'} <b>${esc(nb.title)}</b> was made ${esc(made)}${nb.size ? ` (${(nb.size / 1048576).toFixed(0)} MB)` : ''}.<br>${have ? `Tap <b>Update</b>${onPC ? '' : ` and choose it${where ? ` from <b>${esc(where)}</b>` : ''}`} — your reading place, bookmarks and highlights are kept.` : `Tap <b>Add a ZIP</b> and choose it${where ? ` from <b>${esc(where)}</b>` : ''}.`}</div>${have ? `<button class="go" data-updf="${esc(have.id)}">Update</button>` : ''}</div>`);
   }
   box.innerHTML = rows.join(''); box.hidden = !rows.length;
 }
@@ -2155,6 +2188,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.2', 'Update button on each book: on a PC it opens the same book file again from where you added it; on a phone or tablet it opens the file picker.'],
   ['2.1.2', 'Bold, italic and colours set by Word’s styles are kept; text Word shows in the normal colour inside a coloured heading stays that colour.'],
   ['2.1.1', 'Indents from Word are kept (also those set by Word’s styles), including hanging indents.'],
   ['2.1', 'Opened from the builder’s “Open Pocket Bible Reader” button, the library says the new book is ready and where to find it (the save folder on your PC, Google Drive on your phone and tablet).'],
@@ -2206,7 +2240,8 @@ async function showInfo(which){
 }
 const HELP_HTML = `<h3>Help</h3>
   <h4>Adding and updating a book</h4>
-  <ul><li>On your PC, build the book with <b>Pocket Bible Reader Builder</b> (save it to OneDrive).</li>
+  <ul><li>On your PC, build the book with <b>Pocket Bible Reader Builder</b>.</li>
+  <li>To get a newer build, tap <b>Update</b> on the book. On a PC (Chrome or Edge) it opens the same file again from where you added it (the first time, the browser asks you to allow it). On a phone or tablet it opens the file picker – choose the book from Google Drive.</li>
   <li>Here, tap <b>Add a ZIP</b> and choose the file. To update after a rebuild, add the new file the same way — your reading place, bookmarks and highlights are kept.</li></ul>
   <h4>Moving around</h4>
   <ul><li><b>Home</b> (house) goes to the Contents page. <b>← →</b> go back and forward one step (top and bottom bars).</li>
@@ -2266,7 +2301,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.1.2', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.2', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
