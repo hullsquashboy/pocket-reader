@@ -171,6 +171,30 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 .wkb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:46px;padding:6px 10px;margin-top:6px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:inherit;text-decoration:none;font-size:15px;line-height:1.3}
 .wkb:hover{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}.wkb .i{flex:none;color:var(--rib)}
 .week .note{margin:6px 4px 0;font-size:14px}
+/* 2.0 */
+a[data-vref]{text-decoration-style:dotted}
+#goForm{margin:0 0 10px}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;margin:0 0 6px}
+.chaps button{min-height:36px;min-width:0;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:14px;padding:0}
+.chaps button[aria-pressed="true"]{background:var(--rib);border-color:var(--rib);color:#fff}
+details.prog{margin:8px 0 4px}details.prog summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);padding:6px 0}
+.pbar{display:inline-block;width:46px;height:7px;border-radius:4px;background:var(--rule);overflow:hidden;margin-right:8px;vertical-align:middle}.pbar i{display:block;height:100%;background:var(--rib)}
+mark.hl.hasnote{border-bottom:2px dotted var(--rib)}
+#hlPop{flex-direction:column;align-items:stretch;max-width:min(420px,92vw)}#hlPop:not([hidden]){display:flex}
+#hlPop .hlb{display:flex;gap:4px;justify-content:flex-end}#hlPop .hltext{margin:4px 8px;font-size:15px;white-space:pre-wrap;max-height:30vh;overflow:auto}
+#hlPop textarea{width:100%;box-sizing:border-box;font:15px/1.4 "Source Sans 3",sans-serif;border:1px solid var(--rule);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+#hlPop .hlnote{display:flex;flex-direction:column;gap:4px;padding:4px}#hlPop .hlnote[hidden]{display:none}
+.mk .nt{display:block;font-style:italic;color:var(--ink);font-size:14px;margin-top:3px;white-space:pre-wrap}
+#mkFilter{width:100%;box-sizing:border-box;min-height:38px;border:1px solid var(--rule);border-radius:8px;padding:0 10px;margin:0 0 6px;background:var(--bg)}
+.sync{display:flex;flex-wrap:wrap;gap:6px}.sync input{flex:1 1 180px;min-height:40px;border:1px solid var(--rule);border-radius:8px;padding:0 10px;background:var(--bg)}
+#nightRow input{min-height:34px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 6px}
+@media print{
+  .bar,.panel,#scrim,#findBar,#selBar,#hlPop,#pv,#toast,#ttsBar,#side,#zoom,.zbtn,#lib{display:none !important}
+  html,body,main{height:auto !important;overflow:visible !important;background:#fff !important}
+  #rd{position:static !important;overflow:visible !important;height:auto !important}
+  #page{padding:0 !important;max-width:none !important;color:#000}#page *{content-visibility:visible !important}
+  #page a{color:inherit}
+}
 /* side-by-side */
 #side{position:absolute;top:0;bottom:0;left:50%;right:0;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--rule);z-index:2}
 main.split #rd{right:50%}
@@ -261,17 +285,17 @@ main.split #rd{right:50%}
   <div id="findBar" hidden><span id="fbText"></span><button id="fbPrev" aria-label="Previous match" title="Previous match (Shift+F3)"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button id="fbNext" aria-label="Next match" title="Next match (F3)"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button id="fbList" title="Show all matches">All</button><button id="fbX" aria-label="Close find">✕</button></div>
   <div id="toast" role="status" hidden></div>
   <div id="pv" hidden role="dialog" aria-label="Verse preview"><div class="pvh"><span id="pvT"></span><button id="pvSide" title="Open beside this page">Beside</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
-  <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button></div>
-  <div id="hlPop" hidden><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div>
+  <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
+  <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
   <div class="scrim" id="scrim" hidden></div>
   <aside class="panel" id="pToc" hidden aria-label="Contents">
     <header><h3>Contents</h3><button class="x" aria-label="Close">✕</button></header>
-    <div class="pb"><div class="week" id="weekToc"></div><h4>On this page</h4><ul class="lst" id="heads"></ul><h4>Pages in this book</h4><ul class="lst" id="pages"></ul></div>
+    <div class="pb"><form class="srch" id="goForm"><input id="goIn" type="search" placeholder="Go to a verse, e.g. Eph 2:8" enterkeyhint="go" aria-label="Go to a verse"><button type="submit">Go</button></form><div class="week" id="weekToc"></div><div id="tocExtra"></div><h4>On this page</h4><ul class="lst" id="heads"></ul><h4>Pages in this book</h4><ul class="lst" id="pages"></ul></div>
   </aside>
   <aside class="panel" id="pFind" hidden aria-label="Search">
-    <header><h3>Search this book</h3><button class="x" aria-label="Close">✕</button></header>
+    <header><h3>Search</h3><button class="x" aria-label="Close">✕</button></header>
     <div class="pb"><form class="srch" id="fSrch"><input id="q" type="search" placeholder="Word or phrase" enterkeyhint="search"><button type="submit">Find</button></form>
-    <div class="scope"><label><input type="radio" name="scope" value="page"> This page</label><label><input type="radio" name="scope" value="book" checked> Whole book</label></div>
+    <div class="scope"><label><input type="radio" name="scope" value="page"> This page</label><label><input type="radio" name="scope" value="book" checked> Whole book</label><label><input type="radio" name="scope" value="all"> All books</label></div>
     <div class="scope"><label><input type="checkbox" id="qCase"> Match case</label></div>
     <p class="note">Find goes to the next match from where you are reading. Then use ◀ ▶ in the find bar (or F3 / Shift+F3) to step through them all, like iSilo.</p>
     <p class="note" id="sInfo"></p><ul class="lst" id="hits"></ul></div>
@@ -279,11 +303,16 @@ main.split #rd{right:50%}
   <aside class="panel" id="pMarks" hidden aria-label="Bookmarks and highlights">
     <header><h3>Bookmarks &amp; highlights</h3><button class="x" aria-label="Close">✕</button></header>
     <div class="pb"><button class="addbm" id="addBm">Bookmark this place</button><button class="addbm" id="addPin">Pin this page to the library</button>
-      <h4>Bookmarks</h4><ul class="lst" id="bms"></ul><h4>Highlights</h4><ul class="lst" id="hls"></ul><h4>Pinned pages</h4><ul class="lst" id="pinsL"></ul>
-      <p class="note">To highlight, select some words on a page and tap “Highlight”. Tap a highlight to remove it.</p>
+      <h4>Bookmarks</h4><ul class="lst" id="bms"></ul><h4>Highlights and notes</h4><input id="mkFilter" type="search" placeholder="Search your highlights and notes" aria-label="Search your highlights and notes"><ul class="lst" id="hls"></ul>
+      <div class="mkio"><button id="mkExport">Save highlights &amp; notes for Word</button><button id="mkPrint">Print them / PDF</button></div><h4>Pinned pages</h4><ul class="lst" id="pinsL"></ul>
+      <p class="note">To highlight, select some words on a page and tap “Highlight”. Tap a highlight to add a note or remove it.</p>
       <h4>Your marks on other devices</h4>
       <p class="note">Save your bookmarks, highlights, pinned pages and reading places to a file (e.g. in OneDrive), then load it on your other devices.</p>
-      <div class="mkio"><button id="mkSave">Save marks to a file</button><label>Load marks from a file<input type="file" id="mkLoad" accept=".json,application/json"></label></div></div>
+      <div class="mkio"><button id="mkSave">Save marks to a file</button><label>Load marks from a file<input type="file" id="mkLoad" accept=".json,application/json"></label></div>
+      <h4>Keep them in step automatically</h4>
+      <p class="note">With a private GitHub repository (see Help), your bookmarks, highlights, notes, chapters read and reading place are kept the same on every device, by themselves.</p>
+      <div class="sync"><input id="syncRepo" placeholder="your-name/pocket-reader-marks" aria-label="Repository"><input id="syncTok" type="password" placeholder="GitHub token" aria-label="GitHub token" autocomplete="off"><button id="syncSave">Save and sync now</button></div>
+      <p class="note" id="syncInfo"></p></div>
   </aside>
   <aside class="panel" id="pInfo" hidden aria-label="About and Help">
     <header><div class="seg" id="infoTabs"><button data-v="about">About</button><button data-v="help">Help</button></div><span style="flex:1"></span><button class="x" aria-label="Close">✕</button></header>
@@ -296,7 +325,8 @@ main.split #rd{right:50%}
       <h4><label for="selFont">Font</label></h4><select class="sel" id="selFont"></select>
       <h4>Line spacing</h4><div class="seg" id="sLh"><button data-v="1.15">Compact</button><button data-v="1.3">Normal</button><button data-v="1.5">Roomy</button></div>
       <h4>Page width</h4><div class="seg" id="sMw"><button data-v="32em">Narrow</button><button data-v="40em">Medium</button><button data-v="60em">Wide</button><button data-v="full">Full</button></div>
-      <h4>Colours</h4><div class="seg" id="sTheme"><button data-v="paper">White</button><button data-v="auto">Match device</button><button data-v="sepia">Sepia</button><button data-v="night">Night</button></div>
+      <h4>Colours</h4><div class="seg" id="sTheme"><button data-v="paper">White</button><button data-v="auto">Match device</button><button data-v="sepia">Sepia</button><button data-v="night">Night</button><button data-v="evening">Evenings</button></div>
+      <p class="note" id="nightRow" hidden>Night colours from <input type="time" id="nFrom"> to <input type="time" id="nTo"></p>
       <h4>Paragraph spacing</h4><div class="seg" id="sPs"><button data-v="word">As in Word</button><button data-v="even">Even</button></div>
       <p class="note">“As in Word” keeps the gaps you set in Word between paragraphs, like iSilo. “Even” puts the same small gap after every paragraph.</p>
       <h4>Verse previews</h4><div class="seg" id="sPv"><button data-v="hover">On hover</button><button data-v="tap">Tap first</button><button data-v="off">Off</button></div>
@@ -309,7 +339,7 @@ main.split #rd{right:50%}
       <p class="note" id="wakeNote">Stops the phone or tablet dimming and locking while a book is open — handy at meetings. This is set for this device.</p>
       <p class="note" id="setScope"></p>
       <p class="ver" id="verSet"></p>
-      <div class="row"><button class="addbm" data-info="about" style="flex:1">About</button><button class="addbm" data-info="help" style="flex:1">Help</button></div>
+      <div class="row"><button class="addbm" id="bPrint" style="flex:1">Print / PDF</button><button class="addbm" data-info="about" style="flex:1">About</button><button class="addbm" data-info="help" style="flex:1">Help</button></div>
     </div>
   </aside>
 </main>
@@ -418,7 +448,9 @@ function applyS(){
   $('#selFont').value = FONTS[S.font] ? S.font : 'literata';
   $('#setScope').textContent = reading() ? `These settings are remembered for “${B.title}” on this device.` : 'These settings are used for books that have none of their own.';
   document.body.classList.remove('sepia','night','paper');
-  if (S.theme !== 'auto') document.body.classList.add(S.theme);
+  if (S.theme === 'evening') document.body.classList.add(nightNow() ? 'night' : 'paper');
+  else if (S.theme !== 'auto') document.body.classList.add(S.theme);
+  if ($('#nightRow')) $('#nightRow').hidden = S.theme !== 'evening';
   document.body.classList.toggle('tapz', S.tap === 'on');
   $('#fsV').textContent = S.fs;
   for (const [id, key] of [['#sLh','lh'],['#sMw','mw'],['#sTheme','theme'],['#sTap','tap'],['#sPs','ps'],['#sPv','pv'],['#sSw','swipe']])
@@ -484,17 +516,19 @@ async function importEntries(entries, fallback, from){
     for (const k of [...mem.files.keys()]) if (k.startsWith(id + '/')) mem.files.delete(k);
   }
   let done = 0;
-  for (const e of entries) { await put('files', {data:e.data, type:MIME[ext(e.path)] ?? ''}, id + '/' + e.path); if (++done % 25 === 0) say(`Adding… ${done} of ${entries.length} files`); }
+  // the builder may store a photo as JPEG under its original .png name: go by the picture's own first bytes
+  const sniff = (d, t) => { try { const u = d instanceof Uint8Array ? d : new Uint8Array(d); if (t.startsWith('image/') && u[0] === 0xFF && u[1] === 0xD8) return 'image/jpeg'; if (t.startsWith('image/') && u[0] === 0x89 && u[1] === 0x50) return 'image/png'; } catch(err){} return t; };
+  for (const e of entries) { await put('files', {data:e.data, type:sniff(e.data, MIME[ext(e.path)] ?? '')}, id + '/' + e.path); if (++done % 25 === 0) say(`Adding… ${done} of ${entries.length} files`); }
   const start = (man && have.has(man.start) && man.start) || pages.find(p => /^(index|contents|toc|start|home)\.html?$/i.test(p)) || pages[0];
   let title = man && man.title ? String(man.title) : '';
   if (!title) try { const d = new DOMParser().parseFromString(decodeHtml(entries.find(e => e.path === start).data), 'text/html'); title = (d.title || '').trim(); } catch(e){}
   if (!title || /^(untitled|document\d*)$/i.test(title)) title = pages.length === 1 ? start.replace(/\.html?$/i, '').split('/').pop() : (fallback || start.replace(/\.html?$/i, ''));
-  const book = {id, title: title.replace(/\.zip$/i, ''), pages, titles, strict: !!man, built: man && man.built, webLinks: man && Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : [], builder: man && man.builderVersion ? String(man.builderVersion) : '', weeks: man && Array.isArray(man.weeks) ? man.weeks.filter(w => w && w.reading).map(w => ({y: +w.y, w: +w.w, reading: String(w.reading)})) : [], display: man && man.display, files: entries.map(e => e.path), start, added: old ? old.added : Date.now(), updated: old ? Date.now() : undefined, src: (from && from.src) || (old && old.src) || undefined, srcTag: from ? from.srcTag : (old && old.srcTag), color: old ? old.color : SPINES[Math.floor(Math.random() * SPINES.length)]};
+  const book = {id, title: title.replace(/\.zip$/i, ''), pages, titles, strict: !!man, built: man && man.built, webLinks: man && Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : [], builder: man && man.builderVersion ? String(man.builderVersion) : '', changed: man && Array.isArray(man.changed) ? man.changed.map(String) : [], starts: man && Array.isArray(man.starts) ? man.starts.map(String) : [], weeks: man && Array.isArray(man.weeks) ? man.weeks.filter(w => w && w.reading).map(w => ({y: +w.y, w: +w.w, reading: String(w.reading)})) : [], display: man && man.display, files: entries.map(e => e.path), start, added: old ? old.added : Date.now(), updated: old ? Date.now() : undefined, src: (from && from.src) || (old && old.src) || undefined, srcTag: from ? from.srcTag : (old && old.srcTag), color: old ? old.color : SPINES[Math.floor(Math.random() * SPINES.length)]};
   await put('books', book);
   return book;
 }
 function say(t, err){ const m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; }
-async function handle(fn){ try { say('Adding…'); const b = await fn(); say(`${b.updated ? 'Updated' : 'Added'} “${b.title}” (${b.pages.length} page${b.pages.length > 1 ? 's' : ''}${b.built ? ', built ' + b.built : ''}).`); renderLib(); } catch(e){ console.error(e); say(e.message || 'Something went wrong while adding that.', true); } }
+async function handle(fn){ try { say('Adding…'); const b = await fn(); say(`${b.updated ? 'Updated' : 'Added'} “${b.title}” (${b.pages.length} page${b.pages.length > 1 ? 's' : ''}${b.built ? ', built ' + b.built : ''}).${b.updated && b.changed && b.changed.length ? ` ${b.changed.length} page${b.changed.length > 1 ? 's' : ''} new or changed – see Contents.` : ''}`); renderLib(); syncSoon(); } catch(e){ console.error(e); say(e.message || 'Something went wrong while adding that.', true); } }
 async function fromFiles(list){
   list = [...list];
   if (list.length === 1 && /\.zip$/i.test(list[0].name)) return importEntries(await unzip(await list[0].arrayBuffer()), list[0].name);
@@ -704,6 +738,7 @@ function clean(root, dark, keepFont, rules){
     }
   }
   applyWebLinks(root, (typeof B !== 'undefined' && B && B.webLinks) || []);
+  if (typeof B !== 'undefined' && B) applyVerseLinks(root);
   // Rows of buttons in the same colour that Word split into separate paragraphs (e.g. Genesis–Jonah and
   // Micah–Malachi) are joined, so the buttons flow as one group at any screen width.
   const chipOnly = el => el && el.tagName === 'P' && el.querySelector('a[data-chip]') &&
@@ -779,11 +814,12 @@ function frac(){ const max = rd.scrollHeight - rd.clientHeight; return max > 0 ?
 function setFrac(f){ const max = rd.scrollHeight - rd.clientHeight; rd.scrollTop = Math.round(max * f); }
 
 async function openBook(id, page, anchor){
+  readMap = {};
   B = await get('books', id); if (!B) return;
   B.opened = Date.now(); put('books', B);
   lower = new Map(); byName = new Map();
   for (const f of B.files) { lower.set(f.toLowerCase(), f); const nm = f.split('/').pop().toLowerCase(); if (!byName.has(nm)) byName.set(nm, f); }
-  textCache = new Map(); cur = null; loadHist(); await loadMarks(); $('#hits').innerHTML = ''; $('#sInfo').textContent = ''; $('#q').value = ''; fHits = []; fIdx = -1; $('#findBar').hidden = true;
+  textCache = new Map(); cur = null; loadHist(); await loadMarks(); await loadRead(); $('#hits').innerHTML = ''; $('#sInfo').textContent = ''; $('#q').value = ''; fHits = []; fIdx = -1; $('#findBar').hidden = true;
   const s = await get('state', id);
   let own = null; try { own = JSON.parse(localStorage.getItem('pr-s-' + id) || 'null'); } catch(e){}
   show('rd');
@@ -872,7 +908,7 @@ function markOffsets(root, start, end, cls, data){
 function unmark(cls){ $('#page').querySelectorAll('mark.' + cls).forEach(m => m.replaceWith(...m.childNodes)); }
 
 /* ---------- showing a page ---------- */
-function isDark(){ const rt = document.documentElement.dataset.theme; return S.theme === 'night' || (S.theme === 'auto' && (rt === 'dark' || (!rt && matchMedia('(prefers-color-scheme: dark)').matches))); }
+function isDark(){ const rt = document.documentElement.dataset.theme; return S.theme === 'night' || (S.theme === 'evening' && nightNow()) || (S.theme === 'auto' && (rt === 'dark' || (!rt && matchMedia('(prefers-color-scheme: dark)').matches))); }
 // Reads a page and gets it ready to show: pictures from the book, links marked with the page they go to.
 async function preparePage(path, dark, list){
   // A link straight to a picture (a slide, a quote image…) shows that picture on its own page.
@@ -914,7 +950,7 @@ async function go(path, anchor, pos, push = true){
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   const dark = isDark();
   const {doc, body} = await preparePage(path, dark, urls);
-  cur = path;
+  cur = path; noteRecent(path);
   const pg = $('#page'); pg.replaceChildren(...body.childNodes);
   pg.classList.toggle('big', pg.children.length > 800);
   // the page's own Word background colour (in the light colour settings), as in iSilo
@@ -1119,6 +1155,7 @@ for (const ev of ['mousedown', 'mouseup', 'auxclick']) window.addEventListener(e
 function buildToc(){
   const hs = [...$('#page').querySelectorAll('h1,h2,h3')].filter(h => h.textContent.trim());
   hs.forEach((h, i) => { if (!h.id) h.id = 'h-' + i; });
+  try { tocExtras(); } catch(e){ console.warn(e); }
   $('#heads').innerHTML = hs.length ? hs.map(h => `<li><button class="l${h.tagName[1]}" data-h="${esc(h.id)}">${esc(h.textContent.trim().slice(0, 120))}</button></li>`).join('') : '<li class="note">No headings on this page.</li>';
   $('#pages').innerHTML = (B.pages.includes(B.start) && cur !== B.start ? `<li><button data-p="${esc(B.start)}"><b>↖ Back to ${esc(pageName(B.start))}</b></button></li>` : '') +
     B.pages.map(p => `<li><button data-p="${esc(p)}" class="${p === cur ? 'cur' : ''}">${esc(pageName(p))}<small>${esc(p.split('/').slice(0, -1).join(' › '))}</small></button></li>`).join('');
@@ -1161,7 +1198,9 @@ async function runSearch(){
   const qq = matchCase ? flat(q) : flat(q).toLowerCase();
   $('#sInfo').textContent = 'Searching…'; $('#hits').innerHTML = '';
   const hits = [];
-  const whole = document.querySelector('input[name=scope]:checked').value === 'book';
+  const scope = document.querySelector('input[name=scope]:checked').value;
+  if (scope === 'all') return runSearchAll(q, matchCase);
+  const whole = scope === 'book';
   if (whole) await loadTextIndex();
   const list = whole ? B.pages : [cur];
   const fresh = whole ? list.filter(p => !textCache.has(p)).length : 0;
@@ -1176,7 +1215,7 @@ async function runSearch(){
     }
     const tl = matchCase ? flat(t) : flat(t).toLowerCase(); let i = tl.indexOf(qq);
     while (i >= 0 && hits.length < 2000){
-      hits.push({p, s: i, l: q.length, pre: t.slice(Math.max(0, i - 50), i), m: t.slice(i, i + q.length), post: t.slice(i + q.length, i + q.length + 60)});
+      hits.push({b: B.id, p, s: i, l: q.length, pre: t.slice(Math.max(0, i - 50), i), m: t.slice(i, i + q.length), post: t.slice(i + q.length, i + q.length + 60)});
       i = tl.indexOf(qq, i + qq.length);
     }
     if (hits.length >= 2000) break;
@@ -1186,10 +1225,29 @@ async function runSearch(){
   $('#hits').innerHTML = hits.slice(0, 500).map((h, n) => `<li><button data-n="${n}">…${esc(h.pre)}<mark>${esc(h.m)}</mark>${esc(h.post)}…${whole ? `<small>${esc(pageName(h.p))}</small>` : ''}</button></li>`).join('');
   return true;
 }
+async function runSearchAll(q, matchCase){
+  const flat = t => t.replace(/\u00a0/g, ' '), qq = matchCase ? flat(q) : flat(q).toLowerCase();
+  const hits = []; let skipped = 0;
+  const books = (await all('books')).sort((a, b) => (B && a.id === B.id ? -1 : B && b.id === B.id ? 1 : a.title.localeCompare(b.title)));
+  for (const b of books) {
+    const {texts, all: ok} = await bookIndex(b); if (!ok) skipped++;
+    for (const p of b.pages) {
+      const t = texts.get(p); if (!t) continue;
+      const tl = matchCase ? flat(t) : flat(t).toLowerCase(); let i = tl.indexOf(qq);
+      while (i >= 0 && hits.length < 2000) { hits.push({b: b.id, bt: b.title, p, s: i, l: q.length, pre: t.slice(Math.max(0, i - 50), i), m: t.slice(i, i + q.length), post: t.slice(i + q.length, i + q.length + 60)}); i = tl.indexOf(qq, i + qq.length); }
+    }
+  }
+  fHits = hits; fQuery = q; fWhole = true;
+  $('#sInfo').textContent = (hits.length ? `${hits.length >= 2000 ? '2000+' : hits.length} match${hits.length === 1 ? '' : 'es'} in your books` : 'No matches.') + (skipped ? ` (${skipped} book${skipped > 1 ? 's haven’t' : ' hasn’t'} been searched on this device yet – search ${skipped > 1 ? 'each' : 'it'} once with “Whole book” to include ${skipped > 1 ? 'them' : 'it'}.)` : '');
+  const nameOf = h => books.find(b => b.id === h.b)?.title || '';
+  $('#hits').innerHTML = hits.slice(0, 500).map((h, n) => `<li><button data-n="${n}">…${esc(h.pre)}<mark>${esc(h.m)}</mark>${esc(h.post)}…<small>${esc(nameOf(h))} › ${esc(h.p.split('/').pop().replace(/\.html?$/i, ''))}</small></button></li>`).join('');
+  return true;
+}
 async function showHit(n){
   if (!fHits.length) return;
   fIdx = (n + fHits.length) % fHits.length;
   const h = fHits[fIdx];
+  if (h.b && B && h.b !== B.id) await openBook(h.b, h.p);
   if (h.p !== cur) await go(h.p, null, 0);
   unmark('flash');
   const m = markOffsets($('#page'), h.s, h.s + h.l, 'flash');
@@ -1228,7 +1286,8 @@ document.addEventListener('keydown', e => {
 let marks = [];
 const mKey = () => B.id + '#marks';
 async function loadMarks(){ marks = (await get('state', mKey())) || []; }
-function saveMarks(){ put('state', marks, mKey()); }
+function saveMarks(){ put('state', marks, mKey()); syncSoon(); }
+async function forgetMark(id){ const k = B.id + '#gone', g = (await get('state', k)) || []; g.push(id); await put('state', g.slice(-2000), k); }
 function hereLabel(){
   const top = rd.getBoundingClientRect().top + 8;
   for (const n of textNodes($('#page'))){
@@ -1250,13 +1309,15 @@ async function applyHighlights(){
       if (best < 0) continue; s = best;
     }
     markOffsets($('#page'), s, s + m.text.length, 'hl', {mid: m.id});
+    if (m.note) $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`).forEach(x => x.classList.add('hasnote'));
   }
 }
 function renderMarks(){
-  const bms = marks.filter(m => m.type === 'bm').sort((a, b) => b.t - a.t), hls = marks.filter(m => m.type === 'hl').sort((a, b) => b.t - a.t);
-  const item = m => `<li class="mk"><button data-go="${esc(m.id)}">${m.type === 'hl' ? `<mark>${esc(m.text.slice(0, 140))}</mark>` : esc(m.label || 'Bookmark')}<small>${esc(pageName(m.page))} · ${new Date(m.t).toLocaleDateString()}</small></button><button class="del" data-del="${esc(m.id)}" aria-label="Delete">✕</button></li>`;
+  const q = ($('#mkFilter') && $('#mkFilter').value || '').trim().toLowerCase();
+  const bms = marks.filter(m => m.type === 'bm').sort((a, b) => b.t - a.t), hls = marks.filter(m => m.type === 'hl' && (!q || (m.text + ' ' + (m.note || '') + ' ' + pageName(m.page)).toLowerCase().includes(q))).sort((a, b) => b.t - a.t);
+  const item = m => `<li class="mk"><button data-go="${esc(m.id)}">${m.type === 'hl' ? `<mark>${esc(m.text.slice(0, 140))}</mark>${m.note ? `<span class="nt">${esc(m.note)}</span>` : ''}` : esc(m.label || 'Bookmark')}<small>${esc(pageName(m.page))} · ${new Date(m.t).toLocaleDateString()}</small></button><button class="del" data-del="${esc(m.id)}" aria-label="Delete">✕</button></li>`;
   $('#bms').innerHTML = bms.length ? bms.map(item).join('') : '<li class="note">No bookmarks yet.</li>';
-  $('#hls').innerHTML = hls.length ? hls.map(item).join('') : '<li class="note">No highlights yet. Select some words on a page, then tap “Highlight”.</li>';
+  $('#hls').innerHTML = hls.length ? hls.map(item).join('') : q ? '<li class="note">No highlights or notes match.</li>' : '<li class="note">No highlights yet. Select some words on a page, then tap “Highlight”.</li>';
   const pins = marks.filter(m => m.type === 'pin');
   $('#pinsL').innerHTML = pins.length ? pins.map(m => `<li class="mk"><button data-go="${esc(m.id)}">${esc(m.label || pageName(m.page))}</button><button class="del" data-del="${esc(m.id)}" aria-label="Unpin">✕</button></li>`).join('') : '<li class="note">No pinned pages. Pinned pages appear on the library screen, one tap away.</li>';
 }
@@ -1304,7 +1365,7 @@ $('#addBm').onclick = () => {
 };
 $('#pMarks').addEventListener('click', async e => {
   const d = e.target.closest('[data-del]'), g = e.target.closest('[data-go]');
-  if (d) { const m = marks.find(x => x.id === d.dataset.del); marks = marks.filter(x => x.id !== d.dataset.del); saveMarks(); renderMarks();
+  if (d) { const m = marks.find(x => x.id === d.dataset.del); marks = marks.filter(x => x.id !== d.dataset.del); await forgetMark(d.dataset.del); saveMarks(); renderMarks();
            if (m && m.type === 'hl' && m.page === cur) $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`).forEach(x => x.replaceWith(...x.childNodes)); return; }
   if (g) {
     const m = marks.find(x => x.id === g.dataset.go); if (!m) return; closePanels();
@@ -1359,16 +1420,16 @@ hlBtn.onclick = () => {
   marks.push(m); saveMarks();
   s.removeAllRanges(); selBar.hidden = true;
   markOffsets($('#page'), start, end, 'hl', {mid: m.id});
-  toast('Highlighted. Tap it to remove.');
+  toast('Highlighted. Tap it to add a note or remove it.');
 };
 function hlPopup(id){
-  const el = $('#hlPop'); el.hidden = false; el.dataset.mid = id;
-  clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 5000);
+  const el = $('#hlPop'); el.hidden = false; el.dataset.mid = id; showHlPop(id);
+  clearTimeout(el._t); el._t = setTimeout(() => { if (el.querySelector('.hlnote').hidden) el.hidden = true; }, 8000);
 }
 $('#hlPop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const el = $('#hlPop'); el.hidden = true;
   if (b.dataset.act !== 'remove') return;
-  const id = el.dataset.mid; marks = marks.filter(x => x.id !== id); saveMarks();
+  const id = el.dataset.mid; marks = marks.filter(x => x.id !== id); forgetMark(id); saveMarks();
   $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`).forEach(x => x.replaceWith(...x.childNodes));
 });
 
@@ -1380,7 +1441,8 @@ document.querySelectorAll('.panel .x').forEach(b => b.onclick = closePanels);
 $('#bHome').onclick = () => { closePanels(); if (B && B.start) { if (cur === B.start) { pushHist(); rd.scrollTop = 0; } else go(B.start, null, 0); } };
 $('#bHome2').onclick = () => $('#bHome').onclick();
 $('#tBack').onclick = () => goBack(); $('#tFwd').onclick = () => goFwd();
-$('#bToc').onclick = () => { weekOff = 0; renderWeek(); openPanel('#pToc'); }; $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => openPanel('#pSet');
+function openToc(focusGo){ weekOff = 0; renderWeek(); try { tocExtras(); } catch(e){} openPanel('#pToc'); if (focusGo) setTimeout(() => $('#goIn').focus(), 30); }
+$('#bToc').onclick = () => openToc(false); $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => openPanel('#pSet');
 function show(v){
   $('#lib').hidden = v !== 'lib'; rd.hidden = v !== 'rd'; $('#botbar').hidden = v !== 'rd';
   $('#bSpeak').hidden = v !== 'rd' || !canSpeak;
@@ -1697,6 +1759,304 @@ async function checkLatest(books){
   box.innerHTML = rows.join(''); box.hidden = !rows.length;
 }
 
+/* ---------- Bible books: names, abbreviations, chapters ---------- */
+const BIBLE = [
+  ['GENESIS','Genesis',50,'Ge|Gen'],['EXODUS','Exodus',40,'Ex|Exod'],['LEVITICUS','Leviticus',27,'Le|Lev'],['NUMBERS','Numbers',36,'Nu|Num'],
+  ['DEUTERONOMY','Deuteronomy',34,'De|Deut'],['JOSHUA','Joshua',24,'Jos|Josh'],['JUDGES','Judges',21,'Jg|Judg'],['RUTH','Ruth',4,'Ru'],
+  ['1SAMUEL','1 Samuel',31,'1Sa|1Sam'],['2SAMUEL','2 Samuel',24,'2Sa|2Sam'],['1KINGS','1 Kings',22,'1Ki|1Kgs'],['2KINGS','2 Kings',25,'2Ki|2Kgs'],
+  ['1CHRONICLES','1 Chronicles',29,'1Ch|1Chr|1Chron'],['2CHRONICLES','2 Chronicles',36,'2Ch|2Chr|2Chron'],['EZRA','Ezra',10,'Ezr'],['NEHEMIAH','Nehemiah',13,'Ne|Neh'],
+  ['ESTHER','Esther',10,'Es|Esth'],['JOB','Job',42,''],['PSALMS','Psalms',150,'Ps|Psa|Psalm'],['PROVERBS','Proverbs',31,'Pr|Prov'],
+  ['ECCLESIASTES','Ecclesiastes',12,'Ec|Eccl|Eccles'],['SONGOFSOLOMON','Song of Solomon',8,'Ca|Song|Song of Songs'],['ISAIAH','Isaiah',66,'Isa'],['JEREMIAH','Jeremiah',52,'Jer'],
+  ['LAMENTATIONS','Lamentations',5,'La|Lam'],['EZEKIEL','Ezekiel',48,'Eze|Ezek'],['DANIEL','Daniel',12,'Da|Dan'],['HOSEA','Hosea',14,'Ho|Hos'],
+  ['JOEL','Joel',3,'Joe'],['AMOS','Amos',9,'Am'],['OBADIAH','Obadiah',1,'Ob|Obad'],['JONAH','Jonah',4,'Jon'],['MICAH','Micah',7,'Mic'],
+  ['NAHUM','Nahum',3,'Na|Nah'],['HABAKKUK','Habakkuk',3,'Hab'],['ZEPHANIAH','Zephaniah',3,'Zep|Zeph'],['HAGGAI','Haggai',2,'Hag'],
+  ['ZECHARIAH','Zechariah',14,'Zec|Zech'],['MALACHI','Malachi',4,'Mal'],['MATTHEW','Matthew',28,'Mt|Matt'],['MARK','Mark',16,'Mr|Mk'],
+  ['LUKE','Luke',24,'Lu|Lk'],['JOHN','John',21,'Joh|Jn'],['ACTS','Acts',28,'Ac'],['ROMANS','Romans',16,'Ro|Rom'],
+  ['1CORINTHIANS','1 Corinthians',16,'1Co|1Cor'],['2CORINTHIANS','2 Corinthians',13,'2Co|2Cor'],['GALATIANS','Galatians',6,'Ga|Gal'],['EPHESIANS','Ephesians',6,'Eph'],
+  ['PHILIPPIANS','Philippians',4,'Php|Phil'],['COLOSSIANS','Colossians',4,'Col'],['1THESSALONIANS','1 Thessalonians',5,'1Th|1Thess'],['2THESSALONIANS','2 Thessalonians',3,'2Th|2Thess'],
+  ['1TIMOTHY','1 Timothy',6,'1Ti|1Tim'],['2TIMOTHY','2 Timothy',4,'2Ti|2Tim'],['TITUS','Titus',3,'Tit'],['PHILEMON','Philemon',1,'Phm|Philem'],
+  ['HEBREWS','Hebrews',13,'Heb'],['JAMES','James',5,'Jas'],['1PETER','1 Peter',5,'1Pe|1Pet'],['2PETER','2 Peter',3,'2Pe|2Pet'],
+  ['1JOHN','1 John',5,'1Jo|1Jn'],['2JOHN','2 John',1,'2Jo|2Jn'],['3JOHN','3 John',1,'3Jo|3Jn'],['JUDE','Jude',1,''],['REVELATION','Revelation',22,'Re|Rev']
+];
+const BIBLE_BY_KEY = new Map(BIBLE.map(b => [b[0], b]));
+const BOOK_ALIAS = new Map();                 // "eph", "ephesians", "1ti", "1 timothy" ... -> key
+for (const [key, name, , ab] of BIBLE) for (const f of [name, key, ...ab.split('|').filter(Boolean)]) BOOK_ALIAS.set(f.toLowerCase().replace(/[\s.]/g, ''), key);
+BOOK_ALIAS.set('psalm', 'PSALMS'); BOOK_ALIAS.set('canticles', 'SONGOFSOLOMON');
+// The written forms recognised in your notes ("Eze 4:12-15", "1Ti 4:16", "1 Timothy 4:16", "JOHN 3:16")
+const VERSE_RX = (() => {
+  const forms = new Set();
+  for (const [key, name, , ab] of BIBLE) for (const f of [name, name.toUpperCase(), ...ab.split('|').filter(Boolean)]) forms.add(f);
+  const alt = [...forms].sort((a, b) => b.length - a.length).map(f => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^([123]) ?/, '$1 ?').replace(/ (?=[A-Za-z])/g, ' ')).join('|');
+  return new RegExp(`(?<![\\w])(${alt})\\.?\\s?(\\d{1,3}):(\\d{1,3})(?:\\s?[-–]\\s?(\\d{1,3}))?`, 'g');
+})();
+const CONT_RX = /^([;,]\s?)(?:(\d{1,3}):)?(\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?(?![\d:])/;
+function bibleKeyOf(written){ return BOOK_ALIAS.get(String(written).toLowerCase().replace(/[\s.]/g, '')) || null; }
+// which page of this book is each Bible book (found by file name: EPHESIANS.htm, 1CORINTHIANS.htm ...)
+function verseMap(){
+  if (!B) return new Map();
+  if (B._verseMap) return B._verseMap;
+  const m = new Map();
+  for (const p of B.pages) { const k = bookKey(p.split('/').pop()); const key = BIBLE_BY_KEY.has(k) ? k : bibleKeyOf(k); if (key && !m.has(key)) m.set(key, p); }
+  for (const p of B.pages) { if (!B.titles) break; const k = bookKey(B.titles[p]); if (BIBLE_BY_KEY.has(k) && !m.has(k)) m.set(k, p); }
+  return (B._verseMap = m);
+}
+// Bible references in your notes that aren't links become links to that verse in your own Bible pages.
+function applyVerseLinks(root){
+  const vm = verseMap(); if (!vm.size) return;
+  const sp = /[\s\u00a0]/, nodes = textNodes(root), map = []; let norm = '', prevSpace = false;
+  for (const n of nodes) { if (n.parentElement && n.parentElement.closest('a,script,style,title')) { norm += '\u0000'; map.push(null); prevSpace = false; continue; }
+    const v = n.nodeValue; for (let i = 0; i < v.length; i++) { const isSp = sp.test(v[i]); if (isSp && prevSpace) continue; norm += isSp ? ' ' : v[i]; map.push([n, i]); prevSpace = isSp; } }
+  const found = [];
+  VERSE_RX.lastIndex = 0; let m;
+  while ((m = VERSE_RX.exec(norm))) {
+    const key = bibleKeyOf(m[1]); const page = key && vm.get(key); if (!page) continue;
+    found.push({at: m.index, len: m[0].length, page, ch: +m[2], v: +m[3]});
+    // "; 3:18" carrying on with the same book
+    let pos = m.index + m[0].length, c, ch = +m[2];
+    while ((c = CONT_RX.exec(norm.slice(pos, pos + 40)))) { if (c[2]) ch = +c[2]; found.push({at: pos + c[1].length, len: c[0].length - c[1].length, page, ch, v: +c[3]}); pos += c[0].length; }
+  }
+  for (const f of found.reverse()) {
+    const segs = new Map(); let bad = false;
+    for (let k = f.at; k < f.at + f.len; k++) { const e = map[k]; if (!e) { bad = true; break; } const [n, i] = e; if (!segs.has(n)) segs.set(n, [i, i]); segs.get(n)[1] = i; }
+    if (bad) continue;
+    const href = '/' + f.page.split('/').map(encodeURIComponent).join('/') + `#chpt_${f.ch}_${f.v}`;
+    for (const [n, [a, b]] of segs) {
+      let t = n; if (a > 0) t = t.splitText(a); if (b - a + 1 < t.nodeValue.length) t.splitText(b - a + 1);
+      const el = root.ownerDocument.createElement('a'); el.setAttribute('href', href); el.dataset.vref = '1';
+      t.replaceWith(el); el.append(t);
+    }
+  }
+}
+// "Eph 2:8", "1 Cor 13", "Psalm 23" -> {key, ch, v}
+function parseRef(s){
+  const m = /^\s*((?:[123]\s?)?[A-Za-z][A-Za-z .]*?)\.?\s*(\d{1,3})(?:\s*[:.]\s*(\d{1,3}))?\s*$/.exec(s || '');
+  if (!m) return null;
+  const key = bibleKeyOf(m[1]) || [...BOOK_ALIAS.keys()].filter(a => a.startsWith(m[1].toLowerCase().replace(/[\s.]/g, ''))).map(a => BOOK_ALIAS.get(a))[0];
+  return key ? {key, ch: +m[2], v: m[3] ? +m[3] : 0} : null;
+}
+function goToRef(text){
+  const r = parseRef(text); if (!r) { toast('Type a book and chapter, e.g. “Eph 2:8” or “1 Cor 13”.'); return; }
+  const page = verseMap().get(r.key); const bk = BIBLE_BY_KEY.get(r.key);
+  if (!page) { toast(`${bk[1]} isn’t in this book.`); return; }
+  closePanels();
+  go(page, `chpt_${r.ch}_${r.v || 1}`, 0);
+}
+
+/* ---------- recent pages ---------- */
+function noteRecent(p){
+  if (!B || !p) return;
+  try { const k = 'pr-r-' + B.id; const l = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x.p !== p); l.unshift({p, t: Date.now()}); localStorage.setItem(k, JSON.stringify(l.slice(0, 30))); } catch(e){}
+}
+function recentList(){ try { return JSON.parse(localStorage.getItem('pr-r-' + B.id) || '[]').filter(x => x.p !== cur && (B.pages.includes(x.p) || lookup(x.p))); } catch(e){ return []; } }
+
+/* ---------- Bible reading tracker ---------- */
+let readMap = {};
+const rKey = () => B.id + '#read';
+async function loadRead(){ readMap = (await get('state', rKey())) || {}; }
+function saveRead(){ put('state', readMap, rKey()); syncSoon(); }
+function chaptersRead(key){ return new Set(readMap[key] || []); }
+function toggleRead(key, ch, on){
+  const s = chaptersRead(key); if (on === undefined) on = !s.has(ch); on ? s.add(ch) : s.delete(ch);
+  readMap[key] = [...s].sort((a, b) => a - b); saveRead();
+}
+function currentBibleKey(){ for (const [k, p] of verseMap()) if (p === cur) return k; return null; }
+function trackerHTML(){
+  const key = currentBibleKey(); let html = '';
+  if (key) {
+    const bk = BIBLE_BY_KEY.get(key), s = chaptersRead(key);
+    html += `<h4>Chapters of ${esc(bk[1])} you’ve read (${s.size} of ${bk[2]})</h4><div class="chaps">${Array.from({length: bk[2]}, (x, i) => `<button data-rk="${key}" data-rc="${i + 1}" aria-pressed="${s.has(i + 1)}">${i + 1}</button>`).join('')}</div><p class="note">Tap a chapter to tick it as read (or untick it).</p>`;
+  }
+  const total = BIBLE.reduce((a, b) => a + b[2], 0), done = BIBLE.reduce((a, b) => a + chaptersRead(b[0]).size, 0);
+  if (verseMap().size) html += `<details class="prog"><summary>Bible reading progress: ${done} of ${total} chapters (${Math.round(100 * done / total)}%)</summary><ul class="lst">${BIBLE.filter(b => verseMap().has(b[0])).map(b => { const n = chaptersRead(b[0]).size; return `<li><button data-p="${esc(verseMap().get(b[0]))}"><span class="pbar"><i style="width:${Math.round(100 * n / b[2])}%"></i></span>${esc(b[1])}<small>${n} of ${b[2]}</small></button></li>`; }).join('')}</ul></details>`;
+  return html;
+}
+
+/* ---------- what's new, recent, go-to: the top of the Contents panel ---------- */
+function tocExtras(){
+  const rec = recentList().slice(0, 10);
+  const changed = (B.changed || []).filter(p => B.pages.includes(p) || lookup(p));
+  const starts = (B.starts || []).filter(p => B.pages.includes(p) || lookup(p));
+  $('#tocExtra').innerHTML =
+    (starts.length ? `<h4>Start pages</h4><ul class="lst">${[B.start, ...starts].map(p => `<li><button data-p="${esc(p)}" class="${p === cur ? 'cur' : ''}">${esc(pageName(p))}<small>${esc(p.split('/').slice(0, -1).join(' › '))}</small></button></li>`).join('')}</ul>` : '') +
+    (changed.length ? `<details class="prog"${B._newOpen ? ' open' : ''}><summary>New or changed in this build (${changed.length})${B.built ? ' · ' + esc(whenText(builtDate(B.built)) || B.built) : ''}</summary><ul class="lst">${changed.map(p => `<li><button data-p="${esc(p)}">${esc(pageName(p))}<small>${esc(p.split('/').slice(0, -1).join(' › '))}</small></button></li>`).join('')}</ul></details>` : '') +
+    trackerHTML() +
+    (rec.length ? `<h4>Recent pages</h4><ul class="lst">${rec.map(x => `<li><button data-p="${esc(x.p)}">${esc(pageName(x.p))}<small>${esc(whenText(new Date(x.t)))}</small></button></li>`).join('')}</ul>` : '');
+}
+$('#goForm').addEventListener('submit', e => { e.preventDefault(); goToRef($('#goIn').value); $('#goIn').blur(); });
+$('#tocExtra').addEventListener('click', e => {
+  const c = e.target.closest('[data-rc]');
+  if (c) { toggleRead(c.dataset.rk, +c.dataset.rc); const open = $('#tocExtra').querySelector('details.prog[open]') ? 1 : 0; tocExtras(); return; }
+  const b = e.target.closest('[data-p]'); if (!b) return; closePanels(); if (b.dataset.p !== cur) go(b.dataset.p, null, 0);
+});
+
+/* ---------- notes on highlights ---------- */
+function hlNoteEdit(id){
+  const m = marks.find(x => x.id === id); if (!m) return;
+  const el = $('#hlPop'); clearTimeout(el._t);
+  el.querySelector('.hlnote').hidden = false; const ta = el.querySelector('textarea'); ta.value = m.note || ''; ta.focus();
+}
+function showHlPop(id){
+  const m = marks.find(x => x.id === id), el = $('#hlPop');
+  el.querySelector('.hlnote').hidden = true;
+  el.querySelector('.hltext').textContent = m && m.note ? m.note : '';
+  el.querySelector('.hltext').hidden = !(m && m.note);
+  el.querySelector('[data-act="note"]').textContent = m && m.note ? 'Edit note' : 'Add a note';
+}
+$('#hlPop').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const el = $('#hlPop'), id = el.dataset.mid;
+  if (b.dataset.act === 'note') { e.stopImmediatePropagation(); hlNoteEdit(id); return; }
+  if (b.dataset.act === 'save') {
+    e.stopImmediatePropagation();
+    const m = marks.find(x => x.id === id); if (m) { m.note = el.querySelector('textarea').value.trim(); m.t2 = Date.now(); saveMarks(); renderMarks(); }
+    $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`).forEach(x => x.classList.toggle('hasnote', !!(m && m.note)));
+    el.hidden = true; toast(m && m.note ? 'Note saved.' : 'Note removed.'); return;
+  }
+}, true);
+$('#mkFilter').addEventListener('input', renderMarks);
+
+/* ---------- export highlights and notes ---------- */
+async function exportMarks(kind){
+  const hls = marks.filter(m => m.type === 'hl'), bms = marks.filter(m => m.type === 'bm');
+  if (!hls.length && !bms.length) { toast('No highlights or bookmarks to export yet.'); return; }
+  const byPage = new Map(); for (const m of hls) { if (!byPage.has(m.page)) byPage.set(m.page, []); byPage.get(m.page).push(m); }
+  const order = p => { const i = B.pages.indexOf(p); return i < 0 ? 1e9 : i; };
+  const body = [...byPage.keys()].sort((a, b) => order(a) - order(b)).map(p => `<h2>${esc(pageName(p))}</h2>` + byPage.get(p).sort((a, b) => a.start - b.start).map(m => `<p class="h">“${esc(m.text)}”</p>${m.note ? `<p class="n">${esc(m.note).replace(/\n/g, '<br>')}</p>` : ''}`).join('')).join('')
+    + (bms.length ? `<h2>Bookmarks</h2><ul>${bms.map(m => `<li>${esc(m.label || 'Bookmark')} — <i>${esc(pageName(m.page))}</i></li>`).join('')}</ul>` : '');
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(B.title)} – highlights and notes</title><style>body{font:12pt/1.45 Georgia,serif;max-width:46em;margin:2em auto;padding:0 1em;color:#111}h1{font-size:20pt;margin:0 0 4pt}h2{font-size:14pt;margin:18pt 0 6pt;border-bottom:1px solid #999}.h{background:#fff3b0;padding:2pt 4pt;margin:6pt 0 2pt}.n{margin:0 0 8pt 14pt;font-style:italic;color:#333}.d{color:#666;font-size:10pt}</style></head><body><h1>${esc(B.title)} – highlights and notes</h1><p class="d">${hls.length} highlight${hls.length === 1 ? '' : 's'}, ${hls.filter(m => m.note).length} with notes · ${new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'})}</p>${body}</body></html>`;
+  if (kind === 'print') { printHtml(html); return; }
+  const name = `${B.title} - highlights and notes.doc`, file = new File(['\ufeff' + html], name, {type: 'application/msword'});
+  try { if (!matchMedia('(hover: hover)').matches && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: name}); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  toast(`Saved “${name}” – it opens in Word.`);
+}
+function printHtml(html){
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.append(f);
+  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){} setTimeout(() => f.remove(), 60000); }, 300);
+}
+$('#mkExport').onclick = () => exportMarks('doc');
+$('#mkPrint').onclick = () => exportMarks('print');
+$('#bPrint').onclick = () => { closePanels(); setTimeout(() => window.print(), 100); };
+
+/* ---------- share the selected words ---------- */
+function selectionWithRef(){
+  const s = window.getSelection(); if (!s || !s.rangeCount) return null;
+  const r = s.getRangeAt(0), text = String(s).replace(/\s+/g, ' ').trim(); if (!text) return null;
+  const a = verseAt(r.startContainer, r.startOffset), b = verseAt(r.endContainer, r.endOffset);
+  let ref = bookTitle();
+  if (a) ref += ' ' + a[0] + ':' + a[1] + (!b || (b[0] === a[0] && b[1] === a[1]) ? '' : b[0] === a[0] ? '-' + b[1] : '–' + b[0] + ':' + b[1]);
+  return {text, ref, full: `“${text}” (${ref})`};
+}
+$('#shBtn').onclick = async () => {
+  const x = selectionWithRef(); if (!x) return;
+  try { await navigator.share({text: x.full}); window.getSelection().removeAllRanges(); selBar.hidden = true; }
+  catch(e){ if (e && e.name !== 'AbortError') { await copyText(x.full); toast('Copied – sharing isn’t available here.'); } }
+};
+if (!navigator.share) $('#shBtn').hidden = true;
+
+/* ---------- night colours in the evening ---------- */
+var nightT = {from: '21:00', to: '07:00'};
+try { Object.assign(nightT, JSON.parse(localStorage.getItem('pr-night') || '{}')); } catch(e){}
+function nightNow(){ const nt = nightT || {from: '21:00', to: '07:00'}, n = new Date(), m = n.getHours() * 60 + n.getMinutes(), p = t => { const [h, mi] = String(t).split(':').map(Number); return h * 60 + (mi || 0); }, f = p(nt.from), t = p(nt.to); return f <= t ? m >= f && m < t : m >= f || m < t; }
+$('#nFrom').value = nightT.from; $('#nTo').value = nightT.to;
+for (const id of ['#nFrom', '#nTo']) $(id).addEventListener('change', () => { nightT = {from: $('#nFrom').value || '21:00', to: $('#nTo').value || '07:00'}; try { localStorage.setItem('pr-night', JSON.stringify(nightT)); } catch(e){} checkEvening(true); });
+let eveningWas = null;
+function checkEvening(force){
+  $('#nightRow').hidden = S.theme !== 'evening';
+  if (S.theme !== 'evening') { eveningWas = null; return; }
+  const n = nightNow(); if (n === eveningWas && !force) return; const first = eveningWas === null; eveningWas = n;
+  applyS(); if (!first || force) { if (reading() && cur) { const k = frac(); go(cur, null, k, false).then(() => setFrac(k)); refreshSide(); } }
+}
+setInterval(() => checkEvening(false), 60000);
+
+/* ---------- text size: Ctrl + / Ctrl − / Ctrl+0, Ctrl+mouse wheel, or pinch ---------- */
+function setFs(n){ const k = frac(); S.fs = Math.max(12, Math.min(40, Math.round(n))); saveS(); applyS(); setFrac(k); }
+document.addEventListener('keydown', e => {
+  if (rd.hidden || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+  if (e.key === '+' || e.key === '=') { e.preventDefault(); setFs(S.fs + 1); toast('Text size ' + S.fs); }
+  else if (e.key === '-' || e.key === '_') { e.preventDefault(); setFs(S.fs - 1); toast('Text size ' + S.fs); }
+  else if (e.key === '0') { e.preventDefault(); setFs(DEF.fs); toast('Text size ' + S.fs); }
+  else if (e.key.toLowerCase() === 'p') { e.preventDefault(); window.print(); }
+  else if (e.key.toLowerCase() === 'g') { e.preventDefault(); openToc(true); }
+});
+rd.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); clearTimeout(rd._wf); rd._wfs = (rd._wfs ?? S.fs) - Math.sign(e.deltaY) * 0.5; rd._wf = setTimeout(() => { setFs(rd._wfs); rd._wfs = null; toast('Text size ' + S.fs); }, 120); }, {passive: false});
+let pinch0 = null;
+rd.addEventListener('touchstart', e => { if (e.touches.length === 2) { const [a, b] = e.touches; pinch0 = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), fs: S.fs}; } }, {passive: true});
+rd.addEventListener('touchmove', e => {
+  if (!pinch0 || e.touches.length !== 2) return; e.preventDefault();
+  const [a, b] = e.touches, r = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch0.d;
+  $('#page').style.transformOrigin = 'top center'; $('#page').style.transform = `scale(${Math.max(0.5, Math.min(2, r))})`; pinch0.r = r;
+}, {passive: false});
+rd.addEventListener('touchend', e => { if (!pinch0 || e.touches.length) return; const p = pinch0; pinch0 = null; $('#page').style.transform = ''; if (p.r && Math.abs(p.r - 1) > 0.06) { setFs(p.fs * p.r); toast('Text size ' + S.fs); } });
+document.addEventListener('gesturestart', e => { if (!rd.hidden) e.preventDefault(); });
+
+/* ---------- search every book ---------- */
+async function bookIndex(b){
+  if (B && b.id === B.id) {
+    await loadTextIndex(); let made = 0; const fresh = b.pages.filter(p => !textCache.has(p)).length;
+    for (const p of b.pages) if (!textCache.has(p)) { await textOf(p); if (++made % 5 === 0) $('#sInfo').textContent = `Preparing search (first time only)… ${made} of ${fresh} pages`; }
+    return {texts: textCache, all: true};
+  }
+  const m = new Map();
+  try { const st = db.transaction('state').objectStore('state'), range = IDBKeyRange.bound(b.id + '#t#', b.id + '#t#\uffff');
+        const [keys, vals] = await Promise.all([rq(st.getAllKeys(range)), rq(st.getAll(range))]); keys.forEach((k, i) => m.set(String(k).slice(b.id.length + 3), vals[i])); } catch(e){}
+  return {texts: m, all: m.size >= b.pages.length};
+}
+
+/* ---------- keep marks in step on all your devices (a private GitHub repository) ---------- */
+let syncCfg = {repo: '', token: ''}, syncT = 0, syncing = false;
+try { Object.assign(syncCfg, JSON.parse(localStorage.getItem('pr-sync') || '{}')); } catch(e){}
+function syncSoon(){ if (!syncCfg.token) return; clearTimeout(syncT); syncT = setTimeout(() => syncNow(true), 4000); }
+const b64 = s => btoa(unescape(encodeURIComponent(s))), unb64 = s => decodeURIComponent(escape(atob(s.replace(/\s/g, ''))));
+async function gh(method, path, body){
+  const r = await fetch(`https://api.github.com/repos/${syncCfg.repo}/${path}`, {method, cache: 'no-store', headers: {Authorization: 'Bearer ' + syncCfg.token, Accept: 'application/vnd.github+json'}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(r.status === 401 ? 'the token was refused' : r.status === 403 ? 'the token isn’t allowed to change that repository' : `GitHub answered ${r.status}`);
+  return r.json();
+}
+async function syncNow(quiet){
+  if (!syncCfg.repo || !syncCfg.token || syncing) return;
+  syncing = true; if (!quiet) $('#syncInfo').textContent = 'Syncing…';
+  try {
+    const cur0 = await gh('GET', 'contents/marks.json');
+    let remote = {format: 'pocket-reader-sync', books: {}};
+    if (cur0 && cur0.content) { try { remote = JSON.parse(unb64(cur0.content)); } catch(e){} }
+    remote.books = remote.books || {};
+    let changedLocal = false;
+    for (const b of await all('books')) {
+      const rb = remote.books[b.title] || {marks: [], gone: [], read: {}, place: null};
+      const mine = (await get('state', b.id + '#marks')) || [], goneMine = (await get('state', b.id + '#gone')) || [];
+      const gone = new Set([...(rb.gone || []), ...goneMine]);
+      const byId = new Map();
+      for (const m of [...(rb.marks || []), ...mine]) { if (!m || !m.id || gone.has(m.id)) continue; const o = byId.get(m.id); if (!o || (m.t2 || m.t || 0) >= (o.t2 || o.t || 0)) byId.set(m.id, m); }
+      const merged = [...byId.values()];
+      const readMine = (await get('state', b.id + '#read')) || {}, read = {...(rb.read || {})};
+      for (const [k, v] of Object.entries(readMine)) read[k] = [...new Set([...(read[k] || []), ...v])].sort((x, y) => x - y);
+      for (const k of Object.keys(rb.unread || {})) { }   // (reserved)
+      const placeMine = await get('state', b.id), place = (rb.place && (!placeMine || (rb.place.t || 0) > (placeMine.t || 0))) ? rb.place : placeMine;
+      if (JSON.stringify(merged.map(m => m.id + (m.note || '')).sort()) !== JSON.stringify(mine.map(m => m.id + (m.note || '')).sort())) { await put('state', merged, b.id + '#marks'); changedLocal = true; if (B && B.id === b.id) marks = merged; }
+      await put('state', read, b.id + '#read'); if (B && B.id === b.id) readMap = read;
+      if (place && place !== placeMine) await put('state', place, b.id);
+      remote.books[b.title] = {marks: merged, gone: [...gone].slice(-2000), read, place};
+    }
+    remote.updated = new Date().toISOString();
+    await gh('PUT', 'contents/marks.json', {message: 'Marks from ' + (navigator.platform || 'a device'), content: b64(JSON.stringify(remote)), ...(cur0 && cur0.sha ? {sha: cur0.sha} : {})});
+    try { localStorage.setItem('pr-synced', String(Date.now())); } catch(e){}
+    $('#syncInfo').textContent = 'In step · ' + whenText(new Date());
+    if (changedLocal && B && reading()) { renderMarks(); unmark('hl'); applyHighlights(); }
+  } catch(e) { $('#syncInfo').textContent = 'Couldn’t sync: ' + (e.message || e); }
+  finally { syncing = false; }
+}
+function syncUI(){ $('#syncRepo').value = syncCfg.repo || ''; $('#syncTok').value = syncCfg.token ? '••••••••' : ''; let t = 0; try { t = +localStorage.getItem('pr-synced') || 0; } catch(e){} $('#syncInfo').textContent = syncCfg.token ? (t ? 'Last in step ' + whenText(new Date(t)) : 'Not synced yet.') : 'Off.'; }
+$('#syncSave').onclick = () => {
+  const repo = $('#syncRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), tok = $('#syncTok').value.trim();
+  syncCfg.repo = repo; if (tok && !/^•+$/.test(tok)) syncCfg.token = tok; if (!tok) syncCfg.token = '';
+  try { localStorage.setItem('pr-sync', JSON.stringify(syncCfg)); } catch(e){}
+  syncUI(); syncNow(false);
+};
+addEventListener('online', () => syncSoon());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(); });
+
 /* ---------- this week's meeting ---------- */
 // The meeting week runs Monday to Sunday; the Online Library numbers the weeks like the calendar (ISO weeks).
 let weekOff = 0;
@@ -1727,6 +2087,7 @@ function weekHTML(books){
   const label = weekOff === 0 ? 'This week' : weekOff === 1 ? 'Next week' : weekOff === -1 ? 'Last week' : (weekOff > 0 ? `In ${weekOff} weeks` : `${-weekOff} weeks ago`);
   const nice = reading && reading.replace(/\b(\w)(\w*)/g, (x, a, b) => a + b.toLowerCase());
   return `<div class="wkh"><button class="wkn" data-wk="-1" aria-label="Previous week">‹</button><div><b>${label}</b><span>${dayText(wi.mon)} – ${dayText(wi.sun)}</span></div><button class="wkn" data-wk="1" aria-label="Next week">›</button></div>
+    ${target ? `<button class="wkb" data-wkread="1"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Tick <b>${esc(target.reading)}</b> as read</span></button>` : ''}
     ${target ? `<button class="wkb" data-wknotes="1"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z M12 5.5V19"/></svg><span><b>${esc(target.reading)}</b> in your notes</span></button>`
       : reading ? `<p class="note">Bible reading: <b>${esc(nice)}</b> (not found in your notes).</p>` : ''}
     <a class="wkb" href="${wi.url}" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg><span><b>Meeting workbook &amp; Watchtower study</b> on wol.jw.org</span></a>
@@ -1739,14 +2100,25 @@ async function renderWeek(){
 for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async e => {
   const n = e.target.closest('[data-wk]');
   if (n) { weekOff += +n.dataset.wk; renderWeek(); return; }
+  if (e.target.closest('[data-wkread]') && weekTarget) {
+    const t = weekTarget, m = /(\d+)(?:-(\d+))?$/.exec(t.reading), key = bookKey(t.page.split('/').pop()), k2 = BIBLE_BY_KEY.has(key) ? key : bibleKeyOf(key);
+    if (m && k2) { const a = +m[1], b = +(m[2] || m[1]);
+      if (B && B.id === t.book.id) { for (let c = a; c <= b; c++) toggleRead(k2, c, true); }
+      else { const rm = (await get('state', t.book.id + '#read')) || {}; rm[k2] = [...new Set([...(rm[k2] || []), ...Array.from({length: b - a + 1}, (x, i) => a + i)])].sort((x, y) => x - y); await put('state', rm, t.book.id + '#read'); syncSoon(); }
+      toast(`${t.reading} ticked as read.`); }
+    return;
+  }
   if (e.target.closest('[data-wknotes]') && weekTarget) {
     const t = weekTarget; closePanels();
     if (B && B.id === t.book.id && !rd.hidden) go(t.page, t.anchor, 0); else openBook(t.book.id, t.page, t.anchor);
   }
 });
 
+syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
+
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.0', 'Bible references in your notes link to your own Bible pages (with pop-ups); Go to a verse; recent pages; what’s new in a build; Bible reading tracker; notes on highlights; export highlights and notes; search all books; marks kept in step through GitHub; night colours in the evening; text size with Ctrl +/− or pinch; print; share.'],
   ['1.11', 'The library says when a newer book has been built (with builder 1.11 and a GitHub token), and where to find it.'],
   ['1.10', 'This week: the meeting week’s Bible reading in your notes, and the workbook on wol.jw.org (library screen and Contents button).'],
   ['1.9', 'Watchtower and Awake! references linked by the builder open the article on wol.jw.org; pages with many web links open faster.'],
@@ -1801,6 +2173,9 @@ const HELP_HTML = `<h3>Help</h3>
   <li>On a phone or tablet, <b>swipe right</b> for Back and <b>left</b> for Forward. Tap near the left or right edge to move up or down a screen.</li>
   <li>The list button shows the headings on this page and all pages in the book; the ‹ › buttons go to the previous or next page.</li>
   <li>Keyboard: <kbd>Backspace</kbd> or <kbd>Alt</kbd>+<kbd>←</kbd> Back, <kbd>Alt</kbd>+<kbd>→</kbd> Forward, <kbd>←</kbd> <kbd>→</kbd> / <kbd>PgUp</kbd> <kbd>PgDn</kbd> a screen, <kbd>F1</kbd> this help.</li></ul>
+  <h4>Bible verses, Go to, recent pages, what’s new</h4>
+  <ul><li>Bible references in your notes that aren’t links (e.g. “Eze 4:12-15”, “1Ti 4:16”, and “3:18” after them) open that verse in your own Bible pages, with a pop-up. They have a dotted underline.</li>
+  <li><b>Contents</b> (or <kbd>Ctrl</kbd>+<kbd>G</kbd>): type “Eph 2:8”, “1 Cor 13” or “Psalm 23” in <b>Go to a verse</b>. Below it: pages new or changed in this build, the chapters of this Bible book you’ve read (tap to tick), your progress through the Bible, and your recent pages.</li></ul>
   <h4>This week’s meeting</h4>
   <ul><li>The library screen and the <b>Contents</b> button show <b>This week</b>: tap the Bible reading (e.g. <b>Ezekiel 1-2</b>) to open those chapters in your notes, or <b>Meeting workbook &amp; Watchtower study</b> to open this week on wol.jw.org. ‹ › change the week.</li>
   <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li></ul>
@@ -1822,8 +2197,17 @@ const HELP_HTML = `<h3>Help</h3>
   <ul><li>Ribbon button: <b>Bookmark this place</b>, <b>Pin this page to the library</b>, and your lists.</li>
   <li>Select words, then <b>Highlight</b> or <b>Copy with reference</b> (adds e.g. “(Ephesians 1:4)”). Tap a highlight to remove it.</li>
   <li>To carry them to another device: <b>Save marks to a file</b> (into OneDrive), then <b>Load marks from a file</b> on the other device.</li></ul>
+  <h4>Notes, export, print and share</h4>
+  <ul><li>Tap a highlight to <b>Add a note</b>. Notes show in the Bookmarks list, where you can search your highlights and notes, <b>Save highlights &amp; notes for Word</b> or <b>Print them / PDF</b>.</li>
+  <li><b>Aa → Print / PDF</b> (or <kbd>Ctrl</kbd>+<kbd>P</kbd>) prints the page you’re reading, or saves it as a PDF.</li>
+  <li>Select words and tap <b>Share</b> to send them, with the verse reference, by message or email.</li></ul>
+  <h4>Marks on all your devices, automatically</h4>
+  <ul><li>1. On github.com create a <b>private</b> repository, e.g. <i>pocket-reader-marks</i>. 2. Make a fine-grained token (Settings → Developer settings → Personal access tokens) with access to that repository only and <b>Contents: Read and write</b>. 3. On each device, in the Bookmarks panel, enter the repository (your-name/pocket-reader-marks) and the token, and tap <b>Save and sync now</b>.</li>
+  <li>From then on bookmarks, highlights, notes, chapters read and your reading place are kept the same everywhere, a few seconds after each change (and when the app opens). The token stays on that device.</li></ul>
   <h4>How it looks</h4>
   <ul><li><b>Aa</b>: text size, font, line and paragraph spacing, page width, colours (White, Sepia, Night or Match device), page turning and swiping. Each device remembers its own choices for each book.</li>
+  <li><b>Evenings</b> (in Aa → Colours) uses night colours between the times you choose, e.g. 21:00 to 07:00.</li>
+  <li>Text size: <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> (<kbd>Ctrl</kbd>+<kbd>0</kbd> resets), <kbd>Ctrl</kbd>+mouse wheel, or pinch with two fingers on a phone or tablet.</li>
   <li><b>Aa → Keep the screen on</b> stops the screen dimming or locking while a book is open — useful at meetings.</li></ul>
   <h4>Knowing when there’s a newer book</h4>
   <ul><li>Each book card shows <b>Book made</b>. If the builder has a GitHub token (Save tab), the library also shows <b>A newer … was made …</b> under Add a ZIP after each build, with the folder to choose it from. It goes away once you’ve added it.</li></ul>
@@ -1842,7 +2226,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '1.11', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.0', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
