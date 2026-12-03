@@ -638,6 +638,8 @@ function parseSpacing(text){
       o = o || {}; o[k === 'margin-top' ? 'mt' : 'mb'] = pt;
     } else if (k === 'font-size'){
       const pt = toPt(v); if (pt !== null) { o = o || {}; o.fs = pt; }
+    } else if (/^(font-weight|font-style|color|text-decoration|text-decoration-line|text-align)$/.test(k) && !/mso/i.test(v)){
+      o = o || {}; o.look = {...(o.look || {}), [k]: v};   // how Word's styles make text look (bold, italic, colour...)
     }
   }
   return o;
@@ -649,10 +651,21 @@ function wordRules(doc){
     const d = parseSpacing(m[2]); if (!d) continue;
     for (let sel of m[1].split(',')){
       sel = sel.trim().toLowerCase();
-      if (sel && /^(p|li|div|h[1-6])?(\.[\w-]+)?$/.test(sel)) rules[sel] = {...(rules[sel] || {}), ...d};
+      if (sel && /^(p|li|div|h[1-6]|span|td|th)?(\.[\w-]+)?$/.test(sel)) { const old = rules[sel] || {}; rules[sel] = {...old, ...d, look: {...(old.look || {}), ...(d.look || {})}}; }
     }
   }
   return rules;
+}
+// Bold, italic, colours and alignment that come from Word's styles (not written on the text itself) are
+// written onto the text, because the styles themselves are removed. What is written on the text wins.
+function applyWordLook(root, rules){
+  for (const el of root.querySelectorAll('p, li, div, h1, h2, h3, h4, h5, h6, span, td, th')){
+    const tag = el.tagName.toLowerCase(), look = {};
+    const add = r => { if (r && r.look) Object.assign(look, r.look); };
+    if (/^(h[1-6]|p|li)$/.test(tag)) add(rules[tag]);
+    for (const c of el.classList){ const k = c.toLowerCase(); add(rules['.' + k]); add(rules[tag + '.' + k]); }
+    for (const [k, v] of Object.entries(look)) if (!el.style.getPropertyValue(k)) el.style.setProperty(k, v);
+  }
 }
 function applyWordSpacing(root, rules){
   // the page's main text size, so Word's point sizes can be scaled to the reader's text size
@@ -714,6 +727,7 @@ function applyWebLinks(root, list){
 }
 function clean(root, dark, keepFont, rules, useSpacing = true){
   const spacing = rules ? applyWordSpacing(root, rules) : [];
+  if (rules) applyWordLook(root, rules);
   // Rows of coloured "button" links side by side (e.g. the Bible book names on the Contents page) become
   // neat buttons that wrap between books, never in the middle of a name. Single coloured links inside
   // ordinary text (highlighted words, footnote letters) are left exactly as they are.
@@ -768,8 +782,10 @@ function clean(root, dark, keepFont, rules, useSpacing = true){
           const i = decl.indexOf(':'); if (i < 0) continue;
           const k = decl.slice(0, i).trim(), v = decl.slice(i + 1).trim();
           if (keepFont && /^font-family$/i.test(k) && !/mso/i.test(v)) { keep.push(k + ':' + v); continue; }
+          // Word's "windowtext" means the normal text colour (black), even inside a coloured heading
+          if (/^color$/i.test(k) && /windowtext/i.test(v)) { keep.push('color:var(--ink)'); continue; }
           if (!KEEP.test(k) || /mso|windowtext|auto/i.test(v)) continue;
-          if (/^color$/i.test(k) && /^(black|#000(000)?|rgb\(0, ?0, ?0\))$/i.test(v)) continue;
+          if (/^color$/i.test(k) && /^(black|#000(000)?|rgb\(0, ?0, ?0\))$/i.test(v)) { keep.push('color:var(--ink)'); continue; }
           if (/^background/i.test(k)) {
             if (/white|#fff\b|#ffffff/i.test(v)) continue;
             if (dark) { const c = nightBg(v); if (c) keep.push('background-color:' + c); continue; }
@@ -2139,6 +2155,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.1.2', 'Bold, italic and colours set by Word’s styles are kept; text Word shows in the normal colour inside a coloured heading stays that colour.'],
   ['2.1.1', 'Indents from Word are kept (also those set by Word’s styles), including hanging indents.'],
   ['2.1', 'Opened from the builder’s “Open Pocket Bible Reader” button, the library says the new book is ready and where to find it (the save folder on your PC, Google Drive on your phone and tablet).'],
   ['2.0', 'Bible references in your notes link to your own Bible pages (with pop-ups); Go to a verse; recent pages; what’s new in a build; Bible reading tracker; notes on highlights; export highlights and notes; search all books; marks kept in step through GitHub; night colours in the evening; text size with Ctrl +/− or pinch; print; share.'],
@@ -2249,7 +2266,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.1.1', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.1.2', APP_DATE = '3 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
