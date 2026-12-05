@@ -1188,8 +1188,23 @@ function refGroup(a){
     if (!/[A-Za-z]/.test(t) && prev) { const bc = prev.match(/^(.*?\d+:)\s*\d/), bk = prev.match(/^(.*?)\s*\d+:/); t = /:/.test(t) ? (bk ? bk[1] + ' ' + t : t) : (bc ? bc[1] + t : t); }
     it.label = t; prev = t;
   }
+  // verses that follow on from each other count as one reference: "Daniel 7:13, 14" shows 7:13-14 together
+  const out = [];
+  for (const it of items.slice(0, 15)) {
+    const m = it.label.match(/^(.*?)(\d+):(\d+)(?:\s*[-–]\s*(\d+))?$/);
+    const cur = m ? {book: m[1], ch: +m[2], v1: +m[3], v2: +(m[4] || m[3])} : null;
+    const last = out[out.length - 1];
+    if (cur && last && last.ref && last.page === it.page && last.ref.book === cur.book && last.ref.ch === cur.ch && cur.v1 === last.ref.v2 + 1) {
+      last.ref.v2 = cur.v2; last.els.push(...it.els);
+      last.shown += ', ' + it.text.replace(/\s+/g, ' ').trim();
+      last.label = `${cur.book}${cur.ch}:${last.ref.v1}-${last.ref.v2}`;
+      continue;
+    }
+    out.push({...it, ref: cur, shown: it.label});
+  }
+  if (out.length < 2 && !(out[0] && out[0].els.length > 1)) return null;
   const r = document.createRange(); r.setStartBefore(links[lo]); r.setEndAfter(links[hi]);
-  return {items: items.slice(0, 15), title: r.toString().replace(/\s+/g, ' ').trim()};
+  return {items: out, title: r.toString().replace(/\s+/g, ' ').trim()};
 }
 let pvGroupEls = [];
 async function showPreview(a, tapped){
@@ -1204,10 +1219,10 @@ async function showPreview(a, tapped){
       if (seq !== pvSeq) return;
       if (!r) continue;
       const sec = document.createElement('div'); sec.className = 'pvsec';
-      const h = document.createElement('div'); h.className = 'pvref'; h.textContent = it.label; sec.append(h, r.node); box.append(sec); n++;
+      const h = document.createElement('div'); h.className = 'pvref'; h.textContent = it.shown || it.label; sec.append(h, r.node); box.append(sec); n++;
       if (!first) first = {r, it}; if (it.els.includes(a)) mine = sec;
     }
-    if (n >= 2) { res = first.r; node = box; title = grp.title; box._mine = mine; pvGroupEls = grp.items.flatMap(it => it.els); }
+    if (n >= 1) { res = first.r; node = box; title = grp.title; box._mine = mine; pvGroupEls = grp.items.flatMap(it => it.els); }
   }
   if (!node) {
     try { res = await buildPreview(a); } catch(e){ res = null; }
@@ -2311,6 +2326,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.7.1', 'In grouped pop-ups, verses that follow on (e.g. “Daniel 7:13, 14”) are shown as one reference.'],
   ['2.7', 'Pop-ups show every Bible reference written together – e.g. “(Ezekiel 1:20, 26-28)” or “Daniel 2:44; Daniel 7:13, 14” – one after another.'],
   ['2.6', 'Pop-ups stay open until you close them (✕, Esc, or tap outside), with the page dimmed behind; with “Show on hover” this starts when the mouse moves into the pop-up.'],
   ['2.5.1', 'The line between the page and the page beside is clearer, with a bigger handle to drag on a tablet.'],
@@ -2430,7 +2446,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.7', APP_DATE = '5 December 2026';
+const APP_VERSION = '2.7.1', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
