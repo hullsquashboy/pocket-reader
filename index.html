@@ -2456,12 +2456,21 @@ function updateMtgBar(){
   bar.href = url; try { $('#mtgHost').textContent = new URL(url).host; } catch(e){ $('#mtgHost').textContent = ''; }
 }
 $('#mtgUrl').value = mtg.url; $('#mtgDir').value = mtg.dir;
+// open it as a small window of its own (top right), so it sits beside the reader; Ctrl+click opens a normal tab
+$('#mtgBar').addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || !matchMedia('(hover: hover)').matches) return;   // phones and tablets: a normal tab
+  e.preventDefault();
+  const w = 520, h = 300, left = Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 16), top = (screen.availTop || 0) + 16;
+  const win = window.open($('#mtgBar').href, 'pbr-meeting-timer', `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
+  if (!win) window.open($('#mtgBar').href, '_blank', 'noopener');
+});
 for (const id of ['#mtgUrl', '#mtgDir']) $(id).addEventListener('change', () => { mtg = {url: $('#mtgUrl').value.trim(), dir: $('#mtgDir').value.trim()}; try { localStorage.setItem('pr-mtg', JSON.stringify(mtg)); } catch(e){} updateMtgBar(); });
 
 syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.9.1', 'On a PC the meeting timer opens as a small window of its own at the top right (Ctrl+click for a normal tab).'],
   ['2.9', 'Meeting pages (Life & Ministry Meetings) have a button at the top that opens your timer page on the home network (address set in Aa).'],
   ['2.8', 'Study-note links whose name Word shortened by a letter now find their note; meeting timer (tap “(3 min.)”); pop-up can be moved and resized; ? shows the keyboard shortcuts; recent searches; printing includes your notes; “Back to …” after following a link.'],
   ['2.7.1', 'In grouped pop-ups, verses that follow on (e.g. “Daniel 7:13, 14”) are shown as one reference.'],
@@ -2548,7 +2557,7 @@ const HELP_HTML = `<h3>Help</h3>
   <ul><li>The library screen and the <b>Contents</b> button show <b>This week</b>: tap the Bible reading (e.g. <b>Ezekiel 1-2</b>) to open those chapters in your notes, or <b>Meeting workbook &amp; Watchtower study</b> to open this week on wol.jw.org. ‹ › change the week.</li>
   <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li></ul>
   <h4>Meeting timer</h4>
-  <ul><li>On meeting pages (in the “Life &amp; Ministry Meetings” folder) a green <b>Open the meeting timer</b> button at the top opens your timer page on the home network in the browser. Change its address, or which folder it shows in, under <b>Aa → Meeting timer page</b>. The device must be on your home Wi-Fi (or Tailscale) to reach it.</li><li>Times in your outlines, like “(3 min.)”, have a small clock and a dotted underline: tap one to start a countdown for that part. It turns amber near the end and red when time is up (then counts the overtime). ❚❚ pauses, ↺ starts again, ✕ closes it; the screen stays on while it runs.</li></ul>
+  <ul><li>On meeting pages (in the “Life &amp; Ministry Meetings” folder) a green <b>Open the meeting timer</b> button at the top opens your timer page on the home network – on a PC as a small window at the top right of the screen (drag or resize it as you like; Ctrl+click opens a normal tab), on a phone or tablet in the browser. Change its address, or which folder it shows in, under <b>Aa → Meeting timer page</b>. The device must be on your home Wi-Fi (or Tailscale) to reach it.</li><li>Times in your outlines, like “(3 min.)”, have a small clock and a dotted underline: tap one to start a countdown for that part. It turns amber near the end and red when time is up (then counts the overtime). ❚❚ pauses, ↺ starts again, ✕ closes it; the screen stays on while it runs.</li></ul>
   <h4>Reading aloud</h4>
   <ul><li>Tap the speaker button at the top to hear the page from where you are, using the device’s own voice. The sentence being read is shaded and the page follows along. Use ❚❚ to pause, ■ to stop, and choose the speed.</li>
   <li>To hear just part of a page, select the words and tap <b>Read aloud</b>.</li></ul>
@@ -2596,7 +2605,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.9', APP_DATE = '5 December 2026';
+const APP_VERSION = '2.9.1', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
