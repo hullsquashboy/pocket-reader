@@ -117,6 +117,20 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 @media (max-width:520px){#tBack,#tFwd{display:none}}
 #fbText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px;font-variant-numeric:tabular-nums}
 #findBar button{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
+#timerBar{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 14px;border-radius:14px;background:#2f5d50;color:#fff;box-shadow:0 8px 24px rgb(0 0 0 / .3);font:600 15px "Source Sans 3",sans-serif;max-width:94vw}
+#timerBar #tmLabel{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+#timerBar #tmTime{font-size:24px;font-variant-numeric:tabular-nums;margin:0 6px 0 10px;min-width:3.2em;text-align:center}
+#timerBar button{color:#fff;min-width:38px;min-height:38px;font-size:16px}
+#timerBar.amber{background:#b7791f}#timerBar.red{background:#b3261e}
+[data-mins]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:.18em}
+[data-mins]::before{content:'\23F1\FE0E\00a0';font-size:.8em;opacity:.7}
+#backChip{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:35;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--rule);background:var(--bar);color:var(--ink);font:600 15px "Source Sans 3",sans-serif;box-shadow:0 6px 18px rgb(0 0 0 / .2)}
+#pvGrip{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;z-index:2;touch-action:none;background:linear-gradient(135deg,transparent 45%,var(--rule) 45%,var(--rule) 55%,transparent 55%,transparent 68%,var(--rule) 68%,var(--rule) 78%,transparent 78%)}
+@media (pointer:coarse){#pvGrip{width:34px;height:34px}}
+.pvh{cursor:move;touch-action:none}.pvh button{cursor:pointer}
+.qrec{margin:6px 0 0;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px;align-items:center}.qrec:empty{display:none}
+.qrec button{min-height:28px;padding:0 10px;border:1px solid var(--rule);border-radius:14px;background:var(--bg);font-size:13px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;align-items:baseline}.keys dt{white-space:nowrap}
 #pvScrim{position:fixed;inset:0;z-index:29;background:rgb(0 0 0 / .28)}
 #pv.modal{box-shadow:0 14px 44px rgb(0 0 0 / .4)}
 #pv{position:fixed;z-index:30;display:flex;flex-direction:column;max-height:min(55vh,480px);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 34px rgb(0 0 0 / .25);overflow:hidden;color:var(--ink)}
@@ -196,6 +210,10 @@ mark.hl.hasnote{border-bottom:2px dotted var(--rib)}
   #rd{position:static !important;overflow:visible !important;height:auto !important}
   #page{padding:0 !important;max-width:none !important;color:#000}#page *{content-visibility:visible !important}
   #page a{color:inherit}
+  #timerBar,#backChip{display:none !important}
+  [data-mins]{text-decoration:none}[data-mins]::before{content:none}
+  mark.hl{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  mark.hl[data-note]::after{content:" [Note: " attr(data-note) "]";font-style:italic;color:#333;background:#fff;font-size:.85em}
 }
 /* side-by-side */
 #side{position:absolute;top:0;bottom:0;left:var(--split,50%);right:0;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--rule);z-index:2}
@@ -298,7 +316,9 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
   <div id="findBar" hidden><span id="fbText"></span><button id="fbPrev" aria-label="Previous match" title="Previous match (Shift+F3)"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button id="fbNext" aria-label="Next match" title="Next match (F3)"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button id="fbList" title="Show all matches">All</button><button id="fbX" aria-label="Close find">✕</button></div>
   <div id="toast" role="status" hidden></div>
   <div id="pvScrim" hidden></div>
-  <div id="pv" hidden role="dialog" aria-label="Verse preview"><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSide" title="Open beside this page">Beside</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
+  <div id="timerBar" hidden role="timer" aria-live="off"><span id="tmLabel"></span><b id="tmTime">0:00</b><button id="tmPause" aria-label="Pause or carry on">❚❚</button><button id="tmReset" aria-label="Start again" title="Start again">↺</button><button id="tmX" aria-label="Close the timer">✕</button></div>
+  <button id="backChip" hidden type="button">↩ <span>Back</span></button>
+  <div id="pv" hidden role="dialog" aria-label="Verse preview"><div id="pvGrip" title="Drag to resize · double-click for the usual size" aria-hidden="true"></div><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSide" title="Open beside this page">Beside</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
   <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
   <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
   <div class="scrim" id="scrim" hidden></div>
@@ -308,7 +328,7 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
   </aside>
   <aside class="panel" id="pFind" hidden aria-label="Search">
     <header><h3>Search</h3><button class="x" aria-label="Close">✕</button></header>
-    <div class="pb"><form class="srch" id="fSrch"><input id="q" type="search" placeholder="Word or phrase" enterkeyhint="search"><button type="submit">Find</button></form>
+    <div class="pb"><form class="srch" id="fSrch"><input id="q" type="search" placeholder="Word or phrase" enterkeyhint="search"><button type="submit">Find</button></form><p class="qrec" id="qRecent"></p>
     <div class="scope"><label><input type="radio" name="scope" value="page"> This page</label><label><input type="radio" name="scope" value="book" checked> Whole book</label><label><input type="radio" name="scope" value="all"> All books</label></div>
     <div class="scope"><label><input type="checkbox" id="qCase"> Match case</label></div>
     <p class="note">Find goes to the next match from where you are reading. Then use ◀ ▶ in the find bar (or F3 / Shift+F3) to step through them all, like iSilo.</p>
@@ -329,7 +349,7 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
       <p class="note" id="syncInfo"></p></div>
   </aside>
   <aside class="panel" id="pInfo" hidden aria-label="About and Help">
-    <header><div class="seg" id="infoTabs"><button data-v="about">About</button><button data-v="help">Help</button></div><span style="flex:1"></span><button class="x" aria-label="Close">✕</button></header>
+    <header><div class="seg" id="infoTabs"><button data-v="about">About</button><button data-v="help">Help</button><button data-v="keys">Keys</button></div><span style="flex:1"></span><button class="x" aria-label="Close">✕</button></header>
     <div class="pb info" id="infoBody"></div>
   </aside>
   <aside class="panel" id="pSet" hidden aria-label="Display settings">
@@ -1041,13 +1061,19 @@ async function go(path, anchor, pos, push = true){
   restoring = true;
   if (anchor) jump(anchor); else setPos(pos || 0);
   setTimeout(() => { restoring = false; savePos(); }, 50);
-  buildToc(); markWide($('#page'));
+  buildToc(); markWide($('#page')); markTimers($('#page'));
 }
 // finds a bookmark by name, ignoring capital letters if needed (Word links like "#Chpt_1_31" still work)
 function findAnchor(root, name){
   let el = null;
   try { el = root.querySelector('#' + CSS.escape(name)) || root.querySelector(`[name="${CSS.escape(name)}"]`); } catch(e){}
   if (!el) { const low = String(name).toLowerCase(); el = [...root.querySelectorAll('[id],[name]')].find(x => (x.id || x.getAttribute('name') || '').toLowerCase() === low) || null; }
+  // Word cuts long bookmark names (at 40 letters) but sometimes writes the link one letter shorter:
+  // "…THINGS_ABOU" should find "…THINGS_ABOUT". Only when exactly one place starts that way.
+  if (!el && String(name).length >= 24) {
+    const low = String(name).toLowerCase(), hits = [...root.querySelectorAll('[id],[name]')].filter(x => { const n = (x.id || x.getAttribute('name') || '').toLowerCase(); return n.length > low.length && n.length <= low.length + 3 && n.startsWith(low); });
+    if (hits.length === 1) el = hits[0];
+  }
   return el;
 }
 function jump(name){
@@ -1060,9 +1086,9 @@ rd.addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(sa
 document.addEventListener('visibilitychange', () => { if (document.hidden) { savePos(); if (B) saveHist(); } });
 
 function followLink(a){
-  hidePreview();
-  if (a.dataset.page) go(a.dataset.page, a.dataset.anchor, 0);
-  else if (a.dataset.anchor !== undefined) { pushHist(); jump(a.dataset.anchor); }
+  hidePreview(); const from = cur;
+  if (a.dataset.page) go(a.dataset.page, a.dataset.anchor, 0).then(() => showBackChip(from));
+  else if (a.dataset.anchor !== undefined) { pushHist(); jump(a.dataset.anchor); showBackChip(from); }
 }
 $('#page').addEventListener('click', e => {
   const hl = e.target.closest('mark.hl');
@@ -1154,9 +1180,10 @@ async function buildPreview(a){
   return {node: document.importNode(box, true), page};
 }
 function placePreview(a){
-  const r = a.getBoundingClientRect(), w = Math.min(560, innerWidth * 0.92);
+  const r = a.getBoundingClientRect(), w = pvSize ? Math.min(pvSize.w, innerWidth - 16) : Math.min(560, innerWidth * 0.92);
   pv.style.width = w + 'px';
-  const h = Math.min(pv.scrollHeight, innerHeight * 0.55);
+  if (pvSize) { pv.style.height = Math.min(pvSize.h, innerHeight - 16) + 'px'; pv.style.maxHeight = 'none'; } else { pv.style.height = ''; pv.style.maxHeight = ''; }
+  const h = pvSize ? Math.min(pvSize.h, innerHeight - 16) : Math.min(pv.scrollHeight, innerHeight * 0.55);
   const below = innerHeight - r.bottom - 12, above = r.top - 12;
   pv.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
   pv.style.top = (below >= h || below >= above ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + 'px';
@@ -1246,7 +1273,7 @@ function hidePreview(){ clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; p
 function pvLock(){ if (pv.hidden) return; clearTimeout(pvHideT); clearTimeout(pvTimer); pv.classList.add('modal'); $('#pvScrim').hidden = false; }
 const pvLocked = () => pv.classList.contains('modal');
 // Open: go to what the pop-up is showing now (in the pane it came from)
-$('#pvGo').onclick = () => { const v = pvView; hidePreview(); if (!v) return; if (v.side && wideScreen()) openSide(v.page, v.anchor || null); else go(v.page, v.anchor || null, 0); };
+$('#pvGo').onclick = () => { const v = pvView; hidePreview(); if (!v) return; if (v.side && wideScreen()) openSide(v.page, v.anchor || null); else { const from = cur; go(v.page, v.anchor || null, 0).then(() => showBackChip(from)); } };
 $('#pvX').onclick = hidePreview;
 for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseover', e => {
   if (S.pv !== 'hover') return;
@@ -1380,6 +1407,7 @@ function visibleOffset(){
 }
 async function runSearch(){
   const q = $('#q').value.trim(); if (!q) return false;
+  noteSearch(q);
   const matchCase = $('#qCase').checked, flat = t => t.replace(/\u00a0/g, ' ');
   const qq = matchCase ? flat(q) : flat(q).toLowerCase();
   $('#sInfo').textContent = 'Searching…'; $('#hits').innerHTML = '';
@@ -1495,7 +1523,7 @@ async function applyHighlights(){
       if (best < 0) continue; s = best;
     }
     markOffsets($('#page'), s, s + m.text.length, 'hl', {mid: m.id});
-    if (m.note) $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`).forEach(x => x.classList.add('hasnote'));
+    if (m.note) { const ms = $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`); ms.forEach(x => x.classList.add('hasnote')); if (ms.length) ms[ms.length - 1].dataset.note = m.note; }
   }
 }
 function renderMarks(){
@@ -1660,7 +1688,7 @@ async function openSide(path, anchor, push = true, top){
   const el = anchor ? findAnchor(p, anchor) : null;
   const sc = $('#sdScroll');
   if (el && p.contains(el)) sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top; else sc.scrollTop = top || 0;
-  markWide(p);
+  markWide(p); markTimers(p);
 }
 function closeSide(){ sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = []; sd.path = null; sd.hist = []; $('#sdPage').replaceChildren(); $('#side').hidden = true; $('#main').classList.remove('split'); }
 function refreshSide(){ if (sd.path) openSide(sd.path, null, false, $('#sdScroll').scrollTop); }
@@ -2116,7 +2144,7 @@ $('#hlPop').addEventListener('click', e => {
   if (b.dataset.act === 'save') {
     e.stopImmediatePropagation();
     const m = marks.find(x => x.id === id); if (m) { m.note = el.querySelector('textarea').value.trim(); m.t2 = Date.now(); saveMarks(); renderMarks(); }
-    $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`).forEach(x => x.classList.toggle('hasnote', !!(m && m.note)));
+    { const ms = [...$('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`)]; ms.forEach(x => { x.classList.toggle('hasnote', !!(m && m.note)); delete x.dataset.note; }); if (m && m.note && ms.length) ms[ms.length - 1].dataset.note = m.note; }
     el.hidden = true; toast(m && m.note ? 'Note saved.' : 'Note removed.'); return;
   }
 }, true);
@@ -2322,10 +2350,93 @@ for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async
   }
 });
 
+/* ---------- meeting timer: tap a part's time, e.g. "(3 min.)" ---------- */
+const MIN_RX = /\((\d{1,3})\s*min(?:s|utes?)?\.?\)/gi;
+function markTimers(root){
+  if (!root) return;
+  const nodes = textNodes(root).filter(n => /\(\d{1,3}\s*min/i.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest('a,[data-mins]')));
+  for (const n of nodes) {
+    MIN_RX.lastIndex = 0; const v = n.nodeValue, parts = []; let m, last = 0;
+    while ((m = MIN_RX.exec(v))) { parts.push([m.index, m[0].length, +m[1]]); }
+    for (const [at, len, mins] of parts.reverse()) {
+      let t = n; if (at > 0) t = n.splitText(at); if (len < t.nodeValue.length) t.splitText(len);
+      const sp = document.createElement('span'); sp.dataset.mins = String(mins); sp.title = `Start a ${mins}-minute timer`; t.replaceWith(sp); sp.append(t);
+    }
+  }
+}
+const tm = {end: 0, left: 0, total: 0, run: false, t: 0, label: ''};
+function tmText(ms){ const neg = ms < 0, s = Math.round(Math.abs(ms) / 1000); return (neg ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function tmTick(){
+  const left = tm.run ? tm.end - Date.now() : tm.left;
+  $('#tmTime').textContent = tmText(left);
+  const warn = Math.min(60000, Math.max(30000, tm.total * 0.15));
+  const bar = $('#timerBar'); bar.classList.toggle('amber', left > 0 && left <= warn); bar.classList.toggle('red', left <= 0);
+  if (left <= 0 && !tm.buzzed) { tm.buzzed = true; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){} }
+}
+function startTimer(mins, label){
+  tm.total = mins * 60000; tm.end = Date.now() + tm.total; tm.left = tm.total; tm.run = true; tm.buzzed = false; tm.label = label;
+  $('#tmLabel').textContent = label; $('#tmPause').textContent = '❚❚'; $('#timerBar').hidden = false;
+  clearInterval(tm.t); tm.t = setInterval(tmTick, 250); tmTick();
+  if ('wakeLock' in navigator && !wl) navigator.wakeLock.request('screen').then(x => { wl = x; x.addEventListener('release', () => { wl = null; }); }).catch(() => {});
+}
+function stopTimer(){ clearInterval(tm.t); tm.run = false; $('#timerBar').hidden = true; wake(); }
+$('#tmPause').onclick = () => { if (tm.run) { tm.left = tm.end - Date.now(); tm.run = false; $('#tmPause').textContent = '▶'; } else { tm.end = Date.now() + tm.left; tm.run = true; $('#tmPause').textContent = '❚❚'; } tmTick(); };
+$('#tmReset').onclick = () => { tm.end = Date.now() + tm.total; tm.left = tm.total; tm.buzzed = false; tmTick(); };
+$('#tmX').onclick = stopTimer;
+for (const root of ['#page', '#sdPage']) $(root).addEventListener('click', e => {
+  const t = e.target.closest('[data-mins]'); if (!t || e.target.closest('a')) return;
+  e.preventDefault(); e.stopPropagation();
+  const block = t.closest('p,li,h1,h2,h3,h4,h5,h6,td') || t.parentElement;
+  const label = (block ? block.textContent : '').replace(MIN_RX, '').replace(/\s+/g, ' ').trim().slice(0, 50) || 'Part';
+  startTimer(+t.dataset.mins, label);
+}, true);
+
+/* ---------- the pop-up: drag its title bar to move it, its corner to resize it (size remembered) ---------- */
+let pvSize = null; try { pvSize = JSON.parse(localStorage.getItem('pr-pvsize') || 'null'); } catch(e){}
+(() => {
+  const head = pv.querySelector('.pvh'), grip = $('#pvGrip');
+  let mv = null, rs = null;
+  head.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const r = pv.getBoundingClientRect(); mv = {dx: e.clientX - r.left, dy: e.clientY - r.top}; head.setPointerCapture(e.pointerId); pvLock(); e.preventDefault();
+  });
+  head.addEventListener('pointermove', e => { if (!mv) return; pv.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - mv.dx)) + 'px'; pv.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - mv.dy)) + 'px'; });
+  head.addEventListener('pointerup', () => { mv = null; });
+  grip.addEventListener('pointerdown', e => { const r = pv.getBoundingClientRect(); rs = {x: e.clientX, y: e.clientY, w: r.width, h: r.height}; grip.setPointerCapture(e.pointerId); pvLock(); e.preventDefault(); e.stopPropagation(); });
+  grip.addEventListener('pointermove', e => {
+    if (!rs) return;
+    const w = Math.max(260, Math.min(innerWidth - 16, rs.w + e.clientX - rs.x)), h = Math.max(140, Math.min(innerHeight - 16, rs.h + e.clientY - rs.y));
+    pv.style.width = w + 'px'; pv.style.height = h + 'px'; pv.style.maxHeight = 'none';
+  });
+  const end = () => { if (!rs) return; rs = null; const r = pv.getBoundingClientRect(); pvSize = {w: Math.round(r.width), h: Math.round(r.height)}; try { localStorage.setItem('pr-pvsize', JSON.stringify(pvSize)); } catch(e){} };
+  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  grip.addEventListener('dblclick', () => { pvSize = null; try { localStorage.removeItem('pr-pvsize'); } catch(e){} pv.style.height = ''; pv.style.maxHeight = ''; if (pvFor) placePreview(pvFor); });
+})();
+
+/* ---------- "↩ Back to …" for a few seconds after following a link ---------- */
+let chipT = 0;
+function showBackChip(fromPage){
+  const el = $('#backChip'); if (!el) return;
+  el.querySelector('span').textContent = fromPage && fromPage !== cur ? 'Back to ' + pageName(fromPage) : 'Back to where you were';
+  el.hidden = false; clearTimeout(chipT); chipT = setTimeout(() => { el.hidden = true; }, 7000);
+}
+$('#backChip').addEventListener('click', () => { $('#backChip').hidden = true; goBack(); });
+
+/* ---------- recent searches ---------- */
+function recentSearches(){ try { return JSON.parse(localStorage.getItem('pr-q') || '[]'); } catch(e){ return []; } }
+function noteSearch(q){ try { const l = recentSearches().filter(x => x !== q); l.unshift(q); localStorage.setItem('pr-q', JSON.stringify(l.slice(0, 10))); } catch(e){} renderRecentSearches(); }
+function renderRecentSearches(){
+  const l = recentSearches();
+  $('#qRecent').innerHTML = l.length ? 'Recent: ' + l.map(q => `<button type="button" data-rq="${esc(q)}">${esc(q)}</button>`).join('') : '';
+}
+$('#qRecent').addEventListener('click', e => { const b = e.target.closest('[data-rq]'); if (!b) return; $('#q').value = b.dataset.rq; $('#fSrch').requestSubmit ? $('#fSrch').requestSubmit() : $('#fSrch button').click(); });
+renderRecentSearches();
+
 syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.8', 'Study-note links whose name Word shortened by a letter now find their note; meeting timer (tap “(3 min.)”); pop-up can be moved and resized; ? shows the keyboard shortcuts; recent searches; printing includes your notes; “Back to …” after following a link.'],
   ['2.7.1', 'In grouped pop-ups, verses that follow on (e.g. “Daniel 7:13, 14”) are shown as one reference.'],
   ['2.7', 'Pop-ups show every Bible reference written together – e.g. “(Ezekiel 1:20, 26-28)” or “Daniel 2:44; Daniel 7:13, 14” – one after another.'],
   ['2.6', 'Pop-ups stay open until you close them (✕, Esc, or tap outside), with the page dimmed behind; with “Show on hover” this starts when the mouse moves into the pop-up.'],
@@ -2355,6 +2466,7 @@ async function showInfo(which){
   for (const b of $('#infoTabs').children) b.setAttribute('aria-pressed', b.dataset.v === which);
   const el = $('#infoBody');
   if (which === 'help') { el.innerHTML = HELP_HTML; openPanel('#pInfo'); el.scrollTop = 0; return; }
+  if (which === 'keys') { el.innerHTML = KEYS_HTML; openPanel('#pInfo'); el.scrollTop = 0; return; }
   const books = (await all('books')).sort((a, b) => a.title.localeCompare(b.title));
   let used = '', persisted = '';
   try { const e = await navigator.storage.estimate(); used = `${(e.usage / 1048576).toFixed(0)} MB used of about ${(e.quota / 1073741824).toFixed(1)} GB available`; } catch(err){ used = 'not available'; }
@@ -2383,6 +2495,15 @@ async function showInfo(which){
   };
   openPanel('#pInfo'); el.scrollTop = 0;
 }
+const KEYS_HTML = `<h3>Keyboard shortcuts</h3><dl class="keys">
+  <dt><kbd>Backspace</kbd> or <kbd>Alt</kbd>+<kbd>←</kbd></dt><dd>Back</dd><dt><kbd>Alt</kbd>+<kbd>→</kbd></dt><dd>Forward</dd>
+  <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> <kbd>Space</kbd></dt><dd>Up or down a screen</dd><dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Top or bottom of the page</dd>
+  <dt><kbd>Ctrl</kbd>+<kbd>F</kbd></dt><dd>Search</dd><dt><kbd>F3</kbd> / <kbd>Shift</kbd>+<kbd>F3</kbd></dt><dd>Next / previous match</dd>
+  <dt><kbd>Ctrl</kbd>+<kbd>G</kbd></dt><dd>Go to a verse (Contents)</dd>
+  <dt><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> / <kbd>Ctrl</kbd>+<kbd>0</kbd></dt><dd>Bigger / smaller / usual text</dd>
+  <dt><kbd>Ctrl</kbd>+<kbd>P</kbd></dt><dd>Print or save as PDF (with your notes)</dd>
+  <dt><kbd>Ctrl</kbd>+click a link</dt><dd>Open it beside the page</dd><dt><kbd>Esc</kbd></dt><dd>Close a pop-up, panel or enlarged picture</dd>
+  <dt><kbd>F1</kbd></dt><dd>Help</dd><dt><kbd>?</kbd></dt><dd>This list</dd></dl>`;
 const HELP_HTML = `<h3>Help</h3>
   <h4>Adding and updating a book</h4>
   <ul><li>On your PC, build the book with <b>Pocket Bible Reader Builder</b>.</li>
@@ -2399,6 +2520,8 @@ const HELP_HTML = `<h3>Help</h3>
   <h4>This week’s meeting</h4>
   <ul><li>The library screen and the <b>Contents</b> button show <b>This week</b>: tap the Bible reading (e.g. <b>Ezekiel 1-2</b>) to open those chapters in your notes, or <b>Meeting workbook &amp; Watchtower study</b> to open this week on wol.jw.org. ‹ › change the week.</li>
   <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li></ul>
+  <h4>Meeting timer</h4>
+  <ul><li>Times in your outlines, like “(3 min.)”, have a small clock and a dotted underline: tap one to start a countdown for that part. It turns amber near the end and red when time is up (then counts the overtime). ❚❚ pauses, ↺ starts again, ✕ closes it; the screen stays on while it runs.</li></ul>
   <h4>Reading aloud</h4>
   <ul><li>Tap the speaker button at the top to hear the page from where you are, using the device’s own voice. The sentence being read is shaded and the page follows along. Use ❚❚ to pause, ■ to stop, and choose the speed.</li>
   <li>To hear just part of a page, select the words and tap <b>Read aloud</b>.</li></ul>
@@ -2408,7 +2531,7 @@ const HELP_HTML = `<h3>Help</h3>
   <h4>A page beside the page (tablet or PC)</h4>
   <ul><li>On a wide screen, open a link beside the page you’re reading: <b>Beside</b> in a verse pop-up, or <kbd>Ctrl</kbd>+click (or middle-click) a link. Links in that pane open in it; ← goes back there, <b>Open here</b> moves it to the main pane, ✕ closes it. Drag the pane’s left edge to make it wider or narrower (double-click the edge for half and half).</li></ul>
   <h4>Pop-ups</h4>
-  <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone, tap it once with <b>Tap first</b> on) to see it in a box; <b>Open</b> goes there. The box stays open until you close it (✕, <kbd>Esc</kbd>, or tap outside it). Links in the box open in the box (‹ goes back); <kbd>Ctrl</kbd>+click opens one in the page. Change this in <b>Aa → Verse previews</b>.</li>
+  <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone, tap it once with <b>Tap first</b> on) to see it in a box; <b>Open</b> goes there. The box stays open until you close it (✕, <kbd>Esc</kbd>, or tap outside it). Drag its title bar to move it and its bottom-right corner to resize it (double-click the corner for the usual size). Links in the box open in the box (‹ goes back); <kbd>Ctrl</kbd>+click opens one in the page. Change this in <b>Aa → Verse previews</b>.</li>
   <li>References with a small ↗ open jw.org (they need an internet connection).</li></ul>
   <h4>Search</h4>
   <ul><li>Magnifier or <kbd>Ctrl</kbd>+<kbd>F</kbd>. <b>Find</b> goes to the next match from where you’re reading; then use ◀ ▶ in the find bar or <kbd>F3</kbd> / <kbd>Shift</kbd>+<kbd>F3</kbd>. <b>All</b> lists every match.</li>
@@ -2441,12 +2564,12 @@ const HELP_HTML = `<h3>Help</h3>
   <li><b>Pictures missing</b> — rebuild with pictures included (builder’s Pictures tab).</li></ul>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-info]'); if (b) { e.preventDefault(); showInfo(b.dataset.info); } });
 $('#infoTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showInfo(b.dataset.v); });
-document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefault(); showInfo('help'); } else if (e.key === 'Escape' && rd.hidden && !$('#pInfo').hidden) closePanels(); });
+document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) && !e.ctrlKey && !e.altKey) { e.preventDefault(); showInfo('keys'); return; } if (e.key === 'F1') { e.preventDefault(); showInfo('help'); } else if (e.key === 'Escape' && rd.hidden && !$('#pInfo').hidden) closePanels(); });
 
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.7.1', APP_DATE = '5 December 2026';
+const APP_VERSION = '2.8', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
