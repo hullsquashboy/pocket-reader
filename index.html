@@ -214,6 +214,8 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
 #sdScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #sdPage{padding-bottom:30vh}
 #pvSide{font-weight:600}#pvBack{font-size:22px;min-width:36px;padding:0 6px}
+#pvB .pvsec + .pvsec{margin-top:.7em;padding-top:.6em;border-top:1px solid var(--rule)}
+#pvB .pvref{font:600 .82em "Source Sans 3",sans-serif;color:var(--mute);margin:0 0 .25em;letter-spacing:.01em}
 /* read aloud */
 #ttsBar{position:absolute;top:8px;left:max(10px,2vw);z-index:9;display:flex;align-items:center;gap:2px;background:var(--bar);border:1px solid var(--rule);border-radius:12px;padding:2px 4px 2px 12px;box-shadow:0 6px 20px rgb(0 0 0 / .18);font-size:14px}
 #ttsBar button{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
@@ -1159,18 +1161,68 @@ function placePreview(a){
   pv.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
   pv.style.top = (below >= h || below >= above ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + 'px';
 }
+// The Bible references written together with the one under the pointer - "(Ezekiel 1:20, 26-28)" or
+// "Daniel 2:44; Daniel 7:13, 14; Matthew 6:9, 10" - so the pop-up can show them all, one after another.
+function refGroup(a){
+  const isVerse = x => x && x.dataset && x.dataset.anchor && /#_#$/.test(anchorKind(x.dataset.anchor));
+  if (!isVerse(a)) return null;
+  const block = a.closest('p,li,td,th,h1,h2,h3,h4,h5,h6,div') || a.parentNode;
+  const links = [...block.querySelectorAll('a')], i = links.indexOf(a); if (i < 0) return null;
+  const gap = (x, y) => { const r = document.createRange(); r.setStartAfter(x); r.setEndBefore(y); return r.toString(); };
+  const near = (x, y) => /^[\s,; ]*$/.test(gap(x, y));
+  let lo = i, hi = i;
+  while (lo > 0 && isVerse(links[lo - 1]) && near(links[lo - 1], links[lo])) lo--;
+  while (hi < links.length - 1 && isVerse(links[hi + 1]) && near(links[hi], links[hi + 1])) hi++;
+  // pieces of one link that Word split up (same place, nothing between) count as one reference
+  const items = [];
+  for (const el of links.slice(lo, hi + 1)) {
+    const last = items[items.length - 1];
+    if (last && last.page === (el.dataset.page || '') && last.anchor === el.dataset.anchor && /^\s*$/.test(gap(last.els[last.els.length - 1], el))) { last.els.push(el); last.text += el.textContent; continue; }
+    items.push({els: [el], page: el.dataset.page || '', anchor: el.dataset.anchor, text: el.textContent});
+  }
+  if (items.length < 2) return null;
+  // "26-28" after "Ezekiel 1:20" means "Ezekiel 1:26-28"; "7:13" after "Daniel 2:44" means "Daniel 7:13"
+  let prev = '';
+  for (const it of items.slice(0, 15)) {
+    let t = it.text.replace(/\s+/g, ' ').trim();
+    if (!/[A-Za-z]/.test(t) && prev) { const bc = prev.match(/^(.*?\d+:)\s*\d/), bk = prev.match(/^(.*?)\s*\d+:/); t = /:/.test(t) ? (bk ? bk[1] + ' ' + t : t) : (bc ? bc[1] + t : t); }
+    it.label = t; prev = t;
+  }
+  const r = document.createRange(); r.setStartBefore(links[lo]); r.setEndAfter(links[hi]);
+  return {items: items.slice(0, 15), title: r.toString().replace(/\s+/g, ' ').trim()};
+}
+let pvGroupEls = [];
 async function showPreview(a, tapped){
   const seq = ++pvSeq;
-  let res = null; try { res = await buildPreview(a); } catch(e){ res = null; }
-  if (seq !== pvSeq) return;
-  if (!res) { if (tapped) followLink(a); return; }
+  const grp = refGroup(a);
+  let res = null, node = null, title = '';
+  if (grp) {
+    const box = document.createElement('div'); let first = null, mine = null, n = 0;
+    for (const it of grp.items) {
+      const el = document.createElement('a'); el.dataset.page = it.page || (($('#sdPage').contains(a)) ? sd.path : cur); el.dataset.anchor = it.anchor; el.textContent = it.label;
+      let r = null; try { r = await buildPreview(el); } catch(e){ r = null; }
+      if (seq !== pvSeq) return;
+      if (!r) continue;
+      const sec = document.createElement('div'); sec.className = 'pvsec';
+      const h = document.createElement('div'); h.className = 'pvref'; h.textContent = it.label; sec.append(h, r.node); box.append(sec); n++;
+      if (!first) first = {r, it}; if (it.els.includes(a)) mine = sec;
+    }
+    if (n >= 2) { res = first.r; node = box; title = grp.title; box._mine = mine; pvGroupEls = grp.items.flatMap(it => it.els); }
+  }
+  if (!node) {
+    try { res = await buildPreview(a); } catch(e){ res = null; }
+    if (seq !== pvSeq) return;
+    if (!res) { if (tapped) followLink(a); return; }
+    node = res.node; title = a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) + (res.page !== cur ? ' — ' + pageName(res.page) : ''); pvGroupEls = [];
+  }
   pvFor = a; pvStack = []; $('#pvBack').hidden = true;
-  pvView = {page: res.page, anchor: a.dataset.anchor || '', label: a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60), side: $('#sdPage').contains(a)};
-  $('#pvT').textContent = a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) + (res.page !== cur ? ' — ' + pageName(res.page) : '');
-  pvB.replaceChildren(res.node);
+  pvView = {page: a.dataset.page || res.page, anchor: a.dataset.anchor || '', label: a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60), side: $('#sdPage').contains(a)};
+  $('#pvT').textContent = title.length > 90 ? title.slice(0, 88) + '…' : title;
+  pvB.replaceChildren(node);
   const ps = $('#page').style; pvB.style.fontFamily = ps.getPropertyValue('--ff'); pvB.style.fontSize = 'max(12px, calc(' + (ps.getPropertyValue('--fs') || '19px') + ' - 6px))'; pvB.style.lineHeight = ps.getPropertyValue('--lh') || '1.3';
   { const bgs = [rd, document.body, document.documentElement].map(x => getComputedStyle(x).backgroundColor); pv.style.backgroundColor = bgs.find(c => c && !/rgba\(.*,\s*0\)$|transparent/.test(c)) || '#fff'; }
   pv.hidden = false; pvB.scrollTop = 0; placePreview(a);
+  if (node._mine && node._mine.previousElementSibling) pvB.scrollTop = node._mine.offsetTop - pvB.offsetTop - 4;
   if (tapped || S.pv !== 'hover') pvLock();
 }
 function hidePreview(){ clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; pv.hidden = true; pvFor = null; pv.classList.remove('modal'); $('#pvScrim').hidden = true; }
@@ -1185,7 +1237,7 @@ for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseover', e
   if (S.pv !== 'hover') return;
   const a = e.target.closest('a'); if (!a || !a.dataset.anchor) return;
   if (pvLocked()) return;
-  clearTimeout(pvHideT); if (pvFor === a) return;
+  clearTimeout(pvHideT); if (pvFor === a || (pvGroupEls.includes(a) && !pv.hidden)) return;
   clearTimeout(pvTimer); pvTimer = setTimeout(() => showPreview(a, false), 350);
 });
 for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseout', e => {
@@ -2259,6 +2311,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.7', 'Pop-ups show every Bible reference written together – e.g. “(Ezekiel 1:20, 26-28)” or “Daniel 2:44; Daniel 7:13, 14” – one after another.'],
   ['2.6', 'Pop-ups stay open until you close them (✕, Esc, or tap outside), with the page dimmed behind; with “Show on hover” this starts when the mouse moves into the pop-up.'],
   ['2.5.1', 'The line between the page and the page beside is clearer, with a bigger handle to drag on a tablet.'],
   ['2.5', 'Links in a pop-up open in the pop-up (‹ goes back); Open shows what the pop-up is showing in the page; Ctrl+click opens a link in the page.'],
@@ -2377,7 +2430,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F1') { e.preventDefau
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.6', APP_DATE = '3 December 2026';
+const APP_VERSION = '2.7', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
