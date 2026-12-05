@@ -311,7 +311,7 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
 </div>
 <main id="main">
   <section class="view" id="lib">
-    <h2>Your library</h2>
+    <h2>Chris’s Bible library</h2>
     <p class="sub">Read the HTML pages you saved from Word, with their links, tables and pictures. Books stay on this device, in this browser.</p>
     <p class="ver" id="verLib"></p>
     <p class="infolinks"><button class="lnk" data-info="about">About</button> · <button class="lnk" data-info="help">Help</button></p>
@@ -2758,6 +2758,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.0.2', 'The library is now called “Chris’s Bible library”.'],
   ['3.0.1', 'This week shows your Watchtower study page too. On an iPhone the top and bottom toolbars always stay in view.'],
   ['3.0', 'Meeting page for the week from your own notes; your name highlighted on meeting pages, with your coming parts listed; Meeting mode; pop-ups read aloud; softer pictures in night colours; Check storage and Tidy up in About; the timer button can be hidden on one device.'],
   ['2.9.3', 'The part timer is yellow (orange near the end, red when time is up). The Android split-screen attempt is switched off.'],
@@ -2918,7 +2919,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.0.1', APP_DATE = '5 December 2026';
+const APP_VERSION = '3.0.2', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
