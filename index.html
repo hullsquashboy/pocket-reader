@@ -124,11 +124,11 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 .mtgset{display:flex;flex-direction:column;gap:8px}.mtgset label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}.mtgset label.chk input{min-height:0}.mtgset label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
 .mtgset input{min-height:38px;border:1px solid var(--rule);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:15px}
 @media print{#mtgBar{display:none !important}}
-#timerBar{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 14px;border-radius:14px;background:#2f5d50;color:#fff;box-shadow:0 8px 24px rgb(0 0 0 / .3);font:600 15px "Source Sans 3",sans-serif;max-width:94vw}
+#timerBar{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 14px;border-radius:14px;background:#ffd21f;color:#1d1b18;box-shadow:0 8px 24px rgb(0 0 0 / .3);font:600 15px "Source Sans 3",sans-serif;max-width:94vw}
 #timerBar #tmLabel{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
 #timerBar #tmTime{font-size:24px;font-variant-numeric:tabular-nums;margin:0 6px 0 10px;min-width:3.2em;text-align:center}
-#timerBar button{color:#fff;min-width:38px;min-height:38px;font-size:16px}
-#timerBar.amber{background:#b7791f}#timerBar.red{background:#b3261e}
+#timerBar button{color:inherit;min-width:38px;min-height:38px;font-size:16px}
+#timerBar.amber{background:#f08a00;color:#fff}#timerBar.red{background:#b3261e;color:#fff}
 [data-mins]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:.18em}
 [data-mins]::before{content:'\23F1\FE0E\00a0';font-size:.8em;opacity:.7}
 #backChip{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:35;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--rule);background:var(--bar);color:var(--ink);font:600 15px "Source Sans 3",sans-serif;box-shadow:0 6px 18px rgb(0 0 0 / .2)}
@@ -381,7 +381,7 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
       <p class="note">On meeting pages a button at the top opens your timer page on the home network.</p>
       <div class="mtgset"><label>Address <input id="mtgUrl" type="url" placeholder="http://192.168.1.141:8096/index"></label>
       <label>On pages in the folder <input id="mtgDir" placeholder="Life &amp; Ministry Meetings"></label>
-      <label class="chk"><input type="checkbox" id="mtgSplit"> On an Android tablet, open it in Chrome next to the reader (split screen)</label></div>
+      <label class="chk" hidden><input type="checkbox" id="mtgSplit"> On an Android tablet, open it in Chrome next to the reader (split screen)</label></div>
       <h4>Keep the screen on</h4><div class="seg" id="sWake"><button data-v="on">While reading</button><button data-v="off">Off</button></div>
       <p class="note" id="wakeNote">Stops the phone or tablet dimming and locking while a book is open — handy at meetings. This is set for this device.</p>
       <p class="note" id="setScope"></p>
@@ -2456,7 +2456,7 @@ function updateMtgBar(){
   let url = mtg.url.trim(); if (!/^[a-z]+:\/\//i.test(url)) url = 'http://' + url;
   bar.href = url; try { $('#mtgHost').textContent = new URL(url).host; } catch(e){ $('#mtgHost').textContent = ''; }
 }
-$('#mtgUrl').value = mtg.url; $('#mtgDir').value = mtg.dir; $('#mtgSplit').checked = mtg.split !== false;
+$('#mtgUrl').value = mtg.url; $('#mtgDir').value = mtg.dir; $('#mtgSplit').checked = mtg.split === true;
 // open it as a small window of its own (top right), so it sits beside the reader; Ctrl+click opens a normal tab
 // Android (e.g. a Samsung tablet): ask Android to open Chrome next to the reader in split screen
 // ("launch adjacent"). If Chrome doesn't take it, the page opens in the usual way.
@@ -2471,7 +2471,7 @@ function openTimerAndroid(url){
   setTimeout(() => { removeEventListener('blur', onBlur); if (!left) window.open(url, '_blank', 'noopener'); }, 1500);
 }
 $('#mtgBar').addEventListener('click', e => {
-  if (isAndroid && !(e.ctrlKey || e.metaKey) && mtg.split !== false) { e.preventDefault(); openTimerAndroid($('#mtgBar').href); return; }
+  if (isAndroid && !(e.ctrlKey || e.metaKey) && mtg.split === true) { e.preventDefault(); openTimerAndroid($('#mtgBar').href); return; }
   if (e.ctrlKey || e.metaKey || e.shiftKey || !matchMedia('(hover: hover)').matches) return;   // iPhone / iPad: a normal tab
   e.preventDefault();
   const w = 520, h = 300, left = Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 16), top = (screen.availTop || 0) + 16;
@@ -2484,6 +2484,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.9.3', 'The part timer is yellow (orange near the end, red when time is up). The Android split-screen attempt is switched off.'],
   ['2.9.2', 'On an Android tablet the meeting timer asks to open in Chrome next to the reader (split screen).'],
   ['2.9.1', 'On a PC the meeting timer opens as a small window of its own at the top right (Ctrl+click for a normal tab).'],
   ['2.9', 'Meeting pages (Life & Ministry Meetings) have a button at the top that opens your timer page on the home network (address set in Aa).'],
@@ -2572,7 +2573,7 @@ const HELP_HTML = `<h3>Help</h3>
   <ul><li>The library screen and the <b>Contents</b> button show <b>This week</b>: tap the Bible reading (e.g. <b>Ezekiel 1-2</b>) to open those chapters in your notes, or <b>Meeting workbook &amp; Watchtower study</b> to open this week on wol.jw.org. ‹ › change the week.</li>
   <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li></ul>
   <h4>Meeting timer</h4>
-  <ul><li>On meeting pages (in the “Life &amp; Ministry Meetings” folder) a green <b>Open the meeting timer</b> button at the top opens your timer page on the home network – on a PC as a small window at the top right of the screen (drag or resize it as you like; Ctrl+click opens a normal tab), on a phone or tablet in the browser. Change its address, or which folder it shows in, under <b>Aa → Meeting timer page</b>. The device must be on your home Wi-Fi (or Tailscale) to reach it.</li><li>Times in your outlines, like “(3 min.)”, have a small clock and a dotted underline: tap one to start a countdown for that part. It turns amber near the end and red when time is up (then counts the overtime). ❚❚ pauses, ↺ starts again, ✕ closes it; the screen stays on while it runs.</li></ul>
+  <ul><li>On meeting pages (in the “Life &amp; Ministry Meetings” folder) a green <b>Open the meeting timer</b> button at the top opens your timer page on the home network – on a PC as a small window at the top right of the screen (drag or resize it as you like; Ctrl+click opens a normal tab), on a phone or tablet in the browser. Change its address, or which folder it shows in, under <b>Aa → Meeting timer page</b>. The device must be on your home Wi-Fi (or Tailscale) to reach it.</li><li>Times in your outlines, like “(3 min.)”, have a small clock and a dotted underline: tap one to start a countdown for that part. It's yellow, turns orange near the end and red when time is up (then counts the overtime). ❚❚ pauses, ↺ starts again, ✕ closes it; the screen stays on while it runs.</li></ul>
   <h4>Reading aloud</h4>
   <ul><li>Tap the speaker button at the top to hear the page from where you are, using the device’s own voice. The sentence being read is shaded and the page follows along. Use ❚❚ to pause, ■ to stop, and choose the speed.</li>
   <li>To hear just part of a page, select the words and tap <b>Read aloud</b>.</li></ul>
@@ -2620,7 +2621,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.9.2', APP_DATE = '5 December 2026';
+const APP_VERSION = '2.9.3', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
