@@ -117,13 +117,28 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 @media (max-width:520px){#tBack,#tFwd{display:none}}
 #fbText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px;font-variant-numeric:tabular-nums}
 #findBar button{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
-#mtgBar{display:flex;align-items:center;gap:12px;max-width:var(--mw,none);margin:12px max(16px,3vw) 0;padding:10px 16px;border-radius:12px;background:#2f5d50;color:#fff !important;text-decoration:none !important;font:600 16px "Source Sans 3",sans-serif;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+#mtgRow{display:flex;gap:8px;max-width:var(--mw,none);margin:12px max(16px,3vw) 0}#mtgRow[hidden]{display:none}
+#mmBtn{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--bar);color:inherit;font:600 15px "Source Sans 3",sans-serif;white-space:nowrap;margin-left:auto}
+body.mm #mmBtn{display:none}body.mm #mtgRow{padding-right:190px}@media (max-width:520px){body.mm #mtgRow{padding-right:56px}}
+body.mm #topbar,body.mm #botbar{display:none !important}
+body.mm #page{font-size:calc(var(--fs,19px) * 1.15)}
+#mmX{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;display:flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bar);color:inherit;font:600 14px "Source Sans 3",sans-serif;opacity:.45;box-shadow:0 2px 8px rgb(0 0 0 / .15)}
+#mmX:hover,#mmX:focus-visible{opacity:1}#mmX[hidden]{display:none}
+@media (max-width:520px){#mmBtn span{display:none}#mmX span{display:none}}
+:is(#page,#sdPage) mark.me{background:#c9f0d6;color:inherit;border-radius:3px;box-shadow:0 0 0 2px #c9f0d6;font-weight:700}
+body.night :is(#page,#sdPage) mark.me{background:#1f5e3a;box-shadow:0 0 0 2px #1f5e3a;color:#fff}
+.parts{border:1px solid var(--rule);border-radius:12px;background:var(--bar);padding:6px 8px 8px;margin:-6px 0 14px;max-width:760px}
+.parts[hidden]{display:none}.parts h3{font-size:15px;margin:4px 4px 2px}
+.parts button.pt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:7px 10px;margin-top:6px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:inherit;font-size:15px;line-height:1.3}
+.parts button.pt small{color:var(--mute);font-size:13px}
+body.night.dimimg :is(#page,#sdPage,#pvB) img{filter:brightness(.72) contrast(1.08)}
+#mtgBar{flex:1;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:#2f5d50;color:#fff !important;text-decoration:none !important;font:600 16px "Source Sans 3",sans-serif;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
 #mtgBar[hidden]{display:none}
 #mtgBar .mtgi{font-size:22px;line-height:1}#mtgBar small{font-weight:400;opacity:.8;margin-left:6px}#mtgBar .mtgx{margin-left:auto;font-size:18px}
 #mtgBar:hover{filter:brightness(1.1)}
 .mtgset{display:flex;flex-direction:column;gap:8px}.mtgset label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}.mtgset label.chk input{min-height:0}.mtgset label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
 .mtgset input{min-height:38px;border:1px solid var(--rule);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:15px}
-@media print{#mtgBar{display:none !important}}
+@media print{#mtgRow,#mmX{display:none !important}}
 #timerBar{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 14px;border-radius:14px;background:#ffd21f;color:#1d1b18;box-shadow:0 8px 24px rgb(0 0 0 / .3);font:600 15px "Source Sans 3",sans-serif;max-width:94vw}
 #timerBar #tmLabel{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
 #timerBar #tmTime{font-size:24px;font-variant-numeric:tabular-nums;margin:0 6px 0 10px;min-width:3.2em;text-align:center}
@@ -307,12 +322,13 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
     <div class="urlnote" id="urlNote" hidden>The address of a book file on your NAS (through Tailscale) or a web site. The reader remembers it, so the book can be updated with one tap.
       <br><label><input type="checkbox" id="autoUpd"> Download new versions automatically when the library opens</label></div>
     <div class="week" id="weekLib"></div>
+    <div class="parts" id="partsLib" hidden></div>
     <div id="srv" hidden><h3>Books on this server</h3><div id="srvList"></div></div>
     <p id="msg" role="status"></p>
     <div class="shelf" id="shelf"></div>
   </section>
   <section class="view" id="rd" hidden>
-    <a id="mtgBar" hidden target="_blank" rel="noopener"><span class="mtgi">⏱</span><span><b>Open the meeting timer</b> <small id="mtgHost"></small></span><span class="mtgx">↗</span></a>
+    <div id="mtgRow" hidden><a id="mtgBar" hidden target="_blank" rel="noopener"><span class="mtgi">⏱</span><span><b>Open the meeting timer</b> <small id="mtgHost"></small></span><span class="mtgx">↗</span></a><button id="mmBtn" type="button" title="Meeting mode (M): the outline fills the screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Meeting mode</span></button></div>
     <article id="page"></article>
   </section>
   <section id="side" hidden aria-label="Page beside">
@@ -325,14 +341,15 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
   <div id="toast" role="status" hidden></div>
   <div id="pvScrim" hidden></div>
   <div id="timerBar" hidden role="timer" aria-live="off"><span id="tmLabel"></span><b id="tmTime">0:00</b><button id="tmPause" aria-label="Pause or carry on">❚❚</button><button id="tmReset" aria-label="Start again" title="Start again">↺</button><button id="tmX" aria-label="Close the timer">✕</button></div>
+  <button id="mmX" hidden type="button" title="Leave meeting mode (Esc)">✕ <span>Leave meeting mode</span></button>
   <button id="backChip" hidden type="button">↩ <span>Back</span></button>
-  <div id="pv" hidden role="dialog" aria-label="Verse preview"><div id="pvGrip" title="Drag to resize · double-click for the usual size" aria-hidden="true"></div><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSide" title="Open beside this page">Beside</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
+  <div id="pv" hidden role="dialog" aria-label="Verse preview"><div id="pvGrip" title="Drag to resize · double-click for the usual size" aria-hidden="true"></div><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSay" aria-label="Read aloud" title="Read this aloud" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="pvSide" title="Open beside this page">Beside</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
   <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
   <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
   <div class="scrim" id="scrim" hidden></div>
   <aside class="panel" id="pToc" hidden aria-label="Contents">
     <header><h3>Contents</h3><button class="x" aria-label="Close">✕</button></header>
-    <div class="pb"><form class="srch" id="goForm"><input id="goIn" type="search" placeholder="Go to a verse, e.g. Eph 2:8" enterkeyhint="go" aria-label="Go to a verse"><button type="submit">Go</button></form><div class="week" id="weekToc"></div><div id="tocExtra"></div><h4>On this page</h4><ul class="lst" id="heads"></ul><h4>Pages in this book</h4><ul class="lst" id="pages"></ul></div>
+    <div class="pb"><form class="srch" id="goForm"><input id="goIn" type="search" placeholder="Go to a verse, e.g. Eph 2:8" enterkeyhint="go" aria-label="Go to a verse"><button type="submit">Go</button></form><div class="week" id="weekToc"></div><div class="parts" id="partsToc" hidden></div><div id="tocExtra"></div><h4>On this page</h4><ul class="lst" id="heads"></ul><h4>Pages in this book</h4><ul class="lst" id="pages"></ul></div>
   </aside>
   <aside class="panel" id="pFind" hidden aria-label="Search">
     <header><h3>Search</h3><button class="x" aria-label="Close">✕</button></header>
@@ -369,6 +386,8 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
       <h4>Page width</h4><div class="seg" id="sMw"><button data-v="32em">Narrow</button><button data-v="40em">Medium</button><button data-v="60em">Wide</button><button data-v="full">Full</button></div>
       <h4>Colours</h4><div class="seg" id="sTheme"><button data-v="paper">White</button><button data-v="auto">Match device</button><button data-v="sepia">Sepia</button><button data-v="night">Night</button><button data-v="evening">Evenings</button></div>
       <p class="note" id="nightRow" hidden>Night colours from <input type="time" id="nFrom"> to <input type="time" id="nTo"></p>
+      <h4>Pictures in night colours</h4><div class="seg" id="sDim"><button data-v="on">Softer</button><button data-v="off">As they are</button></div>
+      <p class="note">“Softer” dims bright pictures a little in night colours, so they don’t glare in a dark room. This is set for this device.</p>
       <h4>Paragraph spacing</h4><div class="seg" id="sPs"><button data-v="word">As in Word</button><button data-v="even">Even</button></div>
       <p class="note">“As in Word” keeps the gaps you set in Word between paragraphs, like iSilo. “Even” puts the same small gap after every paragraph.</p>
       <h4>Verse previews</h4><div class="seg" id="sPv"><button data-v="hover">On hover</button><button data-v="tap">Tap first</button><button data-v="off">Off</button></div>
@@ -377,10 +396,12 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
       <p class="note">On a phone or tablet, swipe right to go Back and left to go Forward.</p>
       <h4>Page turning</h4><div class="seg" id="sTap"><button data-v="on">Tap edges</button><button data-v="off">Scroll only</button></div>
       <p class="note">With “Tap edges”, tap the left or right edge of the page to go back or forward a screen.</p>
-      <h4>Meeting timer page</h4>
-      <p class="note">On meeting pages a button at the top opens your timer page on the home network.</p>
+      <h4>Meetings</h4>
+      <p class="note">On meeting pages a button at the top opens your timer page on the home network, and <b>Meeting mode</b> gives the outline the whole screen.</p>
       <div class="mtgset"><label>Address <input id="mtgUrl" type="url" placeholder="http://192.168.1.141:8096/index"></label>
       <label>On pages in the folder <input id="mtgDir" placeholder="Life &amp; Ministry Meetings"></label>
+      <label>Your name, to find your parts <input id="mtgName" placeholder="e.g. Chris Smith" autocomplete="off"></label>
+      <label class="chk"><input type="checkbox" id="mtgShow"> Show the meeting timer button on this device</label>
       <label class="chk" hidden><input type="checkbox" id="mtgSplit"> On an Android tablet, open it in Chrome next to the reader (split screen)</label></div>
       <h4>Keep the screen on</h4><div class="seg" id="sWake"><button data-v="on">While reading</button><button data-v="off">Off</button></div>
       <p class="note" id="wakeNote">Stops the phone or tablet dimming and locking while a book is open — handy at meetings. This is set for this device.</p>
@@ -546,6 +567,7 @@ async function importEntries(entries, fallback, from){
   // A book made by the Build Book tool carries book.json: its title, first page and page order.
   let man = null; const mi = entries.findIndex(e => e.path.toLowerCase() === 'book.json');
   if (mi >= 0) { try { man = JSON.parse(new TextDecoder().decode(entries[mi].data).replace(/^﻿/, '')); } catch(e){ man = null; } entries.splice(mi, 1); }
+  if (man && man.patchOf) return applyPart(man, entries);
   const have = new Set(entries.map(e => e.path));
   let pages, titles = {};
   if (man && Array.isArray(man.pages)) {
@@ -570,9 +592,35 @@ async function importEntries(entries, fallback, from){
   let title = man && man.title ? String(man.title) : '';
   if (!title) try { const d = new DOMParser().parseFromString(decodeHtml(entries.find(e => e.path === start).data), 'text/html'); title = (d.title || '').trim(); } catch(e){}
   if (!title || /^(untitled|document\d*)$/i.test(title)) title = pages.length === 1 ? start.replace(/\.html?$/i, '').split('/').pop() : (fallback || start.replace(/\.html?$/i, ''));
-  const book = {id, title: title.replace(/\.zip$/i, ''), pages, titles, strict: !!man, built: man && man.built, webLinks: man && Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : [], builder: man && man.builderVersion ? String(man.builderVersion) : '', changed: man && Array.isArray(man.changed) ? man.changed.map(String) : [], starts: man && Array.isArray(man.starts) ? man.starts.map(String) : [], weeks: man && Array.isArray(man.weeks) ? man.weeks.filter(w => w && w.reading).map(w => ({y: +w.y, w: +w.w, reading: String(w.reading)})) : [], display: man && man.display, files: entries.map(e => e.path), start, added: old ? old.added : Date.now(), updated: old ? Date.now() : undefined, src: (from && from.src) || (old && old.src) || undefined, srcTag: from ? from.srcTag : (old && old.srcTag), color: old ? old.color : SPINES[Math.floor(Math.random() * SPINES.length)]};
+  const book = {id, title: title.replace(/\.zip$/i, ''), pages, titles, strict: !!man, built: man && man.built, webLinks: man && Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : [], builder: man && man.builderVersion ? String(man.builderVersion) : '', changed: man && Array.isArray(man.changed) ? man.changed.map(String) : [], starts: man && Array.isArray(man.starts) ? man.starts.map(String) : [], weeks: man && Array.isArray(man.weeks) ? man.weeks.filter(w => w && w.reading).map(w => ({y: +w.y, w: +w.w, reading: String(w.reading)})) : [], display: man && man.display, files: entries.map(e => e.path), bytes: entries.reduce((n, e) => n + (e.data ? e.data.byteLength || 0 : 0), 0), start, added: old ? old.added : Date.now(), updated: old ? Date.now() : undefined, src: (from && from.src) || (old && old.src) || undefined, srcTag: from ? from.srcTag : (old && old.srcTag), color: old ? old.color : SPINES[Math.floor(Math.random() * SPINES.length)]};
   await put('books', book);
   return book;
+}
+// A part file from the builder ("… - part.zip", builder 2.4+): just the pages of one folder, added to the
+// book already here – as long as that book is the one the part was made for.
+async function applyPart(man, entries){
+  const title = String(man.title || '').replace(/\.zip$/i, '');
+  const old = (await all('books')).find(b => b.strict && b.title === title);
+  if (!old) throw new Error(`This is a part of “${title}”. Add the whole book first, then this part.`);
+  const base = String(man.patchOf);
+  if (old.built !== base && old.base !== base) throw new Error(`This part goes with “${title}” built ${base}, but the copy here was built ${old.base || old.built || 'at another time'}. Add the whole book (built ${base} or later) instead.`);
+  const id = old.id, files = new Set(old.files);
+  const sniff = (d, t) => { try { const u = d instanceof Uint8Array ? d : new Uint8Array(d); if (t.startsWith('image/') && u[0] === 0xFF && u[1] === 0xD8) return 'image/jpeg'; if (t.startsWith('image/') && u[0] === 0x89 && u[1] === 0x50) return 'image/png'; } catch(err){} return t; };
+  let done = 0;
+  for (const e of entries) { await put('files', {data: e.data, type: sniff(e.data, MIME[ext(e.path)] ?? '')}, id + '/' + e.path); files.add(e.path); if (++done % 25 === 0) say(`Adding… ${done} of ${entries.length} files`); }
+  // forget the search text of the pages that came in, so they are searched afresh
+  if (db) try { const t = db.transaction('state', 'readwrite'); for (const e of entries) t.objectStore('state').delete(id + '#t#' + e.path); await new Promise(r => { t.oncomplete = r; t.onerror = r; }); } catch(e){}
+  for (const e of entries) mem.state.delete(id + '#t#' + e.path);
+  if (B && B.id === id) for (const e of entries) textCache.delete(e.path);
+  const pages = Array.isArray(man.pages) ? man.pages.map(p => typeof p === 'string' ? p : p.path).filter(p => files.has(p)) : [];
+  const titles = {...(old.titles || {})}; if (Array.isArray(man.pages)) for (const p of man.pages) if (p && p.path && p.title) titles[p.path] = p.title;
+  Object.assign(old, {pages: pages.length ? pages : old.pages, titles, files: [...files], built: man.built || old.built, base, part: String(man.part || ''), updated: Date.now(), bytes: undefined,
+    changed: Array.isArray(man.changed) ? man.changed.map(String) : [],
+    weeks: Array.isArray(man.weeks) ? man.weeks.filter(w => w && w.reading).map(w => ({y: +w.y, w: +w.w, reading: String(w.reading)})) : old.weeks,
+    webLinks: Array.isArray(man.webLinks) ? man.webLinks.filter(l => l && l.text && /^https?:\/\//i.test(l.url)) : old.webLinks});
+  await put('books', old);
+  if (B && B.id === id) B = old;
+  return old;
 }
 function say(t, err){ const m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; }
 async function handle(fn){ try { say('Adding…'); const b = await fn(); say(`${b.updated ? 'Updated' : 'Added'} “${b.title}” (${b.pages.length} page${b.pages.length > 1 ? 's' : ''}${b.built ? ', built ' + b.built : ''}).${b.updated && b.changed && b.changed.length ? ` ${b.changed.length} page${b.changed.length > 1 ? 's' : ''} new or changed – see Contents.` : ''}`); renderLib(); syncSoon(); } catch(e){ console.error(e); say(e.message || 'Something went wrong while adding that.', true); } }
@@ -636,7 +684,7 @@ async function renderLib(){
   $('#verLib').textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   const books = (await all('books')).sort((a, b) => (b.opened || b.added) - (a.opened || a.added));
   const sh = $('#shelf');
-  $('#weekLib').hidden = !books.length; if (books.length) { $('#weekLib').innerHTML = weekHTML(books); }
+  $('#weekLib').hidden = !books.length; if (books.length) { $('#weekLib').innerHTML = weekHTML(books); renderParts(books, ['#partsLib']); } else $('#partsLib').hidden = true;
   if (!books.length){
     sh.innerHTML = `<div class="empty"><b>No books yet.</b> To add one:<ol>
       <li>On your PC, open <b>Pocket Bible Reader Builder</b>, import your iSiloX list (or choose your Contents page) and click <b>Build</b>. It follows the links and makes one book file (a <b>.zip</b>).</li>
@@ -1074,7 +1122,7 @@ async function go(path, anchor, pos, push = true){
   restoring = true;
   if (anchor) jump(anchor); else setPos(pos || 0);
   setTimeout(() => { restoring = false; savePos(); }, 50);
-  buildToc(); markWide($('#page')); markTimers($('#page')); updateMtgBar();
+  buildToc(); markWide($('#page')); markTimers($('#page')); markMe($('#page')); updateMtgBar(); jumpToMe();
 }
 // finds a bookmark by name, ignoring capital letters if needed (Word links like "#Chpt_1_31" still work)
 function findAnchor(root, name){
@@ -1280,7 +1328,7 @@ async function showPreview(a, tapped){
   if (node._mine && node._mine.previousElementSibling) pvB.scrollTop = node._mine.offsetTop - pvB.offsetTop - 4;
   if (tapped || S.pv !== 'hover') pvLock();
 }
-function hidePreview(){ clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; pv.hidden = true; pvFor = null; pv.classList.remove('modal'); $('#pvScrim').hidden = true; }
+function hidePreview(){ if (tts.on && tts.parts.some(x => x.el && x.el.closest && x.el.closest('#pvB'))) stopSpeak(); clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; pv.hidden = true; pvFor = null; pv.classList.remove('modal'); $('#pvScrim').hidden = true; }
 // The pop-up stays put until it's closed (✕, Esc, or a tap outside it) once it's "modal": straight away when it was
 // opened by a tap, and - with "Show on hover" - as soon as the mouse moves into it.
 function pvLock(){ if (pv.hidden) return; clearTimeout(pvHideT); clearTimeout(pvTimer); pv.classList.add('modal'); $('#pvScrim').hidden = false; }
@@ -1802,7 +1850,7 @@ function speakNow(){
   const part = tts.parts[tts.i];
   if (part.el && part.el.isConnected) {
     part.el.classList.add('speaking');
-    const sc = part.el.closest('#sdScroll') || rd, r = part.el.getBoundingClientRect(), b = sc.getBoundingClientRect();
+    const sc = part.el.closest('#sdScroll,#pvB') || rd, r = part.el.getBoundingClientRect(), b = sc.getBoundingClientRect();
     if (r.top < b.top + 8 || r.bottom > b.bottom - 8) sc.scrollTop += r.top - b.top - sc.clientHeight * 0.25;
   }
   const u = new SpeechSynthesisUtterance(part.text);
@@ -2327,24 +2375,27 @@ function notesFor(book, reading){
   return page ? {book, page, anchor: `chpt_${m[2]}_1`, reading: m[1].replace(/\b(\w)(\w*)/g, (x, a, b) => a + b.toLowerCase()) + ' ' + m[2] + (m[3] ? '-' + m[3] : '')} : null;
 }
 function readingOf(book, wi){ const x = (book && book.weeks || []).find(k => k.y === wi.y && k.w === wi.w); return x ? x.reading : ''; }
-let weekTarget = null;
+let weekTarget = null, weekMtg = [];
 function weekHTML(books){
   const wi = weekInfo(weekOff);
   let reading = '', target = null;
   for (const b of books) { const r = readingOf(b, wi); if (r) { reading = reading || r; target = notesFor(b, r); if (target) break; } }
   weekTarget = target;
+  weekMtg = []; try { for (const b of books) for (const x of mtgPagesForWeek(b, wi)) if (weekMtg.length < 3) weekMtg.push({book: b, p: x.p, x}); } catch(e){}
   const label = weekOff === 0 ? 'This week' : weekOff === 1 ? 'Next week' : weekOff === -1 ? 'Last week' : (weekOff > 0 ? `In ${weekOff} weeks` : `${-weekOff} weeks ago`);
   const nice = reading && reading.replace(/\b(\w)(\w*)/g, (x, a, b) => a + b.toLowerCase());
   return `<div class="wkh"><button class="wkn" data-wk="-1" aria-label="Previous week">‹</button><div><b>${label}</b><span>${dayText(wi.mon)} – ${dayText(wi.sun)}</span></div><button class="wkn" data-wk="1" aria-label="Next week">›</button></div>
     ${target ? `<button class="wkb" data-wkread="1"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Tick <b>${esc(target.reading)}</b> as read</span></button>` : ''}
     ${target ? `<button class="wkb" data-wknotes="1"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z M12 5.5V19"/></svg><span><b>${esc(target.reading)}</b> in your notes</span></button>`
       : reading ? `<p class="note">Bible reading: <b>${esc(nice)}</b> (not found in your notes).</p>` : ''}
+    ${weekMtg.map((m, i) => `<button class="wkb" data-wkmtg="${i}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span><b>Meeting page</b> · ${esc((m.book.titles && m.book.titles[m.p]) || m.p.split('/').pop().replace(/\.html?$/i, ''))}</span></button>`).join('')}
     <a class="wkb" href="${wi.url}" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg><span><b>Meeting workbook &amp; Watchtower study</b> on wol.jw.org</span></a>
     ${!books.some(b => b.weeks && b.weeks.length) ? '<p class="note">To open each week’s Bible reading in your notes, rebuild the book with Pocket Bible Reader Builder 1.10 or later.</p>' : ''}`;
 }
 async function renderWeek(){
   const html = B ? weekHTML([B]) : weekHTML(await all('books'));
   for (const id of ['#weekToc', '#weekLib']) { const el = $(id); if (el && (id === '#weekToc' ? B : !B || rd.hidden)) el.innerHTML = html; }
+  if (B && !rd.hidden) renderParts([B], ['#partsToc']);
 }
 for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async e => {
   const n = e.target.closest('[data-wk]');
@@ -2355,6 +2406,12 @@ for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async
       if (B && B.id === t.book.id) { for (let c = a; c <= b; c++) toggleRead(k2, c, true); }
       else { const rm = (await get('state', t.book.id + '#read')) || {}; rm[k2] = [...new Set([...(rm[k2] || []), ...Array.from({length: b - a + 1}, (x, i) => a + i)])].sort((x, y) => x - y); await put('state', rm, t.book.id + '#read'); syncSoon(); }
       toast(`${t.reading} ticked as read.`); }
+    return;
+  }
+  const mb = e.target.closest('[data-wkmtg]');
+  if (mb && weekMtg[+mb.dataset.wkmtg]) {
+    const t = weekMtg[+mb.dataset.wkmtg]; closePanels();
+    if (B && B.id === t.book.id && !rd.hidden) go(t.p, null, 0); else openBook(t.book.id, t.p);
     return;
   }
   if (e.target.closest('[data-wknotes]') && weekTarget) {
@@ -2447,16 +2504,18 @@ renderRecentSearches();
 
 
 /* ---------- a button on meeting pages that opens the timer page on the home network ---------- */
-let mtg = {url: 'http://192.168.1.141:8096/index', dir: 'Life & Ministry Meetings'};
+var mtg = {url: 'http://192.168.1.141:8096/index', dir: 'Life & Ministry Meetings', name: '', show: true};
 try { Object.assign(mtg, JSON.parse(localStorage.getItem('pr-mtg') || '{}')); } catch(e){}
 function updateMtgBar(){
   const bar = $('#mtgBar'); if (!bar) return;
-  const want = mtg.url && mtg.dir && cur && cur.toLowerCase().includes(mtg.dir.toLowerCase());
+  const on = !!(mtg.dir && cur && cur.toLowerCase().includes(mtg.dir.toLowerCase()));
+  $('#mtgRow').hidden = !on;
+  const want = on && mtg.url && mtg.show !== false;
   bar.hidden = !want; if (!want) return;
   let url = mtg.url.trim(); if (!/^[a-z]+:\/\//i.test(url)) url = 'http://' + url;
   bar.href = url; try { $('#mtgHost').textContent = new URL(url).host; } catch(e){ $('#mtgHost').textContent = ''; }
 }
-$('#mtgUrl').value = mtg.url; $('#mtgDir').value = mtg.dir; $('#mtgSplit').checked = mtg.split === true;
+$('#mtgUrl').value = mtg.url; $('#mtgDir').value = mtg.dir; $('#mtgSplit').checked = mtg.split === true; $('#mtgName').value = mtg.name || ''; $('#mtgShow').checked = mtg.show !== false;
 // open it as a small window of its own (top right), so it sits beside the reader; Ctrl+click opens a normal tab
 // Android (e.g. a Samsung tablet): ask Android to open Chrome next to the reader in split screen
 // ("launch adjacent"). If Chrome doesn't take it, the page opens in the usual way.
@@ -2478,12 +2537,204 @@ $('#mtgBar').addEventListener('click', e => {
   const win = window.open($('#mtgBar').href, 'pbr-meeting-timer', `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
   if (!win) window.open($('#mtgBar').href, '_blank', 'noopener');
 });
-for (const id of ['#mtgUrl', '#mtgDir', '#mtgSplit']) $(id).addEventListener('change', () => { mtg = {url: $('#mtgUrl').value.trim(), dir: $('#mtgDir').value.trim(), split: $('#mtgSplit').checked}; try { localStorage.setItem('pr-mtg', JSON.stringify(mtg)); } catch(e){} updateMtgBar(); });
+for (const id of ['#mtgUrl', '#mtgDir', '#mtgSplit', '#mtgName', '#mtgShow']) $(id).addEventListener('change', () => {
+  mtg = {url: $('#mtgUrl').value.trim(), dir: $('#mtgDir').value.trim(), split: $('#mtgSplit').checked, name: $('#mtgName').value.trim(), show: $('#mtgShow').checked};
+  try { localStorage.setItem('pr-mtg', JSON.stringify(mtg)); } catch(e){}
+  updateMtgBar(); if (!rd.hidden && cur) { unmark('me'); markMe($('#page')); }
+  all('books').then(bs => renderParts(bs, ['#partsLib'])); if (B) renderParts([B], ['#partsToc']);
+});
+/* ---------- meeting pages: this week's page, your parts, meeting mode ---------- */
+const MON_RX = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const monNo = s => ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(String(s).slice(0, 3).toLowerCase());
+function isMtgPage(p){ const d = (mtg.dir || '').toLowerCase(); return !!(p && d && p.toLowerCase().includes(d)); }
+// the dates in a page's name, e.g. "November 30–December 6", "7-13 December 2026", "Dec 3", "2026-12-03"
+function datesOf(s, yearText){
+  let t = String(s || ''); try { t = decodeURIComponent(t); } catch(e){}
+  t = t.replace(/\.html?$/i, '').replace(/[_+]/g, ' ').replace(/[‐-―−]/g, '-').replace(/\s+(?:to|until)\s+/gi, '-');
+  const ys = [...String(yearText || t).matchAll(/(?<!\d)(20\d\d)(?!\d)/g)].map(m => +m[1]);
+  const M = `\\b(${MON_RX})\\.?`, D = '(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)';
+  let m, a, b;
+  if ((m = new RegExp(`${M}\\s*${D},?\\s*(?:20\\d\\d\\s*)?-\\s*(?:${M}\\s*)?${D}`, 'i').exec(t))) { a = [monNo(m[1]), +m[2]]; b = [m[3] ? monNo(m[3]) : a[0], +m[4]]; }
+  else if ((m = new RegExp(`(?<!\\d)${D}\\s*(?:${M}\\s*)?-\\s*${D}\\s*${M}`, 'i').exec(t))) { b = [monNo(m[4]), +m[3]]; a = [m[2] ? monNo(m[2]) : b[0], +m[1]]; }
+  else if ((m = /(?<!\d)(20\d\d)[-. ](\d{1,2})[-. ](\d{1,2})(?!\d)/.exec(t))) { ys.unshift(+m[1]); a = b = [+m[2] - 1, +m[3]]; }
+  else if ((m = new RegExp(`${M}\\s*${D}`, 'i').exec(t))) { a = b = [monNo(m[1]), +m[2]]; }
+  else if ((m = new RegExp(`(?<!\\d)${D}\\s*${M}`, 'i').exec(t))) { a = b = [monNo(m[2]), +m[1]]; }
+  else return null;
+  if (a[0] < 0 || b[0] < 0 || a[0] > 11 || b[0] > 11 || a[1] < 1 || a[1] > 31 || b[1] < 1 || b[1] > 31) return null;
+  const make = y => { const f = new Date(y, a[0], a[1]), to = new Date(y + (b[0] < a[0] ? 1 : 0), b[0], b[1]); return {from: f, to}; };
+  let r;
+  if (ys.length) r = make(ys[0]);
+  else { const now = Date.now(), y0 = new Date().getFullYear(); r = [y0 - 1, y0, y0 + 1].map(make).sort((x, y) => Math.abs(x.from - now) - Math.abs(y.from - now))[0]; }
+  if (r.to < r.from || r.to - r.from > 15 * 86400000) return null;
+  return r;
+}
+const mtgIdx = new Map();
+function mtgIndex(book){
+  const key = `${book.id}|${book.built || book.updated || book.added}|${mtg.dir}`;
+  if (mtgIdx.has(key)) return mtgIdx.get(key);
+  const out = [];
+  for (const p of book.pages) {
+    if (!isMtgPage(p)) continue;
+    const name = p.split('/').pop(), title = book.titles && book.titles[p];
+    const d = datesOf(name, p) || (title && datesOf(title, title + ' ' + p));
+    if (d) out.push({p, from: d.from, to: d.to});
+  }
+  mtgIdx.set(key, out); return out;
+}
+function mtgPagesForWeek(book, wi){
+  const lo = wi.mon.getTime(), hi = wi.sun.getTime() + 86399999;
+  return mtgIndex(book).filter(x => x.from.getTime() <= hi && x.to.getTime() + 86399999 >= lo);
+}
+const shortDate = d => `${d.getDate()} ${d.toLocaleDateString('en-GB', {month: 'short'})}`;
+const rangeText = x => x.from.getTime() === x.to.getTime() ? `${x.from.toLocaleDateString('en-GB', {weekday: 'short'})} ${shortDate(x.from)}` : `${shortDate(x.from)} – ${shortDate(x.to)}`;
+
+// your name, highlighted on meeting pages ("Chris Smith, C. Smith" for more than one spelling)
+function nameRx(){
+  const ns = String(mtg.name || '').split(/[,;]/).map(x => x.trim()).filter(x => x.length >= 2);
+  if (!ns.length) return null;
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${ns.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s\\u00a0]+')).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+}
+function markMe(root){
+  const rx = nameRx(); if (!root || !rx || !isMtgPage(cur)) return 0;
+  const text = pageText(root).replace(/\u00a0/g, ' '), hits = []; let m;
+  while ((m = rx.exec(text))) { if (!m[0].length) { rx.lastIndex++; continue; } hits.push([m.index, m.index + m[0].length]); }
+  for (const [s0, e0] of hits.reverse()) markOffsets(root, s0, e0, 'me');
+  return hits.length;
+}
+// the line of a meeting page your name is on, without your name: "Bible Reading (4 min.)"
+function partLine(el, rx){
+  const blk = el.closest('tr') || el;
+  let t = (blk.cells ? [...blk.cells].map(c => c.textContent.trim()).filter(Boolean).join(' – ') : blk.textContent).replace(/[\s ]+/g, ' ').trim();
+  rx.lastIndex = 0; t = t.replace(rx, ' ').replace(/\s{2,}/g, ' ').replace(/^[\s\-–—:,;|•/&]+|[\s\-–—:,;|•/&]+$/g, '').replace(/\s+([:,;])/g, '$1').trim();
+  return t.length > 90 ? t.slice(0, 88) + '…' : t;
+}
+const partsCache = new Map();
+async function comingParts(books){
+  const rx = nameRx(); if (!rx) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0); const until = new Date(today); until.setDate(until.getDate() + 63);
+  const out = [];
+  for (const b of books) for (const x of mtgIndex(b)) {
+    if (x.to < today || x.from > until) continue;
+    const key = `${b.id}|${b.built || b.updated || b.added}|${x.p}|${rx.source}`;
+    let found = partsCache.get(key);
+    if (!found) {
+      found = [];
+      try {
+        const r = await get('files', b.id + '/' + x.p);
+        const doc = new DOMParser().parseFromString(decodeHtml(r.data), 'text/html'), seen = new Set();
+        for (const el of doc.body.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,dd,dt')) {
+          rx.lastIndex = 0; if (el.querySelector('p,li') || !rx.test(el.textContent.replace(/ /g, ' '))) continue;
+          const blk = el.closest('tr') || el; if (seen.has(blk)) continue; seen.add(blk);
+          found.push(partLine(el, rx) || 'Your name is on this page');
+        }
+      } catch(e){}
+      partsCache.set(key, found);
+    }
+    for (const what of found) out.push({b, p: x.p, from: x.from, to: x.to, what});
+  }
+  return out.sort((p, q) => p.from - q.from).slice(0, 15);
+}
+let partsList = [], meWant = null;
+async function renderParts(books, ids){
+  if (!books) { books = B ? [B] : await all('books'); ids = B ? ['#partsToc'] : ['#partsLib']; }
+  const list = await comingParts(books);
+  partsList = list || [];
+  const anyMtg = books.some(b => mtgIndex(b).length);
+  const html = list === null ? '' : `<h3>Your coming parts</h3>` + (list.length
+    ? list.map((x, i) => `<button class="pt" data-part="${i}"><small>${esc(rangeText(x))}${books.length > 1 ? ' · ' + esc(x.b.title) : ''}</small><span>${esc(x.what)}</span></button>`).join('')
+    : `<p class="note">${anyMtg ? `“${esc(mtg.name)}” isn’t on the meeting pages for the next 9 weeks.` : `No meeting pages with dates in their names were found in the “${esc(mtg.dir)}” folder.`}</p>`);
+  for (const id of ids || ['#partsLib', '#partsToc']) { const el = $(id); el.innerHTML = html; el.hidden = !html; }
+}
+for (const id of ['#partsLib', '#partsToc']) $(id).addEventListener('click', async e => {
+  const n = e.target.closest('[data-part]'); if (!n) return;
+  const x = partsList[+n.dataset.part]; if (!x) return;
+  meWant = x.what; closePanels();
+  if (B && B.id === x.b.id && !rd.hidden) await go(x.p, null, 0); else await openBook(x.b.id, x.p);
+});
+function jumpToMe(){
+  const want = meWant; meWant = null; if (!want) return;
+  const ms = [...$('#page').querySelectorAll('mark.me')]; if (!ms.length) return;
+  const key = want.slice(0, 24).toLowerCase();
+  const m = ms.find(k => ((k.closest('tr') || k.closest('p,li') || k).textContent || '').replace(/[\s ]+/g, ' ').toLowerCase().includes(key)) || ms[0];
+  m.scrollIntoView({block: 'center'}); m.animate && m.animate([{outline: '3px solid #2f8f5b'}, {outline: '3px solid transparent'}], {duration: 1800});
+}
+
+// Meeting mode: no toolbars, slightly larger text, screen kept on (and full screen where the device allows)
+function setMM(on){
+  if (on === document.body.classList.contains('mm')) return;
+  const k = rd.hidden ? 0 : frac();
+  document.body.classList.toggle('mm', on); $('#mmX').hidden = !on;
+  if (!rd.hidden) setFrac(k);
+  if (on) {
+    if ('wakeLock' in navigator && !wl) navigator.wakeLock.request('screen').then(x => { wl = x; x.addEventListener('release', () => { wl = null; }); }).catch(() => {});
+    try { if (!/iPhone|iPad/i.test(navigator.userAgent) && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen({navigationUI: 'hide'}).catch(() => {}); } catch(e){}
+  } else {
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch(e){}
+    if (!tm.run) wake();
+  }
+}
+$('#mmBtn').onclick = () => setMM(true);
+$('#mmX').onclick = () => setMM(false);
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, select, textarea')) return;
+  if (e.key === 'Escape' && document.body.classList.contains('mm') && pv.hidden && [...document.querySelectorAll('.panel')].every(p => p.hidden)) { setMM(false); return; }
+  if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.altKey && !e.metaKey && !rd.hidden) { e.preventDefault(); setMM(!document.body.classList.contains('mm')); }
+});
+
+// the pop-up, read aloud
+if (canSpeak) $('#pvSay').hidden = false;
+$('#pvSay').onclick = () => {
+  if (tts.on && tts.parts.some(x => x.el && x.el.closest && x.el.closest('#pvB'))) { stopSpeak(); return; }
+  const b = $('#pvB'), els = [...b.querySelectorAll(BLOCKS)].filter(x => !x.querySelector(BLOCKS));
+  const parts = []; for (const x of (els.length ? els : [b])) { const t = blockText(x); if (t) parts.push(...splitParts(t, x)); }
+  if (!parts.length) { toast('There’s no text to read here.'); return; }
+  startSpeak(parts);
+};
+
+// softer pictures in night colours (per device)
+let dimImg = true; try { dimImg = localStorage.getItem('pr-dim') !== 'off'; } catch(e){}
+function dimUI(){ document.body.classList.toggle('dimimg', dimImg); for (const b of $('#sDim').children) b.setAttribute('aria-pressed', b.dataset.v === (dimImg ? 'on' : 'off')); }
+$('#sDim').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dimImg = b.dataset.v === 'on'; try { localStorage.setItem('pr-dim', dimImg ? 'on' : 'off'); } catch(err){} dimUI(); });
+dimUI();
+
+// storage: what each book uses, and leftovers from older versions
+async function checkStorage(say){
+  const books = await all('books'), byId = new Map(books.map(b => [b.id, {b, files: new Set(b.files), bytes: 0}]));
+  const extra = []; let extraBytes = 0, n = 0;
+  if (!db) return {byId, extra, extraBytes};
+  await new Promise(res => {
+    const cq = db.transaction("files").objectStore("files").openCursor();
+    cq.onsuccess = () => {
+      const c = cq.result; if (!c) return res();
+      const k = String(c.key), i = k.indexOf('/'), id = k.slice(0, i), path = k.slice(i + 1), v = c.value;
+      const size = v && v.data ? (v.data.byteLength || v.data.size || 0) : 0, x = byId.get(id);
+      if (x && x.files.has(path)) x.bytes += size; else { extra.push(k); extraBytes += size; }
+      if (++n % 200 === 0 && say) say(`Checking… ${n} files`);
+      c.continue();
+    };
+    cq.onerror = () => res();
+  });
+  // search text and other notes kept for books that are no longer here
+  try {
+    const keys = await rq(db.transaction('state').objectStore('state').getAllKeys());
+    for (const k of keys) { const s = String(k), m = /^(b[a-z0-9]{6,})(#|$)/.exec(s); if (m && !byId.has(m[1])) extra.push('#' + s); }
+  } catch(e){}
+  for (const x of byId.values()) if (x.bytes && x.b.bytes !== x.bytes) { x.b.bytes = x.bytes; put('books', x.b); }
+  return {byId, extra, extraBytes};
+}
+async function tidyStorage(extra){
+  const files = extra.filter(k => !k.startsWith('#')), state = extra.filter(k => k.startsWith('#')).map(k => k.slice(1));
+  try { const t = db.transaction(['files', 'state'], 'readwrite'); for (const k of files) t.objectStore('files').delete(k); for (const k of state) t.objectStore('state').delete(k); await new Promise(r => { t.oncomplete = r; t.onerror = r; }); } catch(e){}
+  for (const k of files) mem.files.delete(k); for (const k of state) mem.state.delete(k);
+}
+const mb = n => n >= 1048576 ? `${(n / 1048576).toFixed(n >= 104857600 ? 0 : 1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+
 
 syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.0', 'Meeting page for the week from your own notes; your name highlighted on meeting pages, with your coming parts listed; Meeting mode; pop-ups read aloud; softer pictures in night colours; Check storage and Tidy up in About; the timer button can be hidden on one device.'],
   ['2.9.3', 'The part timer is yellow (orange near the end, red when time is up). The Android split-screen attempt is switched off.'],
   ['2.9.2', 'On an Android tablet the meeting timer asks to open in Chrome next to the reader (split screen).'],
   ['2.9.1', 'On a PC the meeting timer opens as a small window of its own at the top right (Ctrl+click for a normal tab).'],
@@ -2527,7 +2778,7 @@ async function showInfo(which){
   for (const b of books){
     const mk = (await get('state', b.id + '#marks')) || [];
     const n = t => mk.filter(m => m.type === t).length;
-    rows.push(`<div class="bk"><b>${esc(b.title)}</b><br>${b.pages.length} pages${b.built ? ` · built ${esc(b.built)}` : ''}${b.builder ? ` with builder ${esc(b.builder)}` : ''}<br>Added ${new Date(b.added).toLocaleDateString()}${b.updated ? ` · last updated ${new Date(b.updated).toLocaleDateString()}` : ''}<br>${n('bm')} bookmarks · ${n('hl')} highlights · ${n('pin')} pinned pages${b.webLinks && b.webLinks.length ? ` · ${b.webLinks.length} web links` : ''}</div>`);
+    rows.push(`<div class="bk"><b>${esc(b.title)}</b><br>${b.pages.length} pages${b.bytes ? ` · ${mb(b.bytes)}` : ''}${b.built ? ` · built ${esc(b.built)}` : ''}${b.builder ? ` with builder ${esc(b.builder)}` : ''}${b.base ? ` (a part${b.part ? ' – ' + esc(b.part) + ' –' : ''} added to the book built ${esc(b.base)})` : ''}<br>Added ${new Date(b.added).toLocaleDateString()}${b.updated ? ` · last updated ${new Date(b.updated).toLocaleDateString()}` : ''}<br>${n('bm')} bookmarks · ${n('hl')} highlights · ${n('pin')} pinned pages${b.webLinks && b.webLinks.length ? ` · ${b.webLinks.length} web links` : ''}</div>`);
   }
   el.innerHTML = `<h3>Pocket Bible Reader</h3>
     <p>Version <b>${APP_VERSION}</b> · ${esc(APP_DATE)}</p>
@@ -2540,7 +2791,16 @@ async function showInfo(which){
     <dt>Settings</dt><dd>${esc((FONTS[S.font] || FONTS.literata)[0])}, ${S.fs}px, ${{'1.15':'compact','1.3':'normal','1.5':'roomy'}[S.lh] || S.lh} spacing, ${{'paper':'white','auto':'match device','sepia':'sepia','night':'night'}[S.theme] || S.theme}, ${S.mw === 'full' ? 'full width' : S.mw}</dd></dl>
     <div class="row" style="margin-top:10px"><button class="addbm" id="chkUpd" style="flex:1">Check for an update</button></div>
     <h4>Books on this device</h4>${rows.join('') || '<p class="note">No books yet.</p>'}
+    <div class="row" style="margin-top:10px"><button class="addbm" id="chkSto" style="flex:1">Check storage</button></div><p class="note" id="stoMsg">Works out how much space each book takes, and finds anything left over from older versions or removed books that can be cleared.</p>
     <h4>Version history</h4><ul>${HISTORY.map(([v, t]) => `<li><b>${v}</b> — ${esc(t)}</li>`).join('')}</ul>`;
+  $('#chkSto').onclick = async () => {
+    const btn = $('#chkSto'), msg = $('#stoMsg'); btn.disabled = true; msg.textContent = 'Checking…';
+    const r = await checkStorage(t => { msg.textContent = t; });
+    const lines = [...r.byId.values()].sort((a, b) => b.bytes - a.bytes).map(x => `${esc(x.b.title)}: <b>${mb(x.bytes)}</b>`);
+    msg.innerHTML = (lines.join('<br>') || 'No books.') + '<br>' + (r.extra.length ? `Left over from older versions: <b>${mb(r.extraBytes)}</b> (${r.extra.length} items).` : 'Nothing left over – all tidy.');
+    btn.disabled = false;
+    if (r.extra.length) { btn.textContent = `Tidy up (free ${mb(r.extraBytes)})`; btn.onclick = async () => { btn.disabled = true; await tidyStorage(r.extra); btn.textContent = 'Tidied'; msg.innerHTML += '<br>Cleared. Your books, bookmarks and highlights are untouched.'; toast('Storage tidied.'); }; }
+  };
   $('#chkUpd').onclick = async () => {
     try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch(err){}
     toast('Checking… the app will reload with the newest version.'); setTimeout(() => location.reload(), 1200);
@@ -2555,12 +2815,16 @@ const KEYS_HTML = `<h3>Keyboard shortcuts</h3><dl class="keys">
   <dt><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> / <kbd>Ctrl</kbd>+<kbd>0</kbd></dt><dd>Bigger / smaller / usual text</dd>
   <dt><kbd>Ctrl</kbd>+<kbd>P</kbd></dt><dd>Print or save as PDF (with your notes)</dd>
   <dt><kbd>Ctrl</kbd>+click a link</dt><dd>Open it beside the page</dd><dt><kbd>Esc</kbd></dt><dd>Close a pop-up, panel or enlarged picture</dd>
+  <dt><kbd>M</kbd></dt><dd>Meeting mode on or off (<kbd>Esc</kbd> leaves it)</dd>
   <dt><kbd>F1</kbd></dt><dd>Help</dd><dt><kbd>?</kbd></dt><dd>This list</dd></dl>`;
 const HELP_HTML = `<h3>Help</h3>
   <h4>Adding and updating a book</h4>
   <ul><li>On your PC, build the book with <b>Pocket Bible Reader Builder</b>.</li>
   <li>To get a newer build, tap <b>Update</b> on the book. On a PC (Chrome or Edge) it opens the same file again from where you added it (the first time, the browser asks you to allow it). On a phone or tablet it opens the file picker – choose the book from Google Drive.</li>
-  <li>Here, tap <b>Add a ZIP</b> and choose the file. To update after a rebuild, add the new file the same way — your reading place, bookmarks and highlights are kept.</li></ul>
+  <li>Here, tap <b>Add a ZIP</b> and choose the file. To update after a rebuild, add the new file the same way — your reading place, bookmarks and highlights are kept.</li>
+  <li><b>Phone-size copy</b>: the builder (2.4 or later) can also save “… - phone.zip” with smaller pictures. Add that one on a phone – it’s the same book, so your marks stay with it.</li>
+  <li><b>Part files</b>: “… - part.zip” holds just the pages of one folder (e.g. this month’s meeting pages), made with <b>Build one part</b> in the builder. Add it with <b>Add a ZIP</b> and those pages are put into the book you already have – a much smaller download. It only fits the whole book it was made from; after the next whole-book build, add that instead.</li>
+  <li><b>About → Check storage</b> shows how much space each book takes, and <b>Tidy up</b> clears anything left over from older versions.</li></ul>
   <h4>Moving around</h4>
   <ul><li><b>Home</b> (house) goes to the Contents page. <b>← →</b> go back and forward one step (top and bottom bars).</li>
   <li>On a phone or tablet, <b>swipe right</b> for Back and <b>left</b> for Forward. Tap near the left or right edge to move up or down a screen.</li>
@@ -2571,12 +2835,19 @@ const HELP_HTML = `<h3>Help</h3>
   <li><b>Contents</b> (or <kbd>Ctrl</kbd>+<kbd>G</kbd>): type “Eph 2:8”, “1 Cor 13” or “Psalm 23” in <b>Go to a verse</b>. Below it: pages new or changed in this build, the chapters of this Bible book you’ve read (tap to tick), your progress through the Bible, and your recent pages.</li></ul>
   <h4>This week’s meeting</h4>
   <ul><li>The library screen and the <b>Contents</b> button show <b>This week</b>: tap the Bible reading (e.g. <b>Ezekiel 1-2</b>) to open those chapters in your notes, or <b>Meeting workbook &amp; Watchtower study</b> to open this week on wol.jw.org. ‹ › change the week.</li>
-  <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li></ul>
+  <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li>
+  <li><b>Meeting page</b> opens your own page for that week from the meeting folder. The reader finds it from the dates in the page’s name, like “November 30–December 6”, “7-13 December” or “2026-12-03”.</li></ul>
+  <h4>Your parts</h4>
+  <ul><li>Type your name in <b>Aa → Meetings → Your name</b> (for more than one spelling, separate them with commas, e.g. “Chris Smith, C. Smith”). Your name is then shaded green on meeting pages.</li>
+  <li><b>Your coming parts</b> (on the library screen and under <b>Contents</b>) lists the lines with your name on the meeting pages for the next 9 weeks. Tap one to open that page at your part.</li></ul>
+  <h4>Meeting mode</h4>
+  <ul><li>On meeting pages, <b>Meeting mode</b> (or the <kbd>M</kbd> key) hides the toolbars, makes the text a little larger and keeps the screen on, so the outline fills the screen. On a tablet or PC it goes full screen too. Tap <b>✕</b> at the top right (or press <kbd>Esc</kbd>) to leave it.</li></ul>
   <h4>Meeting timer</h4>
   <ul><li>On meeting pages (in the “Life &amp; Ministry Meetings” folder) a green <b>Open the meeting timer</b> button at the top opens your timer page on the home network – on a PC as a small window at the top right of the screen (drag or resize it as you like; Ctrl+click opens a normal tab), on a phone or tablet in the browser. Change its address, or which folder it shows in, under <b>Aa → Meeting timer page</b>. The device must be on your home Wi-Fi (or Tailscale) to reach it.</li><li>Times in your outlines, like “(3 min.)”, have a small clock and a dotted underline: tap one to start a countdown for that part. It's yellow, turns orange near the end and red when time is up (then counts the overtime). ❚❚ pauses, ↺ starts again, ✕ closes it; the screen stays on while it runs.</li></ul>
   <h4>Reading aloud</h4>
   <ul><li>Tap the speaker button at the top to hear the page from where you are, using the device’s own voice. The sentence being read is shaded and the page follows along. Use ❚❚ to pause, ■ to stop, and choose the speed.</li>
-  <li>To hear just part of a page, select the words and tap <b>Read aloud</b>.</li></ul>
+  <li>To hear just part of a page, select the words and tap <b>Read aloud</b>.</li>
+  <li>In a pop-up, the speaker button reads out the verse or note it shows.</li></ul>
   <h4>Pictures and wide tables</h4>
   <ul><li>Tap a picture to see it full-screen. Pinch (or use the mouse wheel, or + and −) to zoom, drag to move, double-tap to zoom in or back to fit.</li>
   <li>A table too wide for the screen has an <b>Enlarge table</b> button above it. Links in the enlarged table still work.</li></ul>
@@ -2621,7 +2892,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.9.3', APP_DATE = '5 December 2026';
+const APP_VERSION = '3.0', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
