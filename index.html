@@ -117,6 +117,13 @@ body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
 @media (max-width:520px){#tBack,#tFwd{display:none}}
 #fbText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px;font-variant-numeric:tabular-nums}
 #findBar button{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
+#mtgBar{display:flex;align-items:center;gap:12px;max-width:var(--mw,none);margin:12px max(16px,3vw) 0;padding:10px 16px;border-radius:12px;background:#2f5d50;color:#fff !important;text-decoration:none !important;font:600 16px "Source Sans 3",sans-serif;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+#mtgBar[hidden]{display:none}
+#mtgBar .mtgi{font-size:22px;line-height:1}#mtgBar small{font-weight:400;opacity:.8;margin-left:6px}#mtgBar .mtgx{margin-left:auto;font-size:18px}
+#mtgBar:hover{filter:brightness(1.1)}
+.mtgset{display:flex;flex-direction:column;gap:8px}.mtgset label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.mtgset input{min-height:38px;border:1px solid var(--rule);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:15px}
+@media print{#mtgBar{display:none !important}}
 #timerBar{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 14px;border-radius:14px;background:#2f5d50;color:#fff;box-shadow:0 8px 24px rgb(0 0 0 / .3);font:600 15px "Source Sans 3",sans-serif;max-width:94vw}
 #timerBar #tmLabel{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
 #timerBar #tmTime{font-size:24px;font-variant-numeric:tabular-nums;margin:0 6px 0 10px;min-width:3.2em;text-align:center}
@@ -305,6 +312,7 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
     <div class="shelf" id="shelf"></div>
   </section>
   <section class="view" id="rd" hidden>
+    <a id="mtgBar" hidden target="_blank" rel="noopener"><span class="mtgi">⏱</span><span><b>Open the meeting timer</b> <small id="mtgHost"></small></span><span class="mtgx">↗</span></a>
     <article id="page"></article>
   </section>
   <section id="side" hidden aria-label="Page beside">
@@ -369,6 +377,10 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
       <p class="note">On a phone or tablet, swipe right to go Back and left to go Forward.</p>
       <h4>Page turning</h4><div class="seg" id="sTap"><button data-v="on">Tap edges</button><button data-v="off">Scroll only</button></div>
       <p class="note">With “Tap edges”, tap the left or right edge of the page to go back or forward a screen.</p>
+      <h4>Meeting timer page</h4>
+      <p class="note">On meeting pages a button at the top opens your timer page on the home network.</p>
+      <div class="mtgset"><label>Address <input id="mtgUrl" type="url" placeholder="http://192.168.1.141:8096/index"></label>
+      <label>On pages in the folder <input id="mtgDir" placeholder="Life &amp; Ministry Meetings"></label></div>
       <h4>Keep the screen on</h4><div class="seg" id="sWake"><button data-v="on">While reading</button><button data-v="off">Off</button></div>
       <p class="note" id="wakeNote">Stops the phone or tablet dimming and locking while a book is open — handy at meetings. This is set for this device.</p>
       <p class="note" id="setScope"></p>
@@ -1061,7 +1073,7 @@ async function go(path, anchor, pos, push = true){
   restoring = true;
   if (anchor) jump(anchor); else setPos(pos || 0);
   setTimeout(() => { restoring = false; savePos(); }, 50);
-  buildToc(); markWide($('#page')); markTimers($('#page'));
+  buildToc(); markWide($('#page')); markTimers($('#page')); updateMtgBar();
 }
 // finds a bookmark by name, ignoring capital letters if needed (Word links like "#Chpt_1_31" still work)
 function findAnchor(root, name){
@@ -2432,10 +2444,25 @@ function renderRecentSearches(){
 $('#qRecent').addEventListener('click', e => { const b = e.target.closest('[data-rq]'); if (!b) return; $('#q').value = b.dataset.rq; $('#fSrch').requestSubmit ? $('#fSrch').requestSubmit() : $('#fSrch button').click(); });
 renderRecentSearches();
 
+
+/* ---------- a button on meeting pages that opens the timer page on the home network ---------- */
+let mtg = {url: 'http://192.168.1.141:8096/index', dir: 'Life & Ministry Meetings'};
+try { Object.assign(mtg, JSON.parse(localStorage.getItem('pr-mtg') || '{}')); } catch(e){}
+function updateMtgBar(){
+  const bar = $('#mtgBar'); if (!bar) return;
+  const want = mtg.url && mtg.dir && cur && cur.toLowerCase().includes(mtg.dir.toLowerCase());
+  bar.hidden = !want; if (!want) return;
+  let url = mtg.url.trim(); if (!/^[a-z]+:\/\//i.test(url)) url = 'http://' + url;
+  bar.href = url; try { $('#mtgHost').textContent = new URL(url).host; } catch(e){ $('#mtgHost').textContent = ''; }
+}
+$('#mtgUrl').value = mtg.url; $('#mtgDir').value = mtg.dir;
+for (const id of ['#mtgUrl', '#mtgDir']) $(id).addEventListener('change', () => { mtg = {url: $('#mtgUrl').value.trim(), dir: $('#mtgDir').value.trim()}; try { localStorage.setItem('pr-mtg', JSON.stringify(mtg)); } catch(e){} updateMtgBar(); });
+
 syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['2.9', 'Meeting pages (Life & Ministry Meetings) have a button at the top that opens your timer page on the home network (address set in Aa).'],
   ['2.8', 'Study-note links whose name Word shortened by a letter now find their note; meeting timer (tap “(3 min.)”); pop-up can be moved and resized; ? shows the keyboard shortcuts; recent searches; printing includes your notes; “Back to …” after following a link.'],
   ['2.7.1', 'In grouped pop-ups, verses that follow on (e.g. “Daniel 7:13, 14”) are shown as one reference.'],
   ['2.7', 'Pop-ups show every Bible reference written together – e.g. “(Ezekiel 1:20, 26-28)” or “Daniel 2:44; Daniel 7:13, 14” – one after another.'],
@@ -2521,7 +2548,7 @@ const HELP_HTML = `<h3>Help</h3>
   <ul><li>The library screen and the <b>Contents</b> button show <b>This week</b>: tap the Bible reading (e.g. <b>Ezekiel 1-2</b>) to open those chapters in your notes, or <b>Meeting workbook &amp; Watchtower study</b> to open this week on wol.jw.org. ‹ › change the week.</li>
   <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li></ul>
   <h4>Meeting timer</h4>
-  <ul><li>Times in your outlines, like “(3 min.)”, have a small clock and a dotted underline: tap one to start a countdown for that part. It turns amber near the end and red when time is up (then counts the overtime). ❚❚ pauses, ↺ starts again, ✕ closes it; the screen stays on while it runs.</li></ul>
+  <ul><li>On meeting pages (in the “Life &amp; Ministry Meetings” folder) a green <b>Open the meeting timer</b> button at the top opens your timer page on the home network in the browser. Change its address, or which folder it shows in, under <b>Aa → Meeting timer page</b>. The device must be on your home Wi-Fi (or Tailscale) to reach it.</li><li>Times in your outlines, like “(3 min.)”, have a small clock and a dotted underline: tap one to start a countdown for that part. It turns amber near the end and red when time is up (then counts the overtime). ❚❚ pauses, ↺ starts again, ✕ closes it; the screen stays on while it runs.</li></ul>
   <h4>Reading aloud</h4>
   <ul><li>Tap the speaker button at the top to hear the page from where you are, using the device’s own voice. The sentence being read is shaded and the page follows along. Use ❚❚ to pause, ■ to stop, and choose the speed.</li>
   <li>To hear just part of a page, select the words and tap <b>Read aloud</b>.</li></ul>
@@ -2569,7 +2596,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '2.8', APP_DATE = '5 December 2026';
+const APP_VERSION = '2.9', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
