@@ -968,7 +968,7 @@ const rd = $('#rd');
 function lookup(p){ return lower.get(p.toLowerCase()) || (B.strict ? undefined : byName.get(p.split('/').pop().toLowerCase())); }
 const pageName = p => (B.titles && B.titles[p]) || p.split('/').pop().replace(/\.html?$/i, '');
 let toastT;
-function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3500); }
+function toast(t, ms){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, ms || 3500); }
 async function fileRec(p){ return get('files', B.id + '/' + p); }
 function frac(){ const max = rd.scrollHeight - rd.clientHeight; return max > 0 ? rd.scrollTop / max : 0; }
 function setFrac(f){ const max = rd.scrollHeight - rd.clientHeight; rd.scrollTop = Math.round(max * f); }
@@ -2394,7 +2394,7 @@ function weekHTML(books){
       const k = schedKey(b, wi), got = schedCache.get(k);
       if (got === undefined) { schedCache.set(k, null); loadSched(b, wi).then(r => { schedCache.set(k, r); if (r.length) renderWeek(); }).catch(() => schedCache.set(k, [])); continue; }
       for (const it of (got || [])) {
-        if (it.kind === 'mtg' && !weekMtg.some(m => !m.wt && !m.talk)) weekMtg.push({book: b, p: it.path, anchor: it.anchor, label: it.label});
+        if (it.kind === 'mtg' && !weekMtg.some(m => !m.wt && !m.talk)) { if (it.path) weekMtg.push({book: b, p: it.path, anchor: it.anchor, label: it.label}); }
         else if (it.kind === 'wt' && !weekMtg.some(m => m.wt)) weekMtg.push({book: b, p: it.path, anchor: it.anchor, label: it.label, wt: true});
         else if (it.kind === 'talk' && !weekMtg.some(m => m.talk)) weekMtg.push({book: b, p: it.path, anchor: it.anchor, label: it.label, talk: true});
       }
@@ -2407,7 +2407,7 @@ function weekHTML(books){
     ${target ? `<button class="wkb" data-wkread="1"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Tick <b>${esc(target.reading)}</b> as read</span></button>` : ''}
     ${target ? `<button class="wkb" data-wknotes="1"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z M12 5.5V19"/></svg><span><b>${esc(target.reading)}</b> in your notes</span></button>`
       : reading ? `<p class="note">Bible reading: <b>${esc(nice)}</b> (not found in your notes).</p>` : ''}
-    ${weekMtg.map((m, i) => `<button class="wkb" data-wkmtg="${i}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span><b>${m.wt ? 'Watchtower study' : m.talk ? 'Public talk' : 'Meeting page'}</b> · ${esc(m.label || (m.book.titles && m.book.titles[m.p]) || m.p.split('/').pop().replace(/\.html?$/i, ''))}</span></button>`).join('')}
+    ${weekMtg.map((m, i) => `<button class="wkb" data-wkmtg="${i}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span><b>${m.wt ? 'Watchtower study' : m.talk ? 'Public talk' : 'Meeting page'}</b> · ${esc(m.label || (m.book.titles && m.book.titles[m.p]) || m.p.split('/').pop().replace(/\.html?$/i, ''))}${m.p ? '' : ' <small style="opacity:.7">(not in this book)</small>'}</span></button>`).join('')}
     <a class="wkb" href="${wi.url}" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg><span><b>Meeting workbook &amp; Watchtower study</b> on wol.jw.org</span></a>
     ${!books.some(b => b.weeks && b.weeks.length) ? '<p class="note">To open each week’s Bible reading in your notes, rebuild the book with Pocket Bible Reader Builder 1.10 or later.</p>' : ''}`;
 }
@@ -2429,7 +2429,9 @@ for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async
   }
   const mb = e.target.closest('[data-wkmtg]');
   if (mb && weekMtg[+mb.dataset.wkmtg]) {
-    const t = weekMtg[+mb.dataset.wkmtg]; closePanels();
+    const t = weekMtg[+mb.dataset.wkmtg];
+    if (!t.p) { toast('That page is linked from your schedule but isn’t in the book. In the builder, raise the link depth on the Links tab (the build report lists the pages left out), then rebuild.', 9000); return; }
+    closePanels();
     if (B && B.id === t.book.id && !rd.hidden) go(t.p, t.anchor || null, 0); else openBook(t.book.id, t.p, t.anchor || undefined);
     return;
   }
@@ -2628,7 +2630,7 @@ async function loadSched(b, wi){
       if (!d || d.from.getTime() > hi || d.to.getTime() + 86399999 < lo) { if (out.length) return out; continue; }
       for (const a of tr.querySelectorAll('a[href]')) {
         const href = a.getAttribute('href') || ''; if (/^(https?:|mailto:|javascript:)/i.test(href)) continue;
-        const path = findPage(b, resolvePath(p, href)); if (!path) continue;
+        const path = findPage(b, resolvePath(p, href));   // null: the page isn't in the book (shown, with a note)
         const text = a.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), anchor = href.includes('#') ? decodeURIComponent(href.split('#')[1]) : null;
         const kind = /watch\s?tower/i.test(text) ? 'wt' : /public\s+talk/i.test(text) ? 'talk' : /ministry|meeting|lcmm|clam/i.test(text) ? 'mtg' : '';
         if (!kind) continue;
@@ -2817,6 +2819,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.0.5', 'A Watchtower study or public talk linked from your schedule but missing from the book is shown, with a note.'],
   ['3.0.4', 'Schedule pages whose week box spans several rows now work; misspelt month names in page names (e.g. “Decmber”, “Ocober”) are understood.'],
   ['3.0.3', 'This week takes the Watchtower study and public talk from your monthly schedule page.'],
   ['3.0.2', 'The library is now called “Chris’s Bible library”.'],
@@ -2980,7 +2983,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.0.4', APP_DATE = '5 December 2026';
+const APP_VERSION = '3.0.5', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
