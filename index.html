@@ -2389,6 +2389,17 @@ function weekHTML(books){
   weekMtg = []; try {
     for (const b of books) for (const x of mtgPagesForWeek(b, wi)) if (weekMtg.filter(m => !m.wt).length < 3) weekMtg.push({book: b, p: x.p, x});
     if (mtg.wdir) for (const b of books) for (const x of mtgPagesForWeek(b, wi, mtg.wdir)) if (weekMtg.filter(m => m.wt).length < 2) weekMtg.push({book: b, p: x.p, x, wt: true});
+    // from your monthly schedule page ("November 2026": a row per week with its meeting, public talk and Watchtower links)
+    for (const b of books) {
+      const k = schedKey(b, wi), got = schedCache.get(k);
+      if (got === undefined) { schedCache.set(k, null); loadSched(b, wi).then(r => { schedCache.set(k, r); if (r.length) renderWeek(); }).catch(() => schedCache.set(k, [])); continue; }
+      for (const it of (got || [])) {
+        if (it.kind === 'mtg' && !weekMtg.some(m => !m.wt && !m.talk)) weekMtg.push({book: b, p: it.path, anchor: it.anchor, label: it.label});
+        else if (it.kind === 'wt' && !weekMtg.some(m => m.wt)) weekMtg.push({book: b, p: it.path, anchor: it.anchor, label: it.label, wt: true});
+        else if (it.kind === 'talk' && !weekMtg.some(m => m.talk)) weekMtg.push({book: b, p: it.path, anchor: it.anchor, label: it.label, talk: true});
+      }
+    }
+    weekMtg.sort((a, c) => (a.wt ? 2 : a.talk ? 1 : 0) - (c.wt ? 2 : c.talk ? 1 : 0));
   } catch(e){}
   const label = weekOff === 0 ? 'This week' : weekOff === 1 ? 'Next week' : weekOff === -1 ? 'Last week' : (weekOff > 0 ? `In ${weekOff} weeks` : `${-weekOff} weeks ago`);
   const nice = reading && reading.replace(/\b(\w)(\w*)/g, (x, a, b) => a + b.toLowerCase());
@@ -2396,7 +2407,7 @@ function weekHTML(books){
     ${target ? `<button class="wkb" data-wkread="1"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Tick <b>${esc(target.reading)}</b> as read</span></button>` : ''}
     ${target ? `<button class="wkb" data-wknotes="1"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z M12 5.5V19"/></svg><span><b>${esc(target.reading)}</b> in your notes</span></button>`
       : reading ? `<p class="note">Bible reading: <b>${esc(nice)}</b> (not found in your notes).</p>` : ''}
-    ${weekMtg.map((m, i) => `<button class="wkb" data-wkmtg="${i}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span><b>${m.wt ? 'Watchtower study' : 'Meeting page'}</b> · ${esc((m.book.titles && m.book.titles[m.p]) || m.p.split('/').pop().replace(/\.html?$/i, ''))}</span></button>`).join('')}
+    ${weekMtg.map((m, i) => `<button class="wkb" data-wkmtg="${i}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span><b>${m.wt ? 'Watchtower study' : m.talk ? 'Public talk' : 'Meeting page'}</b> · ${esc(m.label || (m.book.titles && m.book.titles[m.p]) || m.p.split('/').pop().replace(/\.html?$/i, ''))}</span></button>`).join('')}
     <a class="wkb" href="${wi.url}" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg><span><b>Meeting workbook &amp; Watchtower study</b> on wol.jw.org</span></a>
     ${!books.some(b => b.weeks && b.weeks.length) ? '<p class="note">To open each week’s Bible reading in your notes, rebuild the book with Pocket Bible Reader Builder 1.10 or later.</p>' : ''}`;
 }
@@ -2419,7 +2430,7 @@ for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async
   const mb = e.target.closest('[data-wkmtg]');
   if (mb && weekMtg[+mb.dataset.wkmtg]) {
     const t = weekMtg[+mb.dataset.wkmtg]; closePanels();
-    if (B && B.id === t.book.id && !rd.hidden) go(t.p, null, 0); else openBook(t.book.id, t.p);
+    if (B && B.id === t.book.id && !rd.hidden) go(t.p, t.anchor || null, 0); else openBook(t.book.id, t.p, t.anchor || undefined);
     return;
   }
   if (e.target.closest('[data-wknotes]') && weekTarget) {
@@ -2584,6 +2595,46 @@ function datesOf(s, yearText){
   return r;
 }
 const mtgIdx = new Map();
+const schedCache = new Map();
+const MONTHS_FULL = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+const schedKey = (b, wi) => `${b.id}|${b.built || b.updated || b.added}|${wi.mon.getTime()}`;
+function findPage(b, path){ if (b.pages.includes(path)) return path; const l = path.toLowerCase(); return b.pages.find(p => p.toLowerCase() === l) || null; }
+// the row for this week in your monthly schedule page, e.g. "November 30-Dec 6 | Life & Christian Ministry Meeting · Public Talk … · Watchtower - …"
+async function loadSched(b, wi){
+  const months = [...new Set([wi.mon, wi.sun].map(d => `${MONTHS_FULL[d.getMonth()]} ${d.getFullYear()}`))];
+  const norm = t => String(t || '').toLowerCase().replace(/[_\s\u00a0]+/g, ' ');
+  const cands = [];
+  for (const p of b.pages) {
+    const name = norm(p.split('/').pop().replace(/\.html?$/i, '')), title = norm(b.titles && b.titles[p]);
+    const score = months.some(m => title.trim() === m || name.trim() === m) ? 2 : months.some(m => title.includes(m) || name.includes(m)) ? 1 : 0;
+    if (score) cands.push([score, p]);
+  }
+  cands.sort((a, c) => c[0] - a[0]);
+  const lo = wi.mon.getTime(), hi = wi.sun.getTime() + 86399999, out = [];
+  for (const [, p] of cands.slice(0, 8)) {
+    let doc; try { const r = await get('files', b.id + '/' + p); doc = new DOMParser().parseFromString(decodeHtml(r.data), 'text/html'); } catch(e){ continue; }
+    const yr = ((b.titles && b.titles[p]) || '') + ' ' + p + ' ' + (doc.body.textContent || '').slice(0, 300);
+    for (const tr of doc.querySelectorAll('tr')) {
+      const cells = [...tr.cells]; if (cells.length < 2) continue;
+      const d = datesOf(cells[0].textContent.replace(/[\s\u00a0]+/g, ' '), yr);
+      if (!d || d.from.getTime() > hi || d.to.getTime() + 86399999 < lo) continue;
+      for (const a of tr.querySelectorAll('a[href]')) {
+        const href = a.getAttribute('href') || ''; if (/^(https?:|mailto:|javascript:)/i.test(href)) continue;
+        const path = findPage(b, resolvePath(p, href)); if (!path) continue;
+        const text = a.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), anchor = href.includes('#') ? decodeURIComponent(href.split('#')[1]) : null;
+        const kind = /watch\s?tower/i.test(text) ? 'wt' : /public\s+talk/i.test(text) ? 'talk' : /ministry|meeting|lcmm|clam/i.test(text) ? 'mtg' : '';
+        if (!kind) continue;
+        let label = text;
+        if (kind === 'wt') label = text.replace(/^watch\s?tower\s*[-–—:]\s*/i, '').replace(/^.*?\b20\d\d\s*[-–—:]\s*/, '') || text;
+        if (kind === 'talk') label = text.replace(/^public\s+talk\s*[-–—:]?\s*/i, '') || text;
+        if (kind === 'mtg') label = cells[0].textContent.replace(/[\s\u00a0]+/g, ' ').trim();
+        out.push({kind, path, anchor, label});
+      }
+      if (out.length) return out;
+    }
+  }
+  return out;
+}
 function mtgIndex(book, dir){
   if (dir === undefined) dir = mtg.dir;
   const key = `${book.id}|${book.built || book.updated || book.added}|${dir}`;
@@ -2758,6 +2809,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.0.3', 'This week takes the Watchtower study and public talk from your monthly schedule page.'],
   ['3.0.2', 'The library is now called “Chris’s Bible library”.'],
   ['3.0.1', 'This week shows your Watchtower study page too. On an iPhone the top and bottom toolbars always stay in view.'],
   ['3.0', 'Meeting page for the week from your own notes; your name highlighted on meeting pages, with your coming parts listed; Meeting mode; pop-ups read aloud; softer pictures in night colours; Check storage and Tidy up in About; the timer button can be hidden on one device.'],
@@ -2862,7 +2914,7 @@ const HELP_HTML = `<h3>Help</h3>
   <h4>This week’s meeting</h4>
   <ul><li>The library screen and the <b>Contents</b> button show <b>This week</b>: tap the Bible reading (e.g. <b>Ezekiel 1-2</b>) to open those chapters in your notes, or <b>Meeting workbook &amp; Watchtower study</b> to open this week on wol.jw.org. ‹ › change the week.</li>
   <li>The Bible reading comes from the builder (1.10 or later), which gets it from wol.jw.org when it builds.</li>
-  <li><b>Watchtower study</b> opens your own Watchtower study page for that week, from the folder set in <b>Aa → Meetings</b> (any folder with “Watchtower” in its name, unless you change it), found by the dates in its name in the same way.</li>
+  <li><b>Watchtower study</b> and <b>Public talk</b> open your own pages for that week, taken from the week’s row of your monthly schedule page (e.g. “November 2026”). If there isn’t one, the Watchtower study page is looked for in the folder set in <b>Aa → Meetings</b>, by the dates in its name.</li>
   <li><b>Meeting page</b> opens your own page for that week from the meeting folder. The reader finds it from the dates in the page’s name, like “November 30–December 6”, “7-13 December” or “2026-12-03”.</li></ul>
   <h4>Your parts</h4>
   <ul><li>Type your name in <b>Aa → Meetings → Your name</b> (for more than one spelling, separate them with commas, e.g. “Chris Smith, C. Smith”). Your name is then shaded green on meeting pages.</li>
@@ -2919,7 +2971,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.0.2', APP_DATE = '5 December 2026';
+const APP_VERSION = '3.0.3', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
