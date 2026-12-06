@@ -2567,8 +2567,9 @@ addEventListener('scroll', () => { if (scrollY || scrollX) scrollTo(0, 0); }, {p
 document.addEventListener('focusout', () => setTimeout(() => { if (scrollY || scrollX) scrollTo(0, 0); }, 60));
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.height >= innerHeight - 1 && (scrollY || scrollX)) scrollTo(0, 0); });
 /* ---------- meeting pages: this week's page, your parts, meeting mode ---------- */
-const MON_RX = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
-const monNo = s => ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(String(s).slice(0, 3).toLowerCase());
+// month names, also misspelt ones like "Decmber", "Ocober" or "Febuary": the first letters, then any letters
+const MON_RX = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct?|nov|dec)[a-z]*';
+const monNo = s => { const t = String(s).toLowerCase(); return t.startsWith('oc') ? 9 : ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(t.slice(0, 3)); };
 function inDir(p, dir){ const d = String(dir || '').toLowerCase(); return !!(p && d && p.toLowerCase().includes(d)); }
 function isMtgPage(p){ return inDir(p, mtg.dir); }
 function isWtPage(p){ return inDir(p, mtg.wdir); }
@@ -2589,7 +2590,8 @@ function datesOf(s, yearText){
   if (a[0] < 0 || b[0] < 0 || a[0] > 11 || b[0] > 11 || a[1] < 1 || a[1] > 31 || b[1] < 1 || b[1] > 31) return null;
   const make = y => { const f = new Date(y, a[0], a[1]), to = new Date(y + (b[0] < a[0] ? 1 : 0), b[0], b[1]); return {from: f, to}; };
   let r;
-  if (ys.length) r = make(ys[0]);
+  if (ys.length && b[0] < a[0] && m && new RegExp(`(?<!\\d)${ys[0]}(?!\\d)`).test(t.slice(m.index + m[0].length)) && !new RegExp(`(?<!\\d)${ys[0]}(?!\\d)`).test(t.slice(0, m.index + m[0].length))) r = make(ys[0] - 1);
+  else if (ys.length) r = make(ys[0]);
   else { const now = Date.now(), y0 = new Date().getFullYear(); r = [y0 - 1, y0, y0 + 1].map(make).sort((x, y) => Math.abs(x.from - now) - Math.abs(y.from - now))[0]; }
   if (r.to < r.from || r.to - r.from > 15 * 86400000) return null;
   return r;
@@ -2614,10 +2616,16 @@ async function loadSched(b, wi){
   for (const [, p] of cands.slice(0, 8)) {
     let doc; try { const r = await get('files', b.id + '/' + p); doc = new DOMParser().parseFromString(decodeHtml(r.data), 'text/html'); } catch(e){ continue; }
     const yr = ((b.titles && b.titles[p]) || '') + ' ' + p + ' ' + (doc.body.textContent || '').slice(0, 300);
+    let curD = null, left = 0, dateText = '';
     for (const tr of doc.querySelectorAll('tr')) {
-      const cells = [...tr.cells]; if (cells.length < 2) continue;
-      const d = datesOf(cells[0].textContent.replace(/[\s\u00a0]+/g, ' '), yr);
-      if (!d || d.from.getTime() > hi || d.to.getTime() + 86399999 < lo) continue;
+      const cells = [...tr.cells]; if (!cells.length) continue;
+      // the week's date box, which may span the next few rows (one row per link)
+      const first = cells[0].textContent.replace(/[\s\u00a0]+/g, ' ').trim();
+      const d0 = cells.length > 1 && !cells[0].querySelector('a[href]') ? datesOf(first, yr) : null;
+      if (d0) { curD = d0; left = Math.max(1, +cells[0].rowSpan || 1); dateText = first; }
+      else if (left <= 0) curD = null;
+      const d = curD; left--;
+      if (!d || d.from.getTime() > hi || d.to.getTime() + 86399999 < lo) { if (out.length) return out; continue; }
       for (const a of tr.querySelectorAll('a[href]')) {
         const href = a.getAttribute('href') || ''; if (/^(https?:|mailto:|javascript:)/i.test(href)) continue;
         const path = findPage(b, resolvePath(p, href)); if (!path) continue;
@@ -2627,11 +2635,11 @@ async function loadSched(b, wi){
         let label = text;
         if (kind === 'wt') label = text.replace(/^watch\s?tower\s*[-–—:]\s*/i, '').replace(/^.*?\b20\d\d\s*[-–—:]\s*/, '') || text;
         if (kind === 'talk') label = text.replace(/^public\s+talk\s*[-–—:]?\s*/i, '') || text;
-        if (kind === 'mtg') label = cells[0].textContent.replace(/[\s\u00a0]+/g, ' ').trim();
+        if (kind === 'mtg') label = dateText || text;
         out.push({kind, path, anchor, label});
       }
-      if (out.length) return out;
     }
+    if (out.length) return out;
   }
   return out;
 }
@@ -2809,6 +2817,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.0.4', 'Schedule pages whose week box spans several rows now work; misspelt month names in page names (e.g. “Decmber”, “Ocober”) are understood.'],
   ['3.0.3', 'This week takes the Watchtower study and public talk from your monthly schedule page.'],
   ['3.0.2', 'The library is now called “Chris’s Bible library”.'],
   ['3.0.1', 'This week shows your Watchtower study page too. On an iPhone the top and bottom toolbars always stay in view.'],
@@ -2971,7 +2980,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.0.3', APP_DATE = '5 December 2026';
+const APP_VERSION = '3.0.4', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
