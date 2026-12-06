@@ -2580,7 +2580,8 @@ function isMeetingish(p){ return isMtgPage(p) || isWtPage(p); }
 function datesOf(s, yearText){
   let t = String(s || ''); try { t = decodeURIComponent(t); } catch(e){}
   t = t.replace(/\.html?$/i, '').replace(/[_+]/g, ' ').replace(/[‐-―−]/g, '-').replace(/\s+(?:to|until)\s+/gi, '-');
-  const ys = [...String(yearText || t).matchAll(/(?<!\d)(20\d\d)(?!\d)/g)].map(m => +m[1]);
+  // years in the name first, then the folders nearest the page ("Bible 2013/Months/2026/November 2026" is 2026)
+  const ys = [...new Set([...t.matchAll(/(?<!\d)(20\d\d)(?!\d)/g), ...[...String(yearText || '').matchAll(/(?<!\d)(20\d\d)(?!\d)/g)].reverse()].map(m => +m[1]))];
   const M = `\\b(${MON_RX})\\.?`, D = '(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)';
   let m, a, b;
   if ((m = new RegExp(`${M}\\s*${D},?\\s*(?:20\\d\\d\\s*)?-\\s*(?:${M}\\s*)?${D}`, 'i').exec(t))) { a = [monNo(m[1]), +m[2]]; b = [m[3] ? monNo(m[3]) : a[0], +m[4]]; }
@@ -2617,7 +2618,7 @@ async function loadSched(b, wi){
   const lo = wi.mon.getTime(), hi = wi.sun.getTime() + 86399999, out = [];
   for (const [, p] of cands.slice(0, 8)) {
     let doc; try { const r = await get('files', b.id + '/' + p); doc = new DOMParser().parseFromString(decodeHtml(r.data), 'text/html'); } catch(e){ continue; }
-    const yr = ((b.titles && b.titles[p]) || '') + ' ' + p + ' ' + (doc.body.textContent || '').slice(0, 300);
+    const yr = p + ' ' + ((b.titles && b.titles[p]) || '') + ' ' + p.split('/').pop();   // the last year mentioned counts
     let curD = null, left = 0, dateText = '';
     for (const tr of doc.querySelectorAll('tr')) {
       const cells = [...tr.cells]; if (!cells.length) continue;
@@ -2819,6 +2820,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.0.6', 'Fixed: the schedule’s year was taken from “Bible 2013” in the folder name, so the Watchtower study and public talk didn’t show.'],
   ['3.0.5', 'A Watchtower study or public talk linked from your schedule but missing from the book is shown, with a note.'],
   ['3.0.4', 'Schedule pages whose week box spans several rows now work; misspelt month names in page names (e.g. “Decmber”, “Ocober”) are understood.'],
   ['3.0.3', 'This week takes the Watchtower study and public talk from your monthly schedule page.'],
@@ -2983,7 +2985,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.0.5', APP_DATE = '5 December 2026';
+const APP_VERSION = '3.0.6', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
