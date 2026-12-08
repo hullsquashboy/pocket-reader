@@ -1970,6 +1970,8 @@ addEventListener('resize', () => { if (!$('#zoom').hidden) zFit(); });
 /* ---------- books from an address (a NAS through Tailscale, or a web site) ---------- */
 const tagOf = h => h.get('etag') || h.get('last-modified') || (h.get('content-length') ? 'size ' + h.get('content-length') : '');
 function netMsg(url){
+  if (/(^|\.)(drive|docs)\.google\.com$|(^|\.)(dropbox\.com|onedrive\.live\.com|1drv\.ms|icloud\.com)$/i.test((() => { try { return new URL(url).hostname; } catch(e){ return ''; } })()))
+    return 'Google Drive (and Dropbox, OneDrive, iCloud) share links can’t be downloaded by a web app – they don’t allow it. Instead tap Add a ZIP, then Browse → Drive (or Google Drive) → your folder, and choose the ZIP there. See Help → Adding books.';
   if (location.protocol === 'https:' && /^http:/i.test(url)) return 'This reader is a secure (https) page, so browsers won’t let it download from an http:// address. Use the https:// address (Tailscale Serve gives your NAS one).';
   return 'Couldn’t download from that address. Check the device is connected (Tailscale on), and the address is right. If the book is on a different site from this reader, open the reader from the same address as your books (see Help → Books from your NAS).';
 }
@@ -2823,6 +2825,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.0.8', 'A Google Drive (or Dropbox, OneDrive, iCloud) share link in Add from address now explains how to add the ZIP from the Files app instead.'],
   ['3.0.7', 'iPhone and iPad: a ZIP in Synology Drive (and other file apps) can be chosen – it was greyed out.'],
   ['3.0.6', 'Fixed: the schedule’s year was taken from “Bible 2013” in the folder name, so the Watchtower study and public talk didn’t show.'],
   ['3.0.5', 'A Watchtower study or public talk linked from your schedule but missing from the book is shown, with a note.'],
@@ -2918,6 +2921,7 @@ const HELP_HTML = `<h3>Help</h3>
   <ul><li>On your PC, build the book with <b>Pocket Bible Reader Builder</b>.</li>
   <li>To get a newer build, tap <b>Update</b> on the book. On a PC (Chrome or Edge) it opens the same file again from where you added it (the first time, the browser asks you to allow it). On a phone or tablet it opens the file picker – choose the book from Google Drive.</li>
   <li>Here, tap <b>Add a ZIP</b> and choose the file. To update after a rebuild, add the new file the same way — your reading place, bookmarks and highlights are kept.</li>
+  <li><b>From Google Drive on an iPhone or iPad</b>: in the <b>Files</b> app, tap <b>Browse → ⋯ → Edit</b> and turn on <b>Drive</b> (the Google Drive app must be installed and signed in). Then here tap <b>Add a ZIP → Browse → Drive</b> and choose the ZIP. A Google Drive share link won’t work with <b>Add from address</b> – Google doesn’t let web apps download from those links.</li>
   <li><b>Phone-size copy</b>: the builder (2.4 or later) can also save “… - phone.zip” with smaller pictures. Add that one on a phone – it’s the same book, so your marks stay with it.</li>
   <li><b>Part files</b>: “… - part.zip” holds just the pages of one folder (e.g. this month’s meeting pages), made with <b>Build one part</b> in the builder. Add it with <b>Add a ZIP</b> and those pages are put into the book you already have – a much smaller download. It only fits the whole book it was made from; after the next whole-book build, add that instead.</li>
   <li><b>About → Check storage</b> shows how much space each book takes, and <b>Tidy up</b> clears anything left over from older versions.</li></ul>
@@ -2989,7 +2993,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.0.7', APP_DATE = '5 December 2026';
+const APP_VERSION = '3.0.8', APP_DATE = '5 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
