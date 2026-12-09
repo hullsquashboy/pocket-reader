@@ -396,6 +396,8 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
       <p class="note">“As in Word” keeps the gaps you set in Word between paragraphs, like iSilo. “Even” puts the same small gap after every paragraph.</p>
       <h4>Verse previews</h4><div class="seg" id="sPv"><button data-v="hover">On hover</button><button data-v="tap">Tap first</button><button data-v="off">Off</button></div>
       <p class="note">Shows the verse or passage a link points to in a small box. “On hover” is for a computer mouse. “Tap first” is for phones and tablets: the first tap shows the verse, and “Open” goes there.</p>
+      <h4>Pop-up height</h4><div class="seg" id="sPvH"><button data-v="fit">Fit the verse</button><button data-v="fixed">As I sized it</button></div>
+      <p class="note">“Fit the verse” makes the box just tall enough for what it shows, so one verse gets a small box and a long passage a taller one, up to the size you last dragged it to. “As I sized it” keeps the box the same size every time. This is set for this device.</p>
       <h4>Swipe left or right</h4><div class="seg" id="sSw"><button data-v="on">Back / Forward</button><button data-v="off">Off</button></div>
       <p class="note">On a phone or tablet, swipe right to go Back and left to go Forward.</p>
       <h4>Page turning</h4><div class="seg" id="sTap"><button data-v="on">Tap edges</button><button data-v="off">Scroll only</button></div>
@@ -1251,8 +1253,15 @@ async function buildPreview(a){
 function placePreview(a){
   const r = a.getBoundingClientRect(), w = pvSize ? Math.min(pvSize.w, innerWidth - 16) : Math.min(560, innerWidth * 0.92);
   pv.style.width = w + 'px';
-  if (pvSize) { pv.style.height = Math.min(pvSize.h, innerHeight - 16) + 'px'; pv.style.maxHeight = 'none'; } else { pv.style.height = ''; pv.style.maxHeight = ''; }
-  const h = pvSize ? Math.min(pvSize.h, innerHeight - 16) : Math.min(pv.scrollHeight, innerHeight * 0.55);
+  let h;
+  if (pvFit === 'fit') {
+    // just tall enough for what it shows, up to the size you last dragged it to (or the usual size)
+    const maxH = Math.min(pvSize ? pvSize.h : Math.min(innerHeight * 0.55, 480), innerHeight - 16);
+    pv.style.height = ''; pv.style.maxHeight = maxH + 'px'; h = pv.offsetHeight;
+  } else {
+    if (pvSize) { pv.style.height = Math.min(pvSize.h, innerHeight - 16) + 'px'; pv.style.maxHeight = 'none'; } else { pv.style.height = ''; pv.style.maxHeight = ''; }
+    h = pvSize ? Math.min(pvSize.h, innerHeight - 16) : Math.min(pv.scrollHeight, innerHeight * 0.55);
+  }
   const below = innerHeight - r.bottom - 12, above = r.top - 12;
   pv.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
   pv.style.top = (below >= h || below >= above ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + 'px';
@@ -2489,6 +2498,17 @@ for (const root of ['#page', '#sdPage']) $(root).addEventListener('click', e => 
 
 /* ---------- the pop-up: drag its title bar to move it, its corner to resize it (size remembered) ---------- */
 let pvSize = null; try { pvSize = JSON.parse(localStorage.getItem('pr-pvsize') || 'null'); } catch(e){}
+let pvFit = 'fit'; try { pvFit = localStorage.getItem('pr-pvfit') === 'fixed' ? 'fixed' : 'fit'; } catch(e){}
+(() => {
+  const seg = $('#sPvH'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.v === pvFit); };
+  mark();
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pvFit = b.dataset.v; try { localStorage.setItem('pr-pvfit', pvFit); } catch(e){} mark(); if (!pv.hidden && pvFor) placePreview(pvFor); });
+  // when what the box shows changes (a link followed inside it, a picture loading), keep it on the screen
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (pv.hidden) return; const r = pv.getBoundingClientRect();
+    if (r.bottom > innerHeight - 8) pv.style.top = Math.max(8, innerHeight - 8 - r.height) + 'px';
+  }).observe(pv);
+})();
 (() => {
   const head = pv.querySelector('.pvh'), grip = $('#pvGrip');
   let mv = null, rs = null;
@@ -2825,6 +2845,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.0.9', 'The verse pop-up now fits what it shows: a short verse gets a small box, a long passage a taller one, up to the size you dragged it to. Aa → Pop-up height switches back to a fixed size.'],
   ['3.0.8', 'A Google Drive (or Dropbox, OneDrive, iCloud) share link in Add from address now explains how to add the ZIP from the Files app instead.'],
   ['3.0.7', 'iPhone and iPad: a ZIP in Synology Drive (and other file apps) can be chosen – it was greyed out.'],
   ['3.0.6', 'Fixed: the schedule’s year was taken from “Bible 2013” in the folder name, so the Watchtower study and public talk didn’t show.'],
@@ -2955,7 +2976,7 @@ const HELP_HTML = `<h3>Help</h3>
   <h4>A page beside the page (tablet or PC)</h4>
   <ul><li>On a wide screen, open a link beside the page you’re reading: <b>Beside</b> in a verse pop-up, or <kbd>Ctrl</kbd>+click (or middle-click) a link. Links in that pane open in it; ← goes back there, <b>Open here</b> moves it to the main pane, ✕ closes it. Drag the pane’s left edge to make it wider or narrower (double-click the edge for half and half).</li></ul>
   <h4>Pop-ups</h4>
-  <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone, tap it once with <b>Tap first</b> on) to see it in a box; <b>Open</b> goes there. The box stays open until you close it (✕, <kbd>Esc</kbd>, or tap outside it). Drag its title bar to move it and its bottom-right corner to resize it (double-click the corner for the usual size). Links in the box open in the box (‹ goes back); <kbd>Ctrl</kbd>+click opens one in the page. Change this in <b>Aa → Verse previews</b>.</li>
+  <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone, tap it once with <b>Tap first</b> on) to see it in a box; <b>Open</b> goes there. The box stays open until you close it (✕, <kbd>Esc</kbd>, or tap outside it). Drag its title bar to move it and its bottom-right corner to resize it (double-click the corner for the usual size). The box fits what it shows, up to the size you dragged it to; to keep it the same size every time, choose <b>Aa → Pop-up height → As I sized it</b>. Links in the box open in the box (‹ goes back); <kbd>Ctrl</kbd>+click opens one in the page. Change this in <b>Aa → Verse previews</b>.</li>
   <li>References with a small ↗ open jw.org (they need an internet connection).</li></ul>
   <h4>Search</h4>
   <ul><li>Magnifier or <kbd>Ctrl</kbd>+<kbd>F</kbd>. <b>Find</b> goes to the next match from where you’re reading; then use ◀ ▶ in the find bar or <kbd>F3</kbd> / <kbd>Shift</kbd>+<kbd>F3</kbd>. <b>All</b> lists every match.</li>
@@ -2993,7 +3014,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.0.8', APP_DATE = '5 December 2026';
+const APP_VERSION = '3.0.9', APP_DATE = '9 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
