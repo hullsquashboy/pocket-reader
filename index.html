@@ -2574,7 +2574,7 @@ function weekHTML(books){
 async function renderWeek(){
   const html = B ? weekHTML([B]) : weekHTML(await all('books'));
   for (const id of ['#weekToc', '#weekLib']) { const el = $(id); if (el && (id === '#weekToc' ? B : !B || rd.hidden)) el.innerHTML = html; }
-  if (B && !rd.hidden) renderParts([B], ['#partsToc']);
+  if (B && !rd.hidden) { renderParts([B], ['#partsToc']); if (!$('#bix').hidden) bixWeek(); }
 }
 async function weekClick(e){
   const n = e.target.closest('[data-wk]');
@@ -2631,14 +2631,6 @@ function applyBix(){
     if (DATE_LINE.test(t)) { el.classList.add('bixh'); continue; }
     if (!title && t.length < 90) { title = t; el.classList.add('bixh'); }
   }
-  // this week (always the real this week, whatever week the Contents panel is showing)
-  const keep = weekOff; weekOff = 0; try { weekHTML([B]); } catch(e){} weekOff = keep;
-  const btns = [];
-  if (weekTarget) btns.push(`<button class="rd" data-wkread="1">✓ Tick this<br>week’s reading</button>`);
-  const mi = weekMtg.findIndex(m => !m.wt && !m.talk), wi = weekMtg.findIndex(m => m.wt);
-  if (mi >= 0) btns.push(`<button data-wkmtg="${mi}">Midweek<br>meeting</button>`);
-  if (wi >= 0) btns.push(`<button data-wkmtg="${wi}">Watchtower<br>study</button>`);
-  if (weekTarget && btns.length < 3) btns.push(`<button data-wknotes="1">This week’s<br>reading</button>`);
   const rec = recentList()[0];
   const today = new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
   const grid = (from, to, cls) => BIBLE.slice(from, to).map(([key, name, , ab]) => {
@@ -2649,15 +2641,38 @@ function applyBix(){
   box.innerHTML = `<div class="bxw">
     ${title ? `<h1 class="bxt">${esc(title)}</h1>` : ''}<p class="bxd">${esc(today)}</p>
     ${rec ? `<button class="bxc" data-bxp="${esc(rec.p)}"><span><small>CONTINUE READING</small><b>${esc(pageName(rec.p))}</b><span class="m">${esc(agoOf(rec.t))}</span></span><span class="go">Resume</span></button>` : ''}
-    ${btns.length ? `<div class="bxr" style="grid-template-columns:repeat(${btns.length},minmax(0,1fr))">${btns.join('')}</div>` : ''}
+    <div class="bxr" hidden></div>
     <div class="bxh ot">HEBREW-ARAMAIC SCRIPTURES</div><div class="bxg">${grid(0, 39, 'ot')}</div>
     <div class="bxh nt">CHRISTIAN GREEK SCRIPTURES</div><div class="bxg">${grid(39, 66, 'nt')}</div>
   </div>`;
   box.hidden = false;
+  bixWeek();
+}
+// this week's buttons (always the real this week, whatever week the Contents panel is showing).
+// Called again when your monthly schedule page has been read, as that is where the midweek meeting often comes from.
+function bixWeek(){
+  const row = $('#bix .bxr'); if (!row) return;
+  const keep = weekOff; weekOff = 0; try { weekHTML([B]); } catch(e){} weekOff = keep;
+  const btns = [];
+  if (weekTarget) btns.push(`<button class="rd" data-wkread="1">✓ Tick this<br>week’s reading</button>`);
+  const mi = weekMtg.findIndex(m => !m.wt && !m.talk), wi = weekMtg.findIndex(m => m.wt), ti = weekMtg.findIndex(m => m.talk);
+  if (mi >= 0) btns.push(`<button data-wkmtg="${mi}">Midweek<br>meeting</button>`);
+  else {
+    // your schedule page names this week's meeting, but that page isn't in the book: say so when tapped
+    let miss = null; try { miss = (schedCache.get(schedKey(B, weekInfo(0))) || []).find(it => it.kind === 'mtg' && !it.path); } catch(e){}
+    if (miss) btns.push(`<button data-bxmiss="${esc(miss.label || 'This week’s meeting page')}">Midweek<br>meeting</button>`);
+  }
+  if (wi >= 0) btns.push(`<button data-wkmtg="${wi}">Watchtower<br>study</button>`);
+  if (ti >= 0) btns.push(`<button data-wkmtg="${ti}">Public<br>talk</button>`);
+  if (weekTarget && btns.length < 3) btns.push(`<button data-wknotes="1">This week’s<br>reading</button>`);
+  row.innerHTML = btns.join(''); row.hidden = !btns.length;
+  row.style.gridTemplateColumns = `repeat(${Math.min(btns.length, 4)},minmax(0,1fr))`;
 }
 // the week buttons always mean the real this week, even if the Contents panel was showing another week
 $('#bix').addEventListener('click', e => { if (e.target.closest('[data-wkread],[data-wkmtg],[data-wknotes]')) { const k = weekOff; weekOff = 0; try { weekHTML([B]); } catch(x){} weekOff = k; } }, true);
 $('#bix').addEventListener('click', e => {
+  const ms = e.target.closest('[data-bxmiss]');
+  if (ms) { toast(`This week’s meeting page (${ms.dataset.bxmiss}) is linked from your month page but isn’t in this book. Build the book again to include it.`, 6000); return; }
   const c = e.target.closest('[data-bxp]'); if (c) { const from = cur; go(c.dataset.bxp, null, 0).then(() => showBackChip(from)); return; }
   const a = e.target.closest('a.bxk'); if (a) { e.preventDefault(); followLink(a); }
 });
@@ -3059,6 +3074,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.1.1', 'Bible books page: the Midweek meeting button now also appears when the meeting comes from your month page, and says so if that week’s meeting page isn’t in the book. A Public talk button is added when there is one.'],
   ['3.1', 'New library: Continue reading, this week as buttons, your coming parts with dates, bookmarks from every book, search every book, and one Add book button. Your Bible books Contents page shows Today first: Continue reading, this week’s reading and meetings, and all 66 books in a compact grid (Aa → Bible books page → As in Word shows it as before).'],
   ['3.0.9', 'The verse pop-up now fits what it shows: a short verse gets a small box, a long passage a taller one, up to the size you dragged it to. Aa → Pop-up height switches back to a fixed size.'],
   ['3.0.8', 'A Google Drive (or Dropbox, OneDrive, iCloud) share link in Add from address now explains how to add the ZIP from the Files app instead.'],
@@ -3232,7 +3248,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.1', APP_DATE = '11 December 2026';
+const APP_VERSION = '3.1.1', APP_DATE = '11 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
