@@ -294,6 +294,94 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(90vw,460px);font-size:15px;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 .scope{display:flex;gap:16px;margin:10px 0 4px;font-size:15px}
 .scope label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+
+/* ---------- library 3.1: "Today" layout ---------- */
+:root{--card:light-dark(#ffffff,#1e2024)}body.sepia{--card:#f8f0de}body.night{--card:#1a1b1e}body.paper{--card:#ffffff}
+#lib .lw{max-width:1200px;margin:0 auto}
+.ltop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 14px;margin-bottom:20px}
+.lhi{flex:1 1 280px;min-width:0}
+.ldate{margin:0 0 2px;font-size:14px;font-weight:600;letter-spacing:.05em;color:var(--mute);text-transform:uppercase}
+#lib h2#libHi{font-size:clamp(28px,4vw,38px);margin:0}
+.lsrch{display:flex;align-items:center;gap:8px;flex:0 1 360px;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+.lsrch input{border:0;outline:0;background:transparent;flex:1;min-width:0;font:inherit;color:inherit;min-height:42px}
+.lsrch .i{color:var(--mute);flex:none}
+.lsrch:focus-within{outline:2px solid var(--rib);outline-offset:1px}
+.addw{position:relative}
+.addb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--rib);color:#fff;font-weight:600}
+.addb:hover{background:color-mix(in srgb,var(--rib) 86%,#000)}
+.imp.addm{position:absolute;right:0;top:calc(100% + 6px);z-index:25;flex-direction:column;align-items:stretch;gap:6px;width:min(290px,calc(100vw - 32px));padding:10px;margin:0;background:var(--bg);border:1px solid var(--rule);border-radius:14px;box-shadow:0 12px 34px rgb(0 0 0 / .2)}
+.imp.addm:not([hidden]){display:flex}
+.addm label,.addm .impb{justify-content:flex-start;width:100%;box-sizing:border-box}
+.addm .note{margin:4px 4px 0;font-size:13px;color:var(--mute)}
+@media (max-width:560px){.lsrch{flex:1 1 100%;order:3}.addw{margin-left:auto}}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr)}}
+.lmain,.lside{display:flex;flex-direction:column;gap:18px;min-width:0}
+#lib .week,#lib .parts{max-width:none;margin:0;border-radius:16px}
+.cont{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
+.cont .cv{width:52px;height:70px;border-radius:4px 7px 7px 4px;flex:none;display:flex;align-items:flex-end;padding:5px;box-sizing:border-box;color:#fff;font:700 10px/1.1 Literata,serif;overflow:hidden;box-shadow:inset 4px 0 0 rgb(0 0 0 / .18)}
+.cont .cb{flex:1;min-width:0}
+.cont small{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--mute)}
+.cont .ct{font:700 20px/1.25 Literata,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cont .cm{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cont .pbar{display:block;width:auto;margin-right:0;height:5px;border-radius:3px;background:var(--rule);margin-top:8px;overflow:hidden}.cont .pbar i{display:block;height:5px;background:#2f5d50}
+body.night .cont .pbar i{background:#4f9a84}
+.cont button.go{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--rib);color:#fff;font-weight:600;flex:none}
+@media (max-width:420px){.cont{gap:12px;padding:14px}.cont .cv{display:none}}
+#weekLib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;padding:10px 12px 12px}
+#weekLib[hidden]{display:none}
+#weekLib>.wkh,#weekLib>.note,#weekLib>p{grid-column:1/-1}
+#weekLib .wkb{margin-top:8px;background:var(--card)}
+@media (max-width:520px){#weekLib{grid-template-columns:minmax(0,1fr)}}
+.lh{font-size:17px;margin:0 0 8px}
+#lib .shelf{display:flex;flex-direction:column;gap:0;border:1px solid var(--rule);border-radius:14px;background:var(--card);overflow:hidden}
+#lib .shelf:has(.empty){border:0;background:none}
+#lib .book{border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--rule);align-items:center}
+#lib .book:last-child{border-bottom:0}
+#lib .book .spine{width:6px;height:34px;border-radius:3px;margin-left:14px}
+#lib .book .bd{padding:10px 12px;gap:1px;min-width:0}
+#lib .book .t{font:700 17px/1.25 Literata,Georgia,serif}
+#lib .book .m{font-size:13px}
+#lib .book .acts{margin:0 6px 0 0;flex:none;gap:2px}
+@media (max-width:520px){#lib .book{flex-wrap:wrap}#lib .book .acts{width:100%;margin:-6px 0 6px;padding-left:26px;justify-content:flex-start}}
+#lib .parts{background:var(--card);padding:10px 12px 12px}
+.parts button.pt{flex-direction:row;align-items:center;gap:12px}
+.parts button.pt .pd{width:48px;flex:none;text-align:center;border-radius:10px;background:var(--bar);padding:5px 0;line-height:1.1}
+.parts button.pt .pd small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+.parts button.pt .pd b{font:700 19px Literata,Georgia,serif}
+.parts button.pt.soon .pd{background:var(--rib);color:#fff}.parts button.pt.soon .pd small{color:#fff}
+.parts button.pt .pw{display:flex;flex-direction:column;min-width:0;gap:1px}
+.pinsc{border:1px solid var(--rule);border-radius:16px;background:var(--card);padding:12px 14px}
+.pinsc h3{font-size:15px;margin:0 0 8px}
+.pinsc .chips{display:flex;flex-wrap:wrap;gap:6px}
+.pinsc button{min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--bar);font-size:14px;color:inherit}
+.pinsc button small{color:var(--mute);margin-left:5px}
+.lfoot{color:var(--mute);font-size:13px;margin:0}.lfoot .ver{margin:0}
+/* ---------- the Bible books page, "Today first" ---------- */
+#bix{padding:16px max(16px,4vw) 4px}
+.bxw{max-width:780px;margin:0 auto;container:bxw/inline-size;display:flex;flex-direction:column;gap:12px;font-family:"Source Sans 3",system-ui,sans-serif}
+.bxt{font:700 clamp(19px,3.4vw,24px)/1.2 Literata,Georgia,serif;margin:0;text-align:center}
+.bxd{margin:-6px 0 0;text-align:center;color:var(--mute);font-size:14px}
+.bxc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--rule);border-radius:14px;background:var(--card);color:inherit}
+.bxc>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+.bxc small{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
+.bxc b{font:700 17px/1.25 Literata,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bxc .m{font-size:13px;color:var(--mute)}
+.bxc .go{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;background:var(--rib);color:#fff;font-weight:600}
+.bxr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bxr button{min-height:52px;padding:4px 6px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:inherit;font-size:13px;font-weight:600;line-height:1.2}
+.bxr button.rd{border-color:#2f5d50;color:#2f5d50}body.night .bxr button.rd{border-color:#4f9a84;color:#7cc2ab}
+.bxh{font-size:12px;font-weight:700;letter-spacing:.06em;margin:2px 0 -6px}
+.bxh.ot{color:#1f6f8b}.bxh.nt{color:#9b2c2c}body.night .bxh.ot{color:#6fb3cc}body.night .bxh.nt{color:#e08b8b}
+.bxg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.bxk{display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:8px;background:#1f6f8b;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:14px;line-height:1.1;text-align:center;padding:0 2px}
+.bxk.nt{background:#9b2c2c}
+.bxk:hover{filter:brightness(1.12)}
+.bxk.off{opacity:.35;cursor:default}
+.bxk .f{display:none}
+@container bxw (min-width:620px){.bxg{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.bxk .s{display:none}.bxk .f{display:inline}.bxk{font-size:15px;font-weight:600;min-height:38px}}
+#page .bixh{display:none!important}
+@media print{#bix{display:none!important}#page .bixh{display:revert!important}}
 </style>
 </head>
 <body>
@@ -311,28 +399,43 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
 </div>
 <main id="main">
   <section class="view" id="lib">
-    <h2>Chris’s Bible library</h2>
-    <p class="sub">Read the HTML pages you saved from Word, with their links, tables and pictures. Books stay on this device, in this browser.</p>
-    <p class="ver" id="verLib"></p>
-    <p class="infolinks"><button class="lnk" data-info="about">About</button> · <button class="lnk" data-info="help">Help</button></p>
-    <div class="imp">
-      <label class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Add a ZIP<input type="file" id="fZip" accept=".zip,application/zip"></label>
-      <label><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>Add files<input type="file" id="fFiles" multiple accept=".htm,.html,image/*,.xml,.css,.zip,application/zip"></label>
-      <button class="impb" id="bUrl" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Add from address</button>
-      <label id="lDir" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>Add a folder<input type="file" id="fDir" webkitdirectory multiple></label>
+    <div class="lw">
+    <div class="ltop">
+      <div class="lhi"><p class="ldate" id="libDate"></p><h2 id="libHi">Chris’s Bible library</h2></div>
+      <form class="lsrch" id="libSrch" role="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="libQ" type="search" placeholder="Search every book…" aria-label="Search every book" enterkeyhint="search"></form>
+      <div class="addw"><button type="button" class="addb" id="bAdd" aria-expanded="false" aria-controls="addMenu"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add book</button>
+        <div class="imp addm" id="addMenu" hidden>
+          <label class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Add a ZIP<input type="file" id="fZip" accept=".zip,application/zip"></label>
+          <label><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>Add files<input type="file" id="fFiles" multiple accept=".htm,.html,image/*,.xml,.css,.zip,application/zip"></label>
+          <button class="impb" id="bUrl" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Add from address</button>
+          <label id="lDir" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>Add a folder<input type="file" id="fDir" webkitdirectory multiple></label>
+        <p class="note">Books stay on this device, in this browser. Make a book on your PC with Pocket Bible Reader Builder.</p>
+        </div>
+      </div>
     </div>
     <div id="newer" hidden></div>
     <form class="urlf" id="urlForm" hidden><input id="urlIn" type="url" placeholder="https://yournas.your-tailnet.ts.net/NWT-2026-Notes.zip" aria-label="Address of the book file" required><button type="submit">Add</button></form>
     <div class="urlnote" id="urlNote" hidden>The address of a book file on your NAS (through Tailscale) or a web site. The reader remembers it, so the book can be updated with one tap.
       <br><label><input type="checkbox" id="autoUpd"> Download new versions automatically when the library opens</label></div>
-    <div class="week" id="weekLib"></div>
-    <div class="parts" id="partsLib" hidden></div>
     <div id="srv" hidden><h3>Books on this server</h3><div id="srvList"></div></div>
     <p id="msg" role="status"></p>
-    <div class="shelf" id="shelf"></div>
+    <div class="lgrid">
+      <div class="lmain">
+        <div class="cont" id="contLib" hidden></div>
+        <div class="week" id="weekLib"></div>
+        <div class="lbooks"><h3 class="lh">Your books</h3><div class="shelf" id="shelf"></div></div>
+      </div>
+      <div class="lside">
+        <div class="parts" id="partsLib" hidden></div>
+        <div class="pinsc" id="pinsLib" hidden></div>
+        <p class="lfoot"><span class="ver" id="verLib"></span> · <button class="lnk" data-info="about">About</button> · <button class="lnk" data-info="help">Help</button></p>
+      </div>
+    </div>
+    </div>
   </section>
   <section class="view" id="rd" hidden>
     <div id="mtgRow" hidden><a id="mtgBar" hidden target="_blank" rel="noopener"><span class="mtgi">⏱</span><span><b>Open the meeting timer</b> <small id="mtgHost"></small></span><span class="mtgx">↗</span></a><button id="mmBtn" type="button" title="Meeting mode (M): the outline fills the screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Meeting mode</span></button></div>
+    <div id="bix" hidden></div>
     <article id="page"></article>
   </section>
   <section id="side" hidden aria-label="Page beside">
@@ -396,6 +499,8 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
       <p class="note">“As in Word” keeps the gaps you set in Word between paragraphs, like iSilo. “Even” puts the same small gap after every paragraph.</p>
       <h4>Verse previews</h4><div class="seg" id="sPv"><button data-v="hover">On hover</button><button data-v="tap">Tap first</button><button data-v="off">Off</button></div>
       <p class="note">Shows the verse or passage a link points to in a small box. “On hover” is for a computer mouse. “Tap first” is for phones and tablets: the first tap shows the verse, and “Open” goes there.</p>
+      <h4>Bible books page</h4><div class="seg" id="sBix"><button data-v="today">Today first</button><button data-v="word">As in Word</button></div>
+      <p class="note">“Today first” shows your Contents page of Bible books with Continue reading and this week’s reading and meetings at the top, and all 66 books in a compact grid. “As in Word” shows the page exactly as you made it. This is set for this device.</p>
       <h4>Pop-up height</h4><div class="seg" id="sPvH"><button data-v="fit">Fit the verse</button><button data-v="fixed">As I sized it</button></div>
       <p class="note">“Fit the verse” makes the box just tall enough for what it shows, so one verse gets a small box and a long passage a taller one, up to the size you last dragged it to. “As I sized it” keeps the box the same size every time. This is set for this device.</p>
       <h4>Swipe left or right</h4><div class="seg" id="sSw"><button data-v="on">Back / Forward</button><button data-v="off">Off</button></div>
@@ -690,16 +795,25 @@ function whenText(d){
   const ago = mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : days === 0 ? `${Math.round(mins / 60)} hour${Math.round(mins / 60) > 1 ? 's' : ''} ago` : days === 1 ? 'yesterday' : days < 0 ? '' : `${days} days ago`;
   return `${day}, ${time}${ago ? ' · ' + ago : ''}`;
 }
+function libGreeting(){
+  const now = new Date(), h = now.getHours();
+  let name = 'Chris'; try { if (mtg && mtg.name) name = mtg.name.trim().split(/\s+/)[0] || name; } catch(e){}
+  $('#libHi').textContent = `${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}, ${name}`;
+  $('#libDate').textContent = now.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+}
+const agoOf = t => { const w = whenText(new Date(t)); const k = w.indexOf(' · '); return k > 0 ? w.slice(k + 3) : ''; };
 async function renderLib(){
   $('#verLib').textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
+  libGreeting();
   const books = (await all('books')).sort((a, b) => (b.opened || b.added) - (a.opened || a.added));
   const sh = $('#shelf');
   $('#weekLib').hidden = !books.length; if (books.length) { $('#weekLib').innerHTML = weekHTML(books); renderParts(books, ['#partsLib']); } else $('#partsLib').hidden = true;
   if (!books.length){
+    $('#contLib').hidden = $('#pinsLib').hidden = true;
     sh.innerHTML = `<div class="empty"><b>No books yet.</b> To add one:<ol>
       <li>On your PC, open <b>Pocket Bible Reader Builder</b>, import your iSiloX list (or choose your Contents page) and click <b>Build</b>. It follows the links and makes one book file (a <b>.zip</b>).</li>
       <li>Get that file onto this device, for example through OneDrive.</li>
-      <li>Tap <b>Add a ZIP</b> and choose it.</li></ol>
+      <li>Tap <b>Add book</b>, then <b>Add a ZIP</b>, and choose it.</li></ol>
       <p style="margin:10px 0 0">For a single Word page, you can also zip the <b>.htm</b> with its <b>_files</b> folder, or use <b>Add files</b>.</p></div>`;
     checkRemote([]); checkLatest([]);
     return;
@@ -707,18 +821,49 @@ async function renderLib(){
   const st = {}, pins = {}, fh = {};
   for (const b of books) { try { const r = await get('state', b.id + '#fh'); if (r && r.name) fh[b.id] = r.name; } catch(e){} }
   for (const b of books) { st[b.id] = await get('state', b.id); pins[b.id] = ((await get('state', b.id + '#marks')) || []).filter(m => m.type === 'pin'); }
-  sh.innerHTML = books.map(b => { const s = st[b.id]; const pi = s ? b.pages.indexOf(s.page) : -1;
-    const pct = s ? Math.round(((Math.max(pi, 0) + (s.frac || 0)) / b.pages.length) * 100) : 0;
-    return `<div class="book" data-id="${esc(b.id)}"><div class="spine" style="background:${esc(b.color)}"></div><div class="bd">
-      <button class="t" data-open="${esc(b.id)}">${esc(b.title)}</button>
-      <div class="m">${b.pages.length} page${b.pages.length > 1 ? 's' : ''} · ${s ? pct + '% read' : 'not started'}</div>
-      <div class="m dates">${b.built ? `<span><b>Book made</b> ${esc(whenText(builtDate(b.built)) || b.built)}</span>` : ''}<span><b>${b.updated ? 'Updated here' : 'Added here'}</b> ${esc(whenText(new Date(b.updated || b.added)))}</span>${b.builder ? `<span class="dim">builder ${esc(b.builder)}</span>` : ''}</div>
-      ${pins[b.id].length ? `<div class="pins">${pins[b.id].map(m => `<button data-open="${esc(b.id)}" data-page="${esc(m.page)}"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;margin-right:4px"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${esc(m.label || m.page)}</button>`).join('')}</div>` : ''}
-      ${b.src ? `<div class="m">From ${esc((() => { try { return new URL(b.src).host; } catch(e){ return b.src; } })())} <span class="newv" hidden>· a new version is ready</span></div>` : ''}
-      ${fh[b.id] ? `<div class="m dim">From ${esc(fh[b.id])}</div>` : ''}
-      <div class="acts">${b.src ? `<button data-upd="${esc(b.id)}">Update</button>` : `<button data-updf="${esc(b.id)}" title="${fh[b.id] ? 'Open ' + esc(fh[b.id]) + ' again' : 'Choose the newer book file'}">Update</button>`}<button data-del="${esc(b.id)}">Remove</button></div></div></div>`; }).join('');
+  const pctOf = b => { const s = st[b.id]; if (!s) return null; const pi = b.pages.indexOf(s.page); return Math.round(((Math.max(pi, 0) + (s.frac || 0)) / b.pages.length) * 100); };
+  // Continue reading: the book you had open last, at the page you were on
+  const b0 = books.find(b => st[b.id] && st[b.id].page) || null;
+  if (b0) {
+    const s0 = st[b0.id], title = (b0.titles && b0.titles[s0.page]) || s0.page.split('/').pop().replace(/\.html?$/i, ''), ago = s0.t ? agoOf(s0.t) : '', pct = pctOf(b0) || 0;
+    $('#contLib').innerHTML = `<div class="cv" style="background:${esc(b0.color || '#2f5d50')}" aria-hidden="true">${esc(b0.title.split(/\s+/).slice(0, 2).join(' '))}</div><div class="cb"><small>CONTINUE READING</small><div class="ct">${esc(title)}</div><div class="cm">${esc(b0.title)}${ago ? ' · read ' + esc(ago) : ''}</div><div class="pbar" aria-hidden="true"><i style="width:${pct}%"></i></div></div><button class="go" data-open="${esc(b0.id)}">Resume</button>`;
+    $('#contLib').hidden = false;
+  } else $('#contLib').hidden = true;
+  // Bookmarks from every book
+  const allPins = books.flatMap(b => pins[b.id].map(m => ({b, m}))).slice(0, 16);
+  $('#pinsLib').innerHTML = allPins.length ? `<h3>Bookmarks</h3><div class="chips">${allPins.map(({b, m}) => `<button data-open="${esc(b.id)}" data-page="${esc(m.page)}">${esc(m.label || m.page)}${books.length > 1 ? `<small>${esc(b.title)}</small>` : ''}</button>`).join('')}</div>` : '';
+  $('#pinsLib').hidden = !allPins.length;
+  // Your books: one line each
+  sh.innerHTML = books.map(b => { const pct = pctOf(b);
+    const when = b.updated ? 'updated ' + agoOf(b.updated) : 'added ' + agoOf(b.added);
+    const from = b.src ? (() => { try { return new URL(b.src).host; } catch(e){ return b.src; } })() : fh[b.id] || '';
+    const made = b.built ? `Book made ${whenText(builtDate(b.built)) || b.built}` : '';
+    return `<div class="book" data-id="${esc(b.id)}"><span class="spine" style="background:${esc(b.color)}"></span><div class="bd">
+      <button class="t" data-open="${esc(b.id)}" title="${esc(made)}">${esc(b.title)}</button>
+      <div class="m">${b.pages.length} page${b.pages.length > 1 ? 's' : ''} · ${pct !== null ? pct + '% read' : 'not started'}${when.trim() !== 'added' ? ' · ' + esc(when) : ''}${from ? ' · from ' + esc(from) : ''}<span class="newv" hidden> · a new version is ready</span></div></div>
+      <div class="acts">${b.src ? `<button data-upd="${esc(b.id)}">Update</button>` : `<button data-updf="${esc(b.id)}" title="${fh[b.id] ? 'Open ' + esc(fh[b.id]) + ' again' : 'Choose the newer book file'}">Update</button>`}<button data-del="${esc(b.id)}">Remove</button></div></div>`; }).join('');
   checkRemote(books); checkLatest(books);
 }
+for (const id of ['#contLib', '#pinsLib']) $(id).addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) openBook(o.dataset.open, o.dataset.page); });
+// "Add book": one button, with the ways of adding a book in its menu
+(() => {
+  const btn = $('#bAdd'), menu = $('#addMenu');
+  const set = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', e => { e.stopPropagation(); set(menu.hidden); });
+  document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.addw')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) set(false); });
+  for (const inp of menu.querySelectorAll('input[type=file]')) inp.addEventListener('change', () => set(false));
+  $('#bUrl').addEventListener('click', () => set(false));
+})();
+// Search every book from the library: opens the book you read last, with Search set to All books
+$('#libSrch').addEventListener('submit', async e => {
+  e.preventDefault(); const q = $('#libQ').value.trim(); if (!q) return;
+  const books = (await all('books')).sort((a, b) => (b.opened || b.added) - (a.opened || a.added));
+  if (!books.length) { say('Add a book first.'); return; }
+  await openBook(books[0].id);
+  $('#q').value = q; const r = document.querySelector('#pFind input[name=scope][value=all]'); if (r) r.checked = true;
+  openPanel('#pFind'); runSearch();
+});
 $('#shelf').addEventListener('click', async e => {
   const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]'), u = e.target.closest('[data-upd]');
   if (o) openBook(o.dataset.open, o.dataset.page);
@@ -1128,6 +1273,7 @@ async function go(path, anchor, pos, push = true){
   $('#bPrev').disabled = i <= 0; $('#bNext').disabled = i < 0 || i >= B.pages.length - 1;
   $('#bPrev').hidden = $('#bNext').hidden = B.pages.length < 2;
   await applyHighlights();
+  try { applyBix(); } catch(e){ console.warn(e); $('#bix').hidden = true; }
   await Promise.race([Promise.all([...pg.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 1500))]);
   restoring = true;
   if (anchor) jump(anchor); else setPos(pos || 0);
@@ -1738,7 +1884,7 @@ $('#bToc').onclick = () => openToc(false); $('#bFind').onclick = () => openPanel
 function show(v){
   $('#lib').hidden = v !== 'lib'; rd.hidden = v !== 'rd'; $('#botbar').hidden = v !== 'rd';
   $('#bSpeak').hidden = v !== 'rd' || !canSpeak;
-  if (v !== 'rd') { stopSpeak(); closeSide(); }
+  if (v !== 'rd') { stopSpeak(); closeSide(); $('#backChip').hidden = true; }
   $('#bToc').hidden = $('#bFind').hidden = $('#bHome').hidden = $('#bMark').hidden = $('#tBack').hidden = $('#tFwd').hidden = v !== 'rd';
   if (v !== 'rd') closeFind();
   if (v === 'lib') { $('#ttl').textContent = 'Pocket Bible Reader'; S = {...G}; applyS(); renderLib(); selBar.hidden = true; $('#hlPop').hidden = true; }
@@ -2070,7 +2216,7 @@ async function checkLatest(books){
     if (have && have.built && have.built >= nb.built) continue;
     const made = whenText(builtDate(nb.built)) || nb.built;
     const where = onPC && nb.local ? nb.local : nb.where ? String(nb.where).replace(/ > /g, ' › ') : nb.local || '';
-    rows.push(`<div class="newer"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div>${have ? 'A newer' : 'A new book:'} <b>${esc(nb.title)}</b> was made ${esc(made)}${nb.size ? ` (${(nb.size / 1048576).toFixed(0)} MB)` : ''}.<br>${have ? `Tap <b>Update</b>${onPC ? '' : ` and choose it${where ? ` from <b>${esc(where)}</b>` : ''}`} — your reading place, bookmarks and highlights are kept.` : `Tap <b>Add a ZIP</b> and choose it${where ? ` from <b>${esc(where)}</b>` : ''}.`}</div>${have ? `<button class="go" data-updf="${esc(have.id)}">Update</button>` : ''}</div>`);
+    rows.push(`<div class="newer"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div>${have ? 'A newer' : 'A new book:'} <b>${esc(nb.title)}</b> was made ${esc(made)}${nb.size ? ` (${(nb.size / 1048576).toFixed(0)} MB)` : ''}.<br>${have ? `Tap <b>Update</b>${onPC ? '' : ` and choose it${where ? ` from <b>${esc(where)}</b>` : ''}`} — your reading place, bookmarks and highlights are kept.` : `Tap <b>Add book</b>, then <b>Add a ZIP</b>, and choose it${where ? ` from <b>${esc(where)}</b>` : ''}.`}</div>${have ? `<button class="go" data-updf="${esc(have.id)}">Update</button>` : ''}</div>`);
   }
   box.innerHTML = rows.join(''); box.hidden = !rows.length;
 }
@@ -2430,7 +2576,7 @@ async function renderWeek(){
   for (const id of ['#weekToc', '#weekLib']) { const el = $(id); if (el && (id === '#weekToc' ? B : !B || rd.hidden)) el.innerHTML = html; }
   if (B && !rd.hidden) renderParts([B], ['#partsToc']);
 }
-for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async e => {
+async function weekClick(e){
   const n = e.target.closest('[data-wk]');
   if (n) { weekOff += +n.dataset.wk; renderWeek(); return; }
   if (e.target.closest('[data-wkread]') && weekTarget) {
@@ -2453,7 +2599,73 @@ for (const id of ['#weekToc', '#weekLib']) $(id).addEventListener('click', async
     const t = weekTarget; closePanels();
     if (B && B.id === t.book.id && !rd.hidden) go(t.page, t.anchor, 0); else openBook(t.book.id, t.page, t.anchor);
   }
+}
+for (const id of ['#weekToc', '#weekLib', '#bix']) $(id).addEventListener('click', weekClick);
+
+/* ---------- the Bible books page: "Today first" ---------- */
+// When the page has Word's coloured buttons for 20 or more of your Bible book pages (your Contents page),
+// the reader shows above it: the title, today's date, Continue reading, this week's reading and meetings,
+// and all 66 books in a compact grid. Word's buttons, title and saved date are only hidden, never removed,
+// so highlights and positions on the page stay where they were.
+const DATE_LINE = /^(monday|tuesday|wednesday|thursday|friday|saturday|sunday),?\s+\d{1,2}(st|nd|rd|th)?\s+[a-z]+,?\s+\d{4}(\s*[-–—,]?\s*\d{1,2}[:.]\d{2}(\s*[ap]\.?m\.?)?)?$/i;
+let bixMode = 'today'; try { if (localStorage.getItem('pr-bix') === 'word') bixMode = 'word'; } catch(e){}
+function applyBix(){
+  const box = $('#bix'), pg = $('#page');
+  pg.querySelectorAll('.bixh').forEach(el => el.classList.remove('bixh'));
+  box.hidden = true; box.innerHTML = '';
+  if (!B || bixMode === 'word') return;
+  const vm = verseMap(); if (vm.size < 20) return;
+  const bibPages = new Set(vm.values());
+  const chips = [...pg.querySelectorAll('a[data-chip]')].filter(a => bibPages.has(a.dataset.page));
+  if (chips.length < 20) return;
+  // hide Word's rows of book buttons
+  const onlyChips = el => textNodes(el).every(t => !t.nodeValue.replace(/[\s ]/g, '') || t.parentElement.closest('a[data-chip]'));
+  const rows = new Set(chips.map(a => a.closest('p,li,td,div') || a));
+  for (const r of rows) if (onlyChips(r)) r.classList.add('bixh');
+  // the title and Word's saved date above the buttons
+  const LEAF = 'p,h1,h2,h3,h4,h5,h6';
+  const first = chips[0]; let title = '';
+  for (const el of pg.querySelectorAll(LEAF)) {
+    if (el.contains(first) || el.classList.contains('bixh') || (el.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_PRECEDING)) break;
+    const t = el.textContent.replace(/[\s ]+/g, ' ').trim(); if (!t) continue;
+    if (DATE_LINE.test(t)) { el.classList.add('bixh'); continue; }
+    if (!title && t.length < 90) { title = t; el.classList.add('bixh'); }
+  }
+  // this week (always the real this week, whatever week the Contents panel is showing)
+  const keep = weekOff; weekOff = 0; try { weekHTML([B]); } catch(e){} weekOff = keep;
+  const btns = [];
+  if (weekTarget) btns.push(`<button class="rd" data-wkread="1">✓ Tick this<br>week’s reading</button>`);
+  const mi = weekMtg.findIndex(m => !m.wt && !m.talk), wi = weekMtg.findIndex(m => m.wt);
+  if (mi >= 0) btns.push(`<button data-wkmtg="${mi}">Midweek<br>meeting</button>`);
+  if (wi >= 0) btns.push(`<button data-wkmtg="${wi}">Watchtower<br>study</button>`);
+  if (weekTarget && btns.length < 3) btns.push(`<button data-wknotes="1">This week’s<br>reading</button>`);
+  const rec = recentList()[0];
+  const today = new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+  const grid = (from, to, cls) => BIBLE.slice(from, to).map(([key, name, , ab]) => {
+    const short = ab.split('|')[0] || name, pth = vm.get(key);
+    return pth ? `<a class="bxk ${cls}" href="#" data-page="${esc(pth)}" title="${esc(name)}" aria-label="${esc(name)}"><span class="s">${esc(short)}</span><span class="f">${esc(name)}</span></a>`
+               : `<span class="bxk ${cls} off" title="${esc(name)} isn’t in this book"><span class="s">${esc(short)}</span><span class="f">${esc(name)}</span></span>`;
+  }).join('');
+  box.innerHTML = `<div class="bxw">
+    ${title ? `<h1 class="bxt">${esc(title)}</h1>` : ''}<p class="bxd">${esc(today)}</p>
+    ${rec ? `<button class="bxc" data-bxp="${esc(rec.p)}"><span><small>CONTINUE READING</small><b>${esc(pageName(rec.p))}</b><span class="m">${esc(agoOf(rec.t))}</span></span><span class="go">Resume</span></button>` : ''}
+    ${btns.length ? `<div class="bxr" style="grid-template-columns:repeat(${btns.length},minmax(0,1fr))">${btns.join('')}</div>` : ''}
+    <div class="bxh ot">HEBREW-ARAMAIC SCRIPTURES</div><div class="bxg">${grid(0, 39, 'ot')}</div>
+    <div class="bxh nt">CHRISTIAN GREEK SCRIPTURES</div><div class="bxg">${grid(39, 66, 'nt')}</div>
+  </div>`;
+  box.hidden = false;
+}
+// the week buttons always mean the real this week, even if the Contents panel was showing another week
+$('#bix').addEventListener('click', e => { if (e.target.closest('[data-wkread],[data-wkmtg],[data-wknotes]')) { const k = weekOff; weekOff = 0; try { weekHTML([B]); } catch(x){} weekOff = k; } }, true);
+$('#bix').addEventListener('click', e => {
+  const c = e.target.closest('[data-bxp]'); if (c) { const from = cur; go(c.dataset.bxp, null, 0).then(() => showBackChip(from)); return; }
+  const a = e.target.closest('a.bxk'); if (a) { e.preventDefault(); followLink(a); }
 });
+(() => {
+  const seg = $('#sBix'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.v === bixMode); };
+  mark();
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; bixMode = b.dataset.v; try { localStorage.setItem('pr-bix', bixMode); } catch(e){} mark(); if (B && cur && !rd.hidden) applyBix(); });
+})();
 
 /* ---------- meeting timer: tap a part's time, e.g. "(3 min.)" ---------- */
 const MIN_RX = /\((\d{1,3})\s*min(?:s|utes?)?\.?\)/gi;
@@ -2752,7 +2964,9 @@ async function renderParts(books, ids){
   partsList = list || [];
   const anyMtg = books.some(b => mtgIndex(b).length || (mtg.wdir && mtgIndex(b, mtg.wdir).length));
   const html = list === null ? '' : `<h3>Your coming parts</h3>` + (list.length
-    ? list.map((x, i) => `<button class="pt" data-part="${i}"><small>${esc(rangeText(x))}${books.length > 1 ? ' · ' + esc(x.b.title) : ''}</small><span>${esc(x.what)}</span></button>`).join('')
+    ? list.map((x, i) => { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(x.from); d.setHours(0, 0, 0, 0);
+        const days = Math.round((d - t0) / 86400000), when = days <= 0 ? (x.to >= t0 ? 'this week' : '') : days === 1 ? 'tomorrow' : `in ${days} days`;
+        return `<button class="pt${days <= 7 ? ' soon' : ''}" data-part="${i}"><span class="pd" aria-hidden="true"><small>${esc(x.from.toLocaleDateString('en-GB', {weekday: 'short'}).toUpperCase())}</small><b>${x.from.getDate()}</b></span><span class="pw"><span>${esc(x.what)}</span><small>${esc(rangeText(x))}${when ? ' · ' + when : ''}${books.length > 1 ? ' · ' + esc(x.b.title) : ''}</small></span></button>`; }).join('')
     : `<p class="note">${anyMtg ? `“${esc(mtg.name)}” isn’t on the meeting pages for the next 9 weeks.` : `No meeting pages with dates in their names were found in the “${esc(mtg.dir)}” folder.`}</p>`);
   for (const id of ids || ['#partsLib', '#partsToc']) { const el = $(id); el.innerHTML = html; el.hidden = !html; }
 }
@@ -2845,6 +3059,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.1', 'New library: Continue reading, this week as buttons, your coming parts with dates, bookmarks from every book, search every book, and one Add book button. Your Bible books Contents page shows Today first: Continue reading, this week’s reading and meetings, and all 66 books in a compact grid (Aa → Bible books page → As in Word shows it as before).'],
   ['3.0.9', 'The verse pop-up now fits what it shows: a short verse gets a small box, a long passage a taller one, up to the size you dragged it to. Aa → Pop-up height switches back to a fixed size.'],
   ['3.0.8', 'A Google Drive (or Dropbox, OneDrive, iCloud) share link in Add from address now explains how to add the ZIP from the Files app instead.'],
   ['3.0.7', 'iPhone and iPad: a ZIP in Synology Drive (and other file apps) can be chosen – it was greyed out.'],
@@ -2941,7 +3156,7 @@ const HELP_HTML = `<h3>Help</h3>
   <h4>Adding and updating a book</h4>
   <ul><li>On your PC, build the book with <b>Pocket Bible Reader Builder</b>.</li>
   <li>To get a newer build, tap <b>Update</b> on the book. On a PC (Chrome or Edge) it opens the same file again from where you added it (the first time, the browser asks you to allow it). On a phone or tablet it opens the file picker – choose the book from Google Drive.</li>
-  <li>Here, tap <b>Add a ZIP</b> and choose the file. To update after a rebuild, add the new file the same way — your reading place, bookmarks and highlights are kept.</li>
+  <li>Here, tap <b>Add book</b>, then <b>Add a ZIP</b>, and choose the file. To update after a rebuild, add the new file the same way — your reading place, bookmarks and highlights are kept.</li>
   <li><b>From Google Drive on an iPhone or iPad</b>: in the <b>Files</b> app, tap <b>Browse → ⋯ → Edit</b> and turn on <b>Drive</b> (the Google Drive app must be installed and signed in). Then here tap <b>Add a ZIP → Browse → Drive</b> and choose the ZIP. A Google Drive share link won’t work with <b>Add from address</b> – Google doesn’t let web apps download from those links.</li>
   <li><b>Phone-size copy</b>: the builder (2.4 or later) can also save “… - phone.zip” with smaller pictures. Add that one on a phone – it’s the same book, so your marks stay with it.</li>
   <li><b>Part files</b>: “… - part.zip” holds just the pages of one folder (e.g. this month’s meeting pages), made with <b>Build one part</b> in the builder. Add it with <b>Add a ZIP</b> and those pages are put into the book you already have – a much smaller download. It only fits the whole book it was made from; after the next whole-book build, add that instead.</li>
@@ -2951,6 +3166,9 @@ const HELP_HTML = `<h3>Help</h3>
   <li>On a phone or tablet, <b>swipe right</b> for Back and <b>left</b> for Forward. Tap near the left or right edge to move up or down a screen.</li>
   <li>The list button shows the headings on this page and all pages in the book; the ‹ › buttons go to the previous or next page.</li>
   <li>Keyboard: <kbd>Backspace</kbd> or <kbd>Alt</kbd>+<kbd>←</kbd> Back, <kbd>Alt</kbd>+<kbd>→</kbd> Forward, <kbd>←</kbd> <kbd>→</kbd> / <kbd>PgUp</kbd> <kbd>PgDn</kbd> a screen, <kbd>F1</kbd> this help.</li></ul>
+  <h4>The library and your Bible books page</h4>
+  <ul><li><b>Library:</b> Continue reading takes you back to where you stopped. This week’s reading and meeting pages, your coming parts (with their dates), and your bookmarks from every book are all on the first screen. Type in <b>Search every book</b> to search them all. <b>Add book</b> has every way of adding one.</li>
+  <li><b>Your Bible books Contents page</b> shows Continue reading, this week’s reading and meetings, and all 66 books in a grid: short names on a phone, full names on a wider screen. To see the page exactly as you made it in Word, choose <b>Aa → Bible books page → As in Word</b>.</li></ul>
   <h4>Bible verses, Go to, recent pages, what’s new</h4>
   <ul><li>Bible references in your notes that aren’t links (e.g. “Eze 4:12-15”, “1Ti 4:16”, and “3:18” after them) open that verse in your own Bible pages, with a pop-up. They have a dotted underline.</li>
   <li><b>Contents</b> (or <kbd>Ctrl</kbd>+<kbd>G</kbd>): type “Eph 2:8”, “1 Cor 13” or “Psalm 23” in <b>Go to a verse</b>. Below it: pages new or changed in this build, the chapters of this Bible book you’ve read (tap to tick), your progress through the Bible, and your recent pages.</li></ul>
@@ -3014,7 +3232,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.0.9', APP_DATE = '9 December 2026';
+const APP_VERSION = '3.1', APP_DATE = '11 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
