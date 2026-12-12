@@ -388,6 +388,35 @@ body.night .cont .pbar i{background:#4f9a84}
 @container bxw (min-width:620px){.bxg{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.bxk .s{display:none}.bxk .f{display:inline}.bxk{font-size:15px;font-weight:600;min-height:38px}}
 #page .bixh{display:none!important}
 @media print{#bix{display:none!important}#page .bixh{display:revert!important}}
+
+/* ---------- 3.3: chapter picker, next chapter, link menu ---------- */
+#chsScrim{position:fixed;inset:0;background:rgb(20 18 15 / .42);z-index:60}
+#chs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100vw);max-height:86vh;overflow:auto;box-sizing:border-box;z-index:61;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgb(0 0 0 / .25);font-family:"Source Sans 3",system-ui,sans-serif}
+.chsg{width:40px;height:5px;border-radius:3px;background:var(--rule);margin:2px auto 8px}
+.chsh{display:flex;align-items:center;gap:8px}
+#chsT{margin:0;flex:1;font:700 22px Literata,Georgia,serif}
+#chsN{font-size:14px;color:var(--mute)}
+.chsh button{min-height:36px;min-width:36px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:inherit;font-weight:600}
+#chsTick[aria-pressed=true]{background:#2f5d50;color:#fff;border-color:#2f5d50}
+.chsbar{height:6px;border-radius:3px;background:var(--rule);margin:8px 0 12px;overflow:hidden}.chsbar i{display:block;height:6px;background:#2f5d50}
+.chsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}
+.chsgrid button{min-height:40px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:inherit;font-weight:600;font-size:15px}
+.chsgrid button.rd{background:#2f5d50;border-color:#2f5d50;color:#fff}
+.chsgrid button.here{outline:2px solid var(--rib);outline-offset:-2px}
+body.night .chsgrid button.rd,body.night #chsTick[aria-pressed=true]{background:#3f7d6a;border-color:#3f7d6a}
+.chsk{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--mute)}.chsk i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.chsk .k1{background:#2f5d50}.chsk .k2{border:2px solid var(--rib);box-sizing:border-box}
+.chsgo{width:100%;min-height:46px;margin-top:12px;border-radius:12px;border:0;background:var(--rib);color:#fff;font-weight:600;font-size:16px}
+.chstop{width:100%;min-height:40px;margin-top:6px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:inherit;font-weight:600}
+#prog.chlink{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+#nextCh{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(var(--botH,56px) + 14px);z-index:40;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#2f5d50;color:#fff;font:600 15px "Source Sans 3",system-ui,sans-serif;box-shadow:0 4px 14px rgb(0 0 0 / .22)}
+body.night #nextCh{background:#3f7d6a}
+@media print{#nextCh,#chs,#lkm{display:none!important}}
+#lkm{position:fixed;z-index:70;min-width:200px;padding:6px;border-radius:14px;background:var(--bg);border:1px solid var(--rule);box-shadow:0 12px 34px rgb(0 0 0 / .25);display:flex;flex-direction:column;font-family:"Source Sans 3",system-ui,sans-serif}
+#lkm[hidden]{display:none}
+#lkm .lt{padding:6px 10px 8px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--rule);margin-bottom:4px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lkm button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:9px;background:transparent;color:inherit;font-size:16px}
+#lkm button:hover,#lkm button:focus-visible{background:var(--bar)}
+:is(#page,#sdPage) a{-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -453,6 +482,10 @@ body.night .cont .pbar i{background:#4f9a84}
   <div id="ttsBar" hidden><span>Reading aloud</span><button id="ttsPause" aria-label="Pause">❚❚</button><button id="ttsStop" aria-label="Stop">■</button><select id="ttsRate" aria-label="Speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></div>
   <div id="findBar" hidden><span id="fbText"></span><button id="fbPrev" aria-label="Previous match" title="Previous match (Shift+F3)"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button id="fbNext" aria-label="Next match" title="Next match (F3)"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button id="fbList" title="Show all matches">All</button><button id="fbX" aria-label="Close find">✕</button></div>
   <div id="toast" role="status" hidden></div>
+  <button id="nextCh" type="button" hidden></button>
+  <div id="chsScrim" hidden></div>
+  <div id="chs" role="dialog" aria-label="Chapters" hidden><div class="chsg" aria-hidden="true"></div><div class="chsh"><h2 id="chsT"></h2><span id="chsN"></span><button id="chsTick" type="button" aria-pressed="false" title="Tap chapters to tick or untick them">Tick</button><button id="chsX" type="button" aria-label="Close">✕</button></div><div class="chsbar"><i id="chsBar"></i></div><div id="chsG" class="chsgrid"></div><div class="chsk"><span><i class="k1"></i> Read</span><span><i class="k2"></i> Where you are</span></div><button id="chsGo" type="button" class="chsgo"></button><button id="chsTop" type="button" class="chstop">Open at the start of the book</button></div>
+  <div id="lkm" role="menu" hidden></div>
   <div id="pvScrim" hidden></div>
   <div id="timerBar" hidden role="timer" aria-live="off"><span id="tmLabel"></span><b id="tmTime">0:00</b><button id="tmPause" aria-label="Pause or carry on">❚❚</button><button id="tmReset" aria-label="Start again" title="Start again">↺</button><button id="tmX" aria-label="Close the timer">✕</button></div>
   <button id="mmX" hidden type="button" title="Leave meeting mode (Esc)">✕ <span>Leave meeting mode</span></button>
@@ -506,6 +539,8 @@ body.night .cont .pbar i{background:#4f9a84}
       <p class="note">“As in Word” keeps the gaps you set in Word between paragraphs, like iSilo. “Even” puts the same small gap after every paragraph.</p>
       <h4>Verse previews</h4><div class="seg" id="sPv"><button data-v="hover">On hover</button><button data-v="tap">Tap first</button><button data-v="off">Off</button></div>
       <p class="note">Shows the verse or passage a link points to in a small box. “On hover” is for a computer mouse. “Tap first” is for phones and tablets: the first tap on a link to another page shows the verse, and “Open” goes there. Links to a place on the same page, such as chapter and verse numbers, go straight there.</p>
+      <h4>Tablet held sideways</h4><div class="seg" id="sLand"><button data-v="beside">Verse links open beside</button><button data-v="popup">Pop-up first</button></div>
+      <p class="note">On a tablet in landscape, a verse or footnote link to another page opens in a pane beside the page you’re reading, so you keep your place in both. Hold a link for more choices. This is set for this device.</p>
       <h4>Bible books page</h4><div class="seg" id="sBix"><button data-v="today">Today first</button><button data-v="word">As in Word</button></div>
       <p class="note">“Today first” shows your Contents page of Bible books with Continue reading and this week’s reading and meetings at the top, and all 66 books in a compact grid. “As in Word” shows the page exactly as you made it. This is set for this device.</p>
       <h4>Pop-up height</h4><div class="seg" id="sPvH"><button data-v="fit">Fit the verse</button><button data-v="fixed">As I sized it</button></div>
@@ -1145,6 +1180,7 @@ async function openBook(id, page, anchor){
   if (STANDALONE) try { history.replaceState({pr: 0}, ''); history.pushState({pr: 1}, ''); } catch(e){}
   if (page && lookup(page)) await go(lookup(page), anchor || null, 0, false);
   else await go(s && B.pages.includes(s.page) ? s.page : B.start, null, s || 0, false);
+  indexInBackground();
 }
 
 // Word puts bookmarks (<a name="_Hlk…">) inside hyperlinks. Browsers don't allow a link inside a link,
@@ -1164,10 +1200,35 @@ function fixBookmarks(html){
     return nm ? `<span id="${nm.replace(/"/g, '&quot;')}">` : '<span>';
   });
 }
-async function buildPage(path, dark){
+// A large page is kept ready-prepared after its first opening, so later it opens without being
+// read and tidied again (much faster on a tablet). The copy is only used with the same settings
+// and the same build of the book; the 40 most recently opened pages are kept.
+const prepStamp = dark => [S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
+async function buildPage(path, dark, keep){
+  const ck = B.id + '#c#' + path, stamp = prepStamp(dark);
+  if (keep) { try { const c = await get('state', ck); if (c && c.k === stamp && typeof c.h === 'string') {
+    const doc = document.implementation.createHTMLDocument(c.title || '');
+    if (c.bg) doc.body.setAttribute('bgcolor', c.bg); if (c.bgs) doc.body.style.backgroundColor = c.bgs;
+    doc.body.innerHTML = c.h; prepTouch(path); return {doc, body: doc.body, kept: true};
+  } } catch(e){} }
   const rec = await fileRec(path);
   const doc = new DOMParser().parseFromString(fixBookmarks(decodeHtml(rec.data)), 'text/html');
-  return {doc, body: clean(doc.body, dark, S.font === 'original', wordRules(doc), S.ps !== 'even')};
+  const body = clean(doc.body, dark, S.font === 'original', wordRules(doc), S.ps !== 'even');
+  const size = rec.data ? (rec.data.byteLength || rec.data.length || 0) : 0;
+  if (keep && size > 60000) {
+    const rec2 = {k: stamp, h: body.innerHTML, title: doc.title || '', bg: doc.body.getAttribute('bgcolor') || '', bgs: doc.body.style.backgroundColor || ''};
+    const store = () => { put('state', rec2, ck); prepTouch(path); };
+    window.requestIdleCallback ? requestIdleCallback(store, {timeout: 5000}) : setTimeout(store, 800);
+  }
+  return {doc, body};
+}
+function prepTouch(path){
+  const lk = 'pr-c-' + B.id; let list = [];
+  try { list = JSON.parse(localStorage.getItem(lk) || '[]'); } catch(e){}
+  list = [path, ...list.filter(x => x !== path)];
+  const gone = list.splice(40);
+  try { localStorage.setItem(lk, JSON.stringify(list)); } catch(e){}
+  if (gone.length && db) try { const t = db.transaction('state', 'readwrite'); for (const g of gone) t.objectStore('state').delete(B.id + '#c#' + g); } catch(e){}
 }
 
 /* ---------- position (works for very large pages too) ---------- */
@@ -1230,7 +1291,7 @@ function isDark(){ const rt = document.documentElement.dataset.theme; return S.t
 // Reads a page and gets it ready to show: pictures from the book, links marked with the page they go to.
 async function preparePage(path, dark, list){
   // A link straight to a picture (a slide, a quote image…) shows that picture on its own page.
-  const {doc, body} = /\.html?$/i.test(path) ? await buildPage(path, dark) : (() => {
+  const {doc, body} = /\.html?$/i.test(path) ? await buildPage(path, dark, true) : (() => {
     const d = document.implementation.createHTMLDocument(path.split('/').pop());
     const im = d.createElement('img'); im.setAttribute('src', path.split('/').pop()); im.alt = '';
     const p = d.createElement('p'); p.style.textAlign = 'center'; p.append(im); d.body.append(p);
@@ -1287,7 +1348,7 @@ async function go(path, anchor, pos, push = true){
   if (anchor) jump(anchor); else setPos(pos || 0);
   setTimeout(() => { restoring = false; savePos(); }, 50);
   buildToc(); markWide($('#page')); markTimers($('#page')); markMe($('#page')); updateMtgBar(); jumpToMe();
-  warmPreviews();
+  warmPreviews(); setupNextCh(); lastGoAt = Date.now();
 }
 // finds a bookmark by name, ignoring capital letters if needed (Word links like "#Chpt_1_31" still work)
 function findAnchor(root, name){
@@ -1324,6 +1385,7 @@ $('#page').addEventListener('click', e => {
   if (a.dataset.page || a.dataset.anchor !== undefined) {
     e.preventDefault();
     // "Tap shows preview first": the first tap on a verse link shows the verse; "Open" in the box goes there
+    if (a.dataset.anchor && a.dataset.page && a.dataset.page !== cur && landBeside()) { openSide(a.dataset.page, a.dataset.anchor); return; }
     // links to a place on this page (chapter and verse numbers, Introduction ...) go straight there
     if (S.pv === 'tap' && a.dataset.anchor && pvFor !== a && a.dataset.page && a.dataset.page !== cur) { showPreview(a, true); return; }
     followLink(a);
@@ -1337,7 +1399,7 @@ const pvCache = new Map();
 async function previewBody(path){
   const key = path + '|' + S.ps + '|' + S.font + '|' + isDark();
   if (pvCache.has(key)) return pvCache.get(key);
-  const {body} = await buildPage(path, isDark());
+  const {body} = await buildPage(path, isDark(), true);
   pvCache.set(key, body); if (pvCache.size > 8) pvCache.delete(pvCache.keys().next().value);
   return body;
 }
@@ -2702,13 +2764,155 @@ $('#bix').addEventListener('click', e => {
   const ms = e.target.closest('[data-bxmiss]');
   if (ms) { toast(`This week’s meeting page (${ms.dataset.bxmiss}) is linked from your month page but isn’t in this book. Build the book again to include it.`, 6000); return; }
   const c = e.target.closest('[data-bxp]'); if (c) { const from = cur; go(c.dataset.bxp, null, 0).then(() => showBackChip(from)); return; }
-  const a = e.target.closest('a.bxk'); if (a) { e.preventDefault(); followLink(a); }
+  const a = e.target.closest('a.bxk'); if (a) { e.preventDefault(); const k = bibleKeyOfPage(a.dataset.page); if (k) openChapters(k, a.dataset.page); else followLink(a); }
 });
 (() => {
   const seg = $('#sBix'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.v === bixMode); };
   mark();
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; bixMode = b.dataset.v; try { localStorage.setItem('pr-bix', bixMode); } catch(e){} mark(); if (B && cur && !rd.hidden) applyBix(); });
 })();
+
+/* ---------- 3.3: chapter picker, next chapter, opening beside, background search index, hold for options ---------- */
+function bibleKeyOfPage(path){ for (const [k, p] of verseMap()) if (p === path) return k; return null; }
+// --- the chapter picker: a grid of a Bible book's chapters (read ones shaded)
+let chs = {key: null, path: null, tick: false};
+function openChapters(key, path){
+  if (!BIBLE_BY_KEY.get(key)) return;
+  chs = {key, path, tick: false}; renderChapters();
+  $('#chs').hidden = $('#chsScrim').hidden = false; hidePreview(); linkMenuClose();
+}
+function renderChapters(){
+  const bk = BIBLE_BY_KEY.get(chs.key), done = chaptersRead(chs.key), here = chs.path === cur && !rd.hidden ? ncCurrent() : 0;
+  $('#chsT').textContent = bk[1]; $('#chsN').textContent = `${done.size} of ${bk[2]} read`;
+  $('#chsBar').style.width = (100 * done.size / bk[2]) + '%';
+  $('#chsTick').setAttribute('aria-pressed', chs.tick);
+  $('#chsG').innerHTML = Array.from({length: bk[2]}, (x, i) => { const c = i + 1;
+    return `<button data-c="${c}" class="${done.has(c) ? 'rd' : ''}${here === c ? ' here' : ''}" aria-label="Chapter ${c}${done.has(c) ? ', read' : ''}">${c}</button>`; }).join('');
+  let next = here; if (!next) { let c = 1; while (c < bk[2] && done.has(c)) c++; next = c; }
+  $('#chsGo').textContent = here ? `Stay at ${bk[1]} ${here}` : `Go to ${bk[1]} ${next}`; $('#chsGo').dataset.c = next;
+}
+function closeChapters(){ $('#chs').hidden = $('#chsScrim').hidden = true; }
+async function goChapter(c){
+  const path = chs.path, anchor = `chpt_${c}_1`, from = cur; closeChapters();
+  if (path === cur && !rd.hidden) { pushHist(); jump(anchor); showBackChip(from); updateNextCh(); }
+  else { await go(path, anchor, 0); showBackChip(from); }
+}
+$('#chsG').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return;
+  if (chs.tick) { toggleRead(chs.key, +b.dataset.c); renderChapters(); } else goChapter(+b.dataset.c); });
+$('#chsGo').onclick = () => goChapter(+$('#chsGo').dataset.c);
+$('#chsTop').onclick = async () => { const path = chs.path, from = cur; closeChapters(); await go(path, null, 0); showBackChip(from); };
+$('#chsTick').onclick = () => { chs.tick = !chs.tick; renderChapters(); };
+$('#chsX').onclick = closeChapters; $('#chsScrim').onclick = closeChapters;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#chs').hidden) { e.stopImmediatePropagation(); closeChapters(); } }, true);
+$('#prog').addEventListener('click', () => { const k = B && cur && bibleKeyOfPage(cur); if (k) openChapters(k, cur); });
+// --- "Next: Isaiah 19" at the end of what you're reading on a Bible book page (ticks the chapter you've read)
+const nc = {key: null, list: []};
+function setupNextCh(){
+  const btn = $('#nextCh'); nc.key = B && cur ? bibleKeyOfPage(cur) : null; nc.list = [];
+  $('#prog').classList.toggle('chlink', !!nc.key);
+  if (nc.key) $('#prog').title = 'Tap for the chapters of ' + BIBLE_BY_KEY.get(nc.key)[1];
+  if (!nc.key) { btn.hidden = true; return; }
+  const bk = BIBLE_BY_KEY.get(nc.key), pg = $('#page');
+  for (let c = 1; c <= bk[2]; c++) { const el = findAnchor(pg, `chpt_${c}_1`); if (el) nc.list.push([c, el]); }
+  updateNextCh();
+}
+function ncCurrent(){
+  if (!nc.list.length) return 0;
+  const line = rd.getBoundingClientRect().top + rd.clientHeight * 0.45;
+  let lo = 0, hi = nc.list.length - 1;
+  if (nc.list[0][1].getBoundingClientRect().top > line) return 0;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (nc.list[mid][1].getBoundingClientRect().top <= line) lo = mid; else hi = mid - 1; }
+  return nc.list[lo][0];
+}
+function updateNextCh(){
+  const btn = $('#nextCh');
+  if (!nc.key || rd.hidden || !nc.list.length) { btn.hidden = true; return; }
+  const bk = BIBLE_BY_KEY.get(nc.key), c = ncCurrent();
+  if (!c) { btn.hidden = true; return; }
+  btn.dataset.c = c;
+  btn.textContent = c < bk[2] ? `Next: ${bk[1]} ${c + 1} ›` : `✓ Finished ${bk[1]}`;
+  btn.title = `Ticks ${bk[1]} ${c} as read` + (c < bk[2] ? ` and goes to chapter ${c + 1}` : '');
+  btn.hidden = false;
+}
+$('#nextCh').onclick = () => {
+  const bk = BIBLE_BY_KEY.get(nc.key), c = +$('#nextCh').dataset.c; if (!bk || !c) return;
+  toggleRead(nc.key, c, true);
+  if (c < bk[2]) { pushHist(); jump(`chpt_${c + 1}_1`); toast(`${bk[1]} ${c} ticked as read.`); }
+  else toast(`${bk[1]} ${c} ticked as read – you’ve reached the end of ${bk[1]}.`);
+  setTimeout(updateNextCh, 60);
+};
+let ncRaf = 0, lastScrollAt = 0, lastGoAt = 0;
+rd.addEventListener('scroll', () => { lastScrollAt = Date.now(); if (ncRaf) return; ncRaf = setTimeout(() => { ncRaf = 0; updateNextCh(); }, 200); }, {passive: true});
+// --- a tablet held sideways: verse links to another page open beside the page you're reading
+let landMode = 'beside'; try { if (localStorage.getItem('pr-land') === 'popup') landMode = 'popup'; } catch(e){}
+const landBeside = () => landMode === 'beside' && S.pv === 'tap' && wideScreen() && matchMedia('(orientation: landscape)').matches;
+(() => { const seg = $('#sLand'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.v === landMode); };
+  mark(); seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; landMode = b.dataset.v; try { localStorage.setItem('pr-land', landMode); } catch(x){} mark(); }); })();
+// --- whole-book search made ready in the background, a page at a time while you're not busy
+let idxSeq = 0;
+function indexInBackground(){
+  const seq = ++idxSeq, book = B;
+  const later = (ms = 300) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(step, {timeout: 10000}) : step()), ms);
+  const step = async () => {
+    if (seq !== idxSeq || B !== book || !db) return;
+    await loadTextIndex();
+    if (Date.now() - lastGoAt < 4000 || Date.now() - lastScrollAt < 1500 || !pv.hidden || tts.on) return later(1500);
+    const todo = B.pages.find(pth => /\.html?$/i.test(pth) && !textCache.has(pth));
+    if (!todo) return;
+    try { await textOf(todo); } catch(e){ textCache.set(todo, ''); }
+    later();
+  };
+  later(8000);
+}
+// --- hold a link (or right-click it) for choices: Preview, Open, Open beside, Copy, Share
+const hold = {t: 0, a: null, x: 0, y: 0, fired: false};
+function linkMenuClose(){ $('#lkm').hidden = true; }
+async function linkText(a){
+  let r = null; try { r = await buildPreview(a); } catch(e){}
+  const ref = a.textContent.replace(/\s+/g, ' ').trim();
+  const body = r ? r.node.textContent.replace(/\s+/g, ' ').trim() : '';
+  return body ? `${ref}\n${body}` : ref;
+}
+function linkMenu(a, x, y){
+  const side = $('#sdPage').contains(a), m = $('#lkm'), other = a.dataset.page && a.dataset.page !== (side ? sd.path : cur);
+  const items = [];
+  if (a.dataset.anchor) items.push(['pv', 'Preview']);
+  items.push(['open', 'Open']);
+  if (other && wideScreen() && !side) items.push(['side', 'Open beside']);
+  if (a.dataset.anchor) items.push(['copy', 'Copy the verse']);
+  if (a.dataset.anchor && navigator.share) items.push(['share', 'Share…']);
+  m.innerHTML = `<div class="lt">${esc(a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60))}</div>` + items.map(([k, t]) => `<button data-k="${k}" role="menuitem">${t}</button>`).join('');
+  m._a = a; m.hidden = false;
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(x - w / 2, innerWidth - w - 8)) + 'px';
+  m.style.top = (y + 16 + h < innerHeight ? y + 16 : Math.max(8, y - h - 16)) + 'px';
+  try { navigator.vibrate && navigator.vibrate(15); } catch(e){}
+}
+$('#lkm').addEventListener('click', async e => {
+  const b = e.target.closest('[data-k]'); if (!b) return; const a = $('#lkm')._a, side = $('#sdPage').contains(a); linkMenuClose();
+  if (b.dataset.k === 'pv') showPreview(a, true);
+  else if (b.dataset.k === 'open') side ? sideFollow(a) : followLink(a);
+  else if (b.dataset.k === 'side') openSide(a.dataset.page, a.dataset.anchor || null);
+  else if (b.dataset.k === 'copy') { const t = await linkText(a); try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch(x){ toast('Couldn’t copy on this device.'); } }
+  else if (b.dataset.k === 'share') { const t = await linkText(a); try { await navigator.share({text: t}); } catch(x){} }
+});
+document.addEventListener('pointerdown', e => { if (!$('#lkm').hidden && !e.target.closest('#lkm')) linkMenuClose(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lkm').hidden) { e.stopImmediatePropagation(); linkMenuClose(); } }, true);
+rd.addEventListener('scroll', () => { if (!$('#lkm').hidden) linkMenuClose(); }, {passive: true});
+const isInLink = a => a && (a.dataset.page || a.dataset.anchor !== undefined) && !a.dataset.broken;
+for (const root of ['#page', '#sdPage']) {
+  const el = $(root);
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    const a = e.target.closest('a'); if (!isInLink(a)) return;
+    clearTimeout(hold.t); Object.assign(hold, {a, x: e.clientX, y: e.clientY, fired: false});
+    hold.t = setTimeout(() => { hold.fired = true; linkMenu(a, hold.x, hold.y); }, 550);
+  });
+  el.addEventListener('pointermove', e => { if (hold.t && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) { clearTimeout(hold.t); hold.t = 0; } });
+  for (const ev of ['pointerup', 'pointercancel']) el.addEventListener(ev, () => { clearTimeout(hold.t); hold.t = 0; });
+  el.addEventListener('click', e => { if (hold.fired && hold.a && hold.a.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); hold.fired = false; } }, true);
+  el.addEventListener('contextmenu', e => { const a = e.target.closest('a'); if (!isInLink(a)) return; e.preventDefault(); if (!hold.fired) { clearTimeout(hold.t); hold.fired = e.pointerType !== 'mouse' && e.button !== 2 ? true : false; linkMenu(a, e.clientX, e.clientY); } });
+}
 
 /* ---------- meeting timer: tap a part's time, e.g. "(3 min.)" ---------- */
 const MIN_RX = /\((\d{1,3})\s*min(?:s|utes?)?\.?\)/gi;
@@ -3102,6 +3306,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.3', 'Pages open faster after their first opening (kept ready-prepared). Chapter picker: tap a book on the Bible books page, or the page name at the bottom of a Bible page. “Next: Isaiah 19” button ticks the chapter you’ve read. On a tablet held sideways, verse links open beside the page. Whole-book search is made ready in the background. Hold a link for Preview, Open, Open beside, Copy or Share.'],
   ['3.2', 'Tap first: chapter and verse numbers and other links within the same page go straight there, with no pop-up. Faster verse previews, especially on tablets: a verse on the page you are reading is shown from that page, and the pages a page links to most are prepared while you read.'],
   ['3.1.3', 'Your page named “THE SONG OF SOLOMON” is now recognised as Song of Solomon: on the Bible books page, and for verse links and pop-ups.'],
   ['3.1.2', 'The version number is shown in the top bar (tap it for About).'],
@@ -3213,6 +3418,12 @@ const HELP_HTML = `<h3>Help</h3>
   <li>On a phone or tablet, <b>swipe right</b> for Back and <b>left</b> for Forward. Tap near the left or right edge to move up or down a screen.</li>
   <li>The list button shows the headings on this page and all pages in the book; the ‹ › buttons go to the previous or next page.</li>
   <li>Keyboard: <kbd>Backspace</kbd> or <kbd>Alt</kbd>+<kbd>←</kbd> Back, <kbd>Alt</kbd>+<kbd>→</kbd> Forward, <kbd>←</kbd> <kbd>→</kbd> / <kbd>PgUp</kbd> <kbd>PgDn</kbd> a screen, <kbd>F1</kbd> this help.</li></ul>
+  <h4>Chapters, Next chapter, holding a link</h4>
+  <ul><li><b>Chapters:</b> tap a book on your Bible books page, or the page name at the bottom of a Bible book page, to see its chapters (the ones you’ve read are shaded). Tap one to go there; <b>Tick</b> lets you tick or untick chapters instead.</li>
+  <li><b>Next: Isaiah 19</b> appears at the bottom right of a Bible book page. Tapping it ticks the chapter you’ve been reading and takes you to the next one.</li>
+  <li><b>Hold a link</b> (or right-click it) for Preview, Open, Open beside, Copy the verse or Share.</li>
+  <li><b>Tablet held sideways:</b> verse and footnote links to another page open beside the page you’re reading (<b>Aa → Tablet held sideways</b> to change this).</li>
+  <li>Large pages open faster after their first opening, and whole-book search gets itself ready in the background while you read.</li></ul>
   <h4>The library and your Bible books page</h4>
   <ul><li><b>Library:</b> Continue reading takes you back to where you stopped. This week’s reading and meeting pages, your coming parts (with their dates), and your bookmarks from every book are all on the first screen. Type in <b>Search every book</b> to search them all. <b>Add book</b> has every way of adding one.</li>
   <li><b>Your Bible books Contents page</b> shows Continue reading, this week’s reading and meetings, and all 66 books in a grid: short names on a phone, full names on a wider screen. To see the page exactly as you made it in Word, choose <b>Aa → Bible books page → As in Word</b>.</li></ul>
@@ -3279,7 +3490,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.2', APP_DATE = '12 December 2026';
+const APP_VERSION = '3.3', APP_DATE = '12 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
