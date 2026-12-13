@@ -417,6 +417,19 @@ body.night #nextCh{background:#3f7d6a}
 #lkm button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:9px;background:transparent;color:inherit;font-size:16px}
 #lkm button:hover,#lkm button:focus-visible{background:var(--bar)}
 :is(#page,#sdPage) a{-webkit-touch-callout:none}
+
+/* ---------- 3.4: the Contents page's sections as cards ---------- */
+#bixCards{max-width:1200px;margin:0 auto;padding:6px max(16px,4vw) 28px;columns:300px 3;column-gap:16px;font-family:"Source Sans 3",system-ui,sans-serif}
+#bixCards[hidden]{display:none}
+.bxcard{break-inside:avoid;margin:0 0 16px;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--rule);display:inline-block;width:100%}
+.bxch{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:11px 14px}
+.bxch b{font:700 18px/1.2 Literata,Georgia,serif}.bxch span{font-size:13px;opacity:.9}
+.bxcl a,.bxcl span{display:block;padding:9px 14px;border-bottom:1px solid var(--rule);font-size:16px;line-height:1.3;text-decoration:none!important;color:inherit!important}
+.bxcl span{color:var(--mute)!important}
+.bxcl>:last-child{border-bottom:0}
+.bxcl a:hover{background:var(--bar)}
+#page .bixh{display:none!important}
+@media print{#bixCards{display:none!important}}
 </style>
 </head>
 <body>
@@ -473,6 +486,7 @@ body.night #nextCh{background:#3f7d6a}
     <div id="mtgRow" hidden><a id="mtgBar" hidden target="_blank" rel="noopener"><span class="mtgi">⏱</span><span><b>Open the meeting timer</b> <small id="mtgHost"></small></span><span class="mtgx">↗</span></a><button id="mmBtn" type="button" title="Meeting mode (M): the outline fills the screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Meeting mode</span></button></div>
     <div id="bix" hidden></div>
     <article id="page"></article>
+    <div id="bixCards" hidden></div>
   </section>
   <section id="side" hidden aria-label="Page beside">
     <div id="sdGrip" role="separator" aria-orientation="vertical" aria-label="Drag to change the width (double-click for half and half)" title="Drag to change the width · double-click for half and half"></div>
@@ -2703,6 +2717,7 @@ function applyBix(){
   const box = $('#bix'), pg = $('#page');
   pg.querySelectorAll('.bixh').forEach(el => el.classList.remove('bixh'));
   box.hidden = true; box.innerHTML = '';
+  $('#bixCards').hidden = true; $('#bixCards').innerHTML = '';
   if (!B || bixMode === 'word') return;
   const vm = verseMap(); if (vm.size < 20) return;
   const bibPages = new Set(vm.values());
@@ -2737,7 +2752,59 @@ function applyBix(){
   </div>`;
   box.hidden = false;
   bixWeek();
+  try { bixCards(pg); } catch(e){ console.warn(e); }
 }
+// Your table of sections (Bible, Elders, Ministry, Research ...) shown as cards below the meetings:
+// one card per section in its own colour, with its links as a list. The table is only hidden.
+function bixCards(pg){
+  const out = $('#bixCards'), secs = [];
+  let table = null;
+  for (const t of pg.querySelectorAll('table')) {
+    const found = [];
+    let curSec = null;
+    for (const tr of t.rows) {
+      const cells = [...tr.cells];
+      if (!cells.length) continue;
+      const first = cells[0], ft = first.textContent.replace(/[\s\u00a0]+/g, ' ').trim();
+      let rest = cells;
+      if (cells.length >= 2 && ft && !first.querySelector('a[href]') && ft.length < 30) {
+        curSec = {name: ft, bg: getComputedStyle(first).backgroundColor, items: []}; found.push(curSec); rest = cells.slice(1);
+      } else if (cells.length >= 2 && !ft && !first.querySelector('a')) rest = cells.slice(1);
+      if (!curSec) continue;
+      for (const c of rest) {
+        const links = [...c.querySelectorAll('a[href]')].filter(a => a.textContent.trim());
+        if (links.length) for (const a of links) curSec.items.push(a);
+        else { const t2 = c.textContent.replace(/[\s\u00a0]+/g, ' ').trim(); if (t2) curSec.items.push(t2); }
+      }
+    }
+    if (found.length >= 3 && found.reduce((n, x) => n + x.items.length, 0) >= 10) { table = t; secs.push(...found); break; }
+  }
+  if (!table) return;
+  // a small table of links right after it (e.g. Song Book | Books) becomes one more card
+  const all = [...pg.querySelectorAll('table')], nx = all[all.indexOf(table) + 1];
+  if (nx && !table.contains(nx) && nx.rows.length === 1) {
+    const links = [...nx.querySelectorAll('a[href]')].filter(a => a.textContent.trim());
+    if (links.length && links.length === nx.rows[0].cells.length) { secs.push({name: 'Books', bg: getComputedStyle(nx.rows[0].cells[0]).backgroundColor, items: links}); nx.classList.add('bixh'); }
+  }
+  table.classList.add('bixh');
+  const ink = bg => { const m = (bg || '').match(/\d+(\.\d+)?/g); if (!m || (m[3] !== undefined && +m[3] === 0)) return ['var(--bar)', 'inherit'];
+    const [r, g, b] = m.map(Number), l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; return [bg, l > 0.6 ? '#1d1b18' : '#fff']; };
+  out.innerHTML = '';
+  for (const sc of secs) {
+    const [bg, fg] = ink(sc.bg), n = sc.items.filter(x => typeof x !== 'string').length;
+    const card = document.createElement('div'); card.className = 'bxcard';
+    card.innerHTML = `<div class="bxch" style="background:${bg};color:${fg}"><b>${esc(sc.name)}</b><span>${n} page${n === 1 ? '' : 's'}</span></div><div class="bxcl"></div>`;
+    const list = card.lastElementChild;
+    for (const it of sc.items) {
+      if (typeof it === 'string') { const sp = document.createElement('span'); sp.textContent = it; list.append(sp); continue; }
+      const a = document.createElement('a'); a.href = it.getAttribute('href'); Object.assign(a.dataset, it.dataset);
+      a.textContent = it.textContent.replace(/[\s\u00a0]+/g, ' ').trim(); list.append(a);
+    }
+    out.append(card);
+  }
+  out.hidden = false;
+}
+$('#bixCards').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (!a.dataset.broken) followLink(a); });
 // this week's buttons (always the real this week, whatever week the Contents panel is showing).
 // Called again when your monthly schedule page has been read, as that is where the midweek meeting often comes from.
 function bixWeek(){
@@ -3318,6 +3385,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.4', 'Your Contents page shows its table of sections (Bible, Elders, Ministry, Research …) as cards in their own colours, below the Bible books and the meetings. Aa → Bible books page → As in Word shows the table as before.'],
   ['3.3.1', 'Tap first: references inside your text (study notes, footnote letters) show the pop-up again, even on the same page. Chapter and verse numbers, and links on a line of their own (like Introduction), still go straight there.'],
   ['3.3', 'Pages open faster after their first opening (kept ready-prepared). Chapter picker: tap a book on the Bible books page, or the page name at the bottom of a Bible page. “Next: Isaiah 19” button ticks the chapter you’ve read. On a tablet held sideways, verse links open beside the page. Whole-book search is made ready in the background. Hold a link for Preview, Open, Open beside, Copy or Share.'],
   ['3.2', 'Tap first: chapter and verse numbers and other links within the same page go straight there, with no pop-up. Faster verse previews, especially on tablets: a verse on the page you are reading is shown from that page, and the pages a page links to most are prepared while you read.'],
@@ -3503,7 +3571,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.3.1', APP_DATE = '12 December 2026';
+const APP_VERSION = '3.4', APP_DATE = '12 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
