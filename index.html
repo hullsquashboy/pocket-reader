@@ -448,7 +448,9 @@ body.night #nextCh{background:#3f7d6a}
 #page.bxon .bxtool{margin:14px 0!important}
 #page.bxon .bxtool a{display:inline-block;padding:10px 22px;border-radius:999px;background:var(--bxtool,#4BACC6);text-decoration:none!important;font-size:17px!important;font-weight:600}
 #page.bxon .bxtool a *{background:transparent!important;color:#fff!important;font-size:inherit!important}
-#bixCards{padding-top:10px}
+#bixCards{padding-top:10px;padding-bottom:40vh}
+#page.bxon{padding-bottom:8px!important}
+#page.bxon .gap:has(~ .bxempty:last-child),#page.bxon > .gap:last-child{display:none}
 #page.bxon .bxmt{display:block!important;width:auto!important;max-width:min(100%,760px)}
 #page.bxon .bxmt tbody{display:block}
 #page.bxon .bxmt tr,#page.bxon .bxmt td{height:auto!important;min-height:0!important}
@@ -3440,6 +3442,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.4.2', 'Contents page: the big space above the section cards is gone.'],
   ['3.4.1', 'Contents page tidied: no big gap above the cards, the months are buttons, and the link boxes match the cards.'],
   ['3.4', 'Your Contents page shows its table of sections (Bible, Elders, Ministry, Research …) as cards in their own colours, below the Bible books and the meetings. Aa → Bible books page → As in Word shows the table as before.'],
   ['3.3.1', 'Tap first: references inside your text (study notes, footnote letters) show the pop-up again, even on the same page. Chapter and verse numbers, and links on a line of their own (like Introduction), still go straight there.'],
@@ -3627,7 +3630,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.4.1', APP_DATE = '12 December 2026';
+const APP_VERSION = '3.4.2', APP_DATE = '12 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
