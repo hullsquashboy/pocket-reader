@@ -824,7 +824,12 @@ function say(t, err){ const m = $('#msg'); m.textContent = t; m.className = err 
 async function handle(fn){ try { say('Adding…'); const b = await fn(); say(`${b.updated ? 'Updated' : 'Added'} “${b.title}” (${b.pages.length} page${b.pages.length > 1 ? 's' : ''}${b.built ? ', built ' + b.built : ''}).${b.updated && b.changed && b.changed.length ? ` ${b.changed.length} page${b.changed.length > 1 ? 's' : ''} new or changed – see Contents.` : ''}`); renderLib(); syncSoon(); } catch(e){ console.error(e); say(e.message || 'Something went wrong while adding that.', true); } }
 async function fromFiles(list){
   list = [...list];
-  if (list.length === 1 && /\.zip$/i.test(list[0].name)) return importEntries(await unzip(await list[0].arrayBuffer()), list[0].name);
+  if (list.length === 1) {
+    const f = list[0], buf = await f.arrayBuffer(), u = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+    // a ZIP by its name, or by its first bytes (Google Drive on Android sometimes gives it another name or type)
+    if (/\.zip$/i.test(f.name) || (u[0] === 0x50 && u[1] === 0x4b && u[2] === 3 && u[3] === 4)) return importEntries(await unzip(buf), /\.zip$/i.test(f.name) ? f.name : f.name + '.zip');
+    if (!/\.(html?|xml|css|png|jpe?g|gif|webp|svg)$/i.test(f.name)) throw new Error(`“${f.name}” isn’t a book ZIP. Choose the ZIP the builder made (e.g. in Google Drive › My Drive › AA-NWT).`);
+  }
   const entries = [];
   for (const f of list) entries.push({path: f.webkitRelativePath || f.name, data: await f.arrayBuffer()});
   return importEntries(entries, '');
@@ -834,7 +839,9 @@ async function fromFiles(list){
    same place (e.g. W:\Skydrive\NWT-2026-Notes.zip) - the browser may ask once to allow it. On a phone or tablet,
    where browsers can't remember files, "Update" opens the file picker. */
 const canPick = 'showOpenFilePicker' in window;
-async function pickZip(){ const [h] = await showOpenFilePicker({id: 'pbr-zip', types: [{description: 'Pocket Bible Reader book', accept: {'application/zip': ['.zip']}}]}); return h; }
+// Android (e.g. the Samsung tablet): Google Drive doesn't always label a .zip as a ZIP, so a ZIP-only picker greys it out.
+// There the picker shows every file, and the reader checks the file is a ZIP itself.
+async function pickZip(){ const [h] = await showOpenFilePicker(isAndroid ? {id: 'pbr-zip'} : {id: 'pbr-zip', types: [{description: 'Pocket Bible Reader book', accept: {'application/zip': ['.zip']}}]}); return h; }
 async function fromHandle(h){
   const f = await h.getFile(); const b = await fromFiles([f]);
   try { await put('state', {h, name: f.name, t: f.lastModified}, b.id + '#fh'); } catch(e){}
@@ -854,8 +861,8 @@ async function updateBook(id){
         if (f.lastModified === rec.t) { say(`“${b.title}” is already up to date – ${rec.name} hasn’t changed since you added it.`); return; }
         handle(() => fromHandle(rec.h)); return;
       }
-    } catch(e){ say(`Couldn’t open ${rec.name} again (it may have been moved or renamed) – choose it.`, true); }
-  }
+    } catch(e){ say(`Couldn’t open ${rec.name} again (it may have been moved or renamed) – choose it${isAndroid ? ' from Google Drive › My Drive › AA-NWT' : ''}.`, true); }
+  } else if (isAndroid) say('Choose the book ZIP from Google Drive › My Drive › AA-NWT. After that, Update opens the same file again by itself.');
   if (canPick) pickAndAdd(); else $('#fZip').click();
 }
 document.addEventListener('click', e => { const u = e.target.closest('[data-updf]'); if (u) { e.preventDefault(); updateBook(u.dataset.updf); } });
@@ -864,7 +871,7 @@ for (const id of ['#fZip','#fFiles','#fDir']) $(id).addEventListener('change', e
 if ('webkitdirectory' in document.createElement('input') && !/iPhone|iPad|iPod/.test(navigator.userAgent)) $('#lDir').hidden = false;
 // iPhone and iPad: some file apps (e.g. Synology Drive) don't label a .zip so the picker recognises it, and it is greyed out.
 // So on these devices any file can be chosen, and the reader checks it is a ZIP itself.
-if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { $('#fZip').removeAttribute('accept'); $('#fFiles').removeAttribute('accept'); }
+if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { $('#fZip').removeAttribute('accept'); $('#fFiles').removeAttribute('accept'); }
 const libEl = $('#lib');
 libEl.addEventListener('dragover', e => { e.preventDefault(); libEl.classList.add('drop'); });
 libEl.addEventListener('dragleave', () => libEl.classList.remove('drop'));
@@ -3442,6 +3449,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.4.3', 'Samsung tablet: the book ZIP is no longer greyed out in the file picker, and Update opens the same file again (pick it once from Google Drive › My Drive › AA-NWT).'],
   ['3.4.2', 'Contents page: the big space above the section cards is gone.'],
   ['3.4.1', 'Contents page tidied: no big gap above the cards, the months are buttons, and the link boxes match the cards.'],
   ['3.4', 'Your Contents page shows its table of sections (Bible, Elders, Ministry, Research …) as cards in their own colours, below the Bible books and the meetings. Aa → Bible books page → As in Word shows the table as before.'],
@@ -3630,7 +3638,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.4.2', APP_DATE = '12 December 2026';
+const APP_VERSION = '3.4.3', APP_DATE = '14 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
