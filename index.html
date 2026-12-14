@@ -460,6 +460,8 @@ body.night #nextCh{background:#3f7d6a}
 #page.bxon .bxmt a{white-space:nowrap}
 #page.bxon .bxln{width:auto!important;max-width:100%}
 #page.bxon .bxtool a{font-family:"Source Sans 3",system-ui,sans-serif}
+
+.bxv{margin:2px 0 0;text-align:center;font-size:14px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -2768,22 +2770,24 @@ function applyBix(){
   for (const r of rows) if (onlyChips(r)) r.classList.add('bixh');
   // the title and Word's saved date above the buttons
   const LEAF = 'p,h1,h2,h3,h4,h5,h6';
-  const first = chips[0]; let title = '';
+  const first = chips[0]; let title = '', wordDate = '';
   for (const el of pg.querySelectorAll(LEAF)) {
     if (el.contains(first) || el.classList.contains('bixh') || (el.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_PRECEDING)) break;
     const t = el.textContent.replace(/[\s ]+/g, ' ').trim(); if (!t) continue;
-    if (DATE_LINE.test(t)) { el.classList.add('bixh'); continue; }
+    if (DATE_LINE.test(t)) { el.classList.add('bixh'); if (!wordDate) wordDate = t; continue; }
     if (!title && t.length < 90) { title = t; el.classList.add('bixh'); }
   }
   const rec = recentList()[0];
   const today = new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+  // when this copy of the book was made (the builder's time), so several versions in one day can be told apart
+  const made = (B && whenText(builtDate(B.built))) || wordDate;
   const grid = (from, to, cls) => BIBLE.slice(from, to).map(([key, name, , ab]) => {
     const short = ab.split('|')[0] || name, pth = vm.get(key);
     return pth ? `<a class="bxk ${cls}" href="#" data-page="${esc(pth)}" title="${esc(name)}" aria-label="${esc(name)}"><span class="s">${esc(short)}</span><span class="f">${esc(name)}</span></a>`
                : `<span class="bxk ${cls} off" title="${esc(name)} isn’t in this book"><span class="s">${esc(short)}</span><span class="f">${esc(name)}</span></span>`;
   }).join('');
   box.innerHTML = `<div class="bxw">
-    ${title ? `<h1 class="bxt">${esc(title)}</h1>` : ''}<p class="bxd">${esc(today)}</p>
+    ${title ? `<h1 class="bxt">${esc(title)}</h1>` : ''}<p class="bxd">${esc(today)}</p>${made ? `<p class="bxv">This version made ${esc(made)}</p>` : ''}
     ${rec ? `<button class="bxc" data-bxp="${esc(rec.p)}"><span><small>CONTINUE READING</small><b>${esc(pageName(rec.p))}</b><span class="m">${esc(agoOf(rec.t))}</span></span><span class="go">Resume</span></button>` : ''}
     <div class="bxr" hidden></div>
     <div class="bxh ot">HEBREW-ARAMAIC SCRIPTURES</div><div class="bxg">${grid(0, 39, 'ot')}</div>
@@ -3449,6 +3453,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.4.4', 'Bible books page: under today’s date it shows when this version of the book was made, with the time.'],
   ['3.4.3', 'Samsung tablet: the book ZIP is no longer greyed out in the file picker, and Update opens the same file again (pick it once from Google Drive › My Drive › AA-NWT).'],
   ['3.4.2', 'Contents page: the big space above the section cards is gone.'],
   ['3.4.1', 'Contents page tidied: no big gap above the cards, the months are buttons, and the link boxes match the cards.'],
@@ -3638,7 +3643,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.4.3', APP_DATE = '14 December 2026';
+const APP_VERSION = '3.4.4', APP_DATE = '14 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
