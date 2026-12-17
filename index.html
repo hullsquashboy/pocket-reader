@@ -1118,11 +1118,15 @@ function clean(root, dark, keepFont, rules, useSpacing = true){
   };
   const blank = n => n && n.nodeType === 3 && !n.nodeValue.replace(/[\s\u00a0]/g, '');
   const nextLink = a => { let n = a.nextSibling; while (blank(n)) n = n.nextSibling; return n && n.nodeType === 1 && n.tagName === 'A' ? n : null; };
+  // a footnote or study-note letter (raised, or just a letter or two) is never a button
+  const isNote = a => a.closest('sup') || a.querySelector('sup') || /super|sub/.test(a.style.verticalAlign + [...a.querySelectorAll('span')].map(x => x.style.verticalAlign).join(' ')) ||
+    a.textContent.replace(/[\s\u00a0]/g, '').length <= 2 && !/^\d+$/.test(a.textContent.trim());
   const seenChip = new Set();
   for (const a of root.querySelectorAll('a')){
-    if (seenChip.has(a) || !chipBg(a)) continue;
+    if (seenChip.has(a) || !chipBg(a) || isNote(a)) continue;
+    // a row of buttons: links next to each other in the same colour (highlighted words with note letters don't count)
     const run = [a]; let n = nextLink(a);
-    while (n && chipBg(n)) { run.push(n); n = nextLink(n); }
+    while (n && chipBg(n) === chipBg(a) && !isNote(n)) { run.push(n); n = nextLink(n); }
     run.forEach(x => seenChip.add(x));
     if (run.length < 3) continue;
     for (const x of run){
@@ -1256,7 +1260,7 @@ function fixBookmarks(html){
 // A large page is kept ready-prepared after its first opening, so later it opens without being
 // read and tidied again (much faster on a tablet). The copy is only used with the same settings
 // and the same build of the book; the 40 most recently opened pages are kept.
-const prepStamp = dark => [S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
+const prepStamp = dark => ['b2', S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
 async function buildPage(path, dark, keep){
   const ck = B.id + '#c#' + path, stamp = prepStamp(dark);
   if (keep) { try { const c = await get('state', ck); if (c && c.k === stamp && typeof c.h === 'string') {
@@ -3453,6 +3457,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.4.5', 'Fixed: highlighted words followed by footnote letters (e.g. 2 Thessalonians 2:2) were shown as big buttons instead of ordinary text.'],
   ['3.4.4', 'Bible books page: under today’s date it shows when this version of the book was made, with the time.'],
   ['3.4.3', 'Samsung tablet: the book ZIP is no longer greyed out in the file picker, and Update opens the same file again (pick it once from Google Drive › My Drive › AA-NWT).'],
   ['3.4.2', 'Contents page: the big space above the section cards is gone.'],
@@ -3643,7 +3648,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.4.4', APP_DATE = '14 December 2026';
+const APP_VERSION = '3.4.5', APP_DATE = '17 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
