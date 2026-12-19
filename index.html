@@ -1049,6 +1049,29 @@ function applyWordLook(root, rules){
     for (const [k, v] of Object.entries(look)) if (!el.style.getPropertyValue(k)) el.style.setProperty(k, v);
   }
 }
+// Underlining the way Word does it. In Word a word inside an underlined paragraph can say "not underlined",
+// but on a web page a paragraph's underline is drawn under everything in it, links included (the red line
+// under every link when the page's Normal style is red and underlined). So the underline moves from the
+// paragraph onto just the words Word underlines; links keep their own single underline. No words change.
+function wordUnderline(root){
+  const dec = el => (el.style.textDecorationLine || el.style.textDecoration || '').toLowerCase();
+  const marked = [...root.querySelectorAll('[style*="text-decoration"]')].filter(el => el.tagName !== 'A');
+  if (!marked.some(el => dec(el).includes('underline'))) return;
+  const under = new Map();
+  for (const n of textNodes(root)) {
+    if (!n.nodeValue.trim() || n.parentElement.closest('a')) continue;
+    let u = false;
+    for (let el = n.parentElement; el && el !== root.parentElement; el = el.parentElement) {
+      const d = dec(el); if (d) { u = d.includes('underline'); break; }
+    }
+    if (u) under.set(n, true);
+  }
+  for (const el of marked) { el.style.removeProperty('text-decoration'); el.style.removeProperty('text-decoration-line'); }
+  for (const n of under.keys()) {
+    const w = root.ownerDocument.createElement('span'); w.style.textDecoration = 'underline';
+    n.replaceWith(w); w.append(n);
+  }
+}
 function applyWordSpacing(root, rules){
   // the page's main text size, so Word's point sizes can be scaled to the reader's text size
   const tally = {};
@@ -1110,6 +1133,7 @@ function applyWebLinks(root, list){
 function clean(root, dark, keepFont, rules, useSpacing = true){
   const spacing = rules ? applyWordSpacing(root, rules) : [];
   if (rules) applyWordLook(root, rules);
+  wordUnderline(root);
   // Rows of coloured "button" links side by side (e.g. the Bible book names on the Contents page) become
   // neat buttons that wrap between books, never in the middle of a name. Single coloured links inside
   // ordinary text (highlighted words, footnote letters) are left exactly as they are.
@@ -1121,6 +1145,19 @@ function clean(root, dark, keepFont, rules, useSpacing = true){
   };
   const blank = n => n && n.nodeType === 3 && !n.nodeValue.replace(/[\s\u00a0]/g, '');
   const nextLink = a => { let n = a.nextSibling; while (blank(n)) n = n.nextSibling; return n && n.nodeType === 1 && n.tagName === 'A' ? n : null; };
+  // One underline per link, in the link's own colour. Word often gives the link one colour and the words
+  // inside it another (each with its own underline), which drew a second, red line under every link.
+  for (const a of root.querySelectorAll('a[href]')){
+    let col = '';
+    for (const n of textNodes(a)) {
+      if (!n.nodeValue.trim()) continue;
+      for (let el = n.parentElement; el && el !== a; el = el.parentElement) { col = el.style.color || (el.tagName === 'FONT' && el.getAttribute('color')) || ''; if (col) break; }
+      break;
+    }
+    if (col && col !== 'inherit' && !/^(windowtext|auto)$/i.test(col)) a.style.color = col;
+    a.querySelectorAll('u').forEach(u => u.replaceWith(...u.childNodes));
+    a.querySelectorAll('[style]').forEach(el => { if (/underline/i.test(el.style.textDecoration || el.style.textDecorationLine)) { el.style.textDecoration = 'none'; } });
+  }
   // a footnote or study-note letter (raised, or just a letter or two) is never a button
   const isNote = a => a.closest('sup') || a.querySelector('sup') || /super|sub/.test(a.style.verticalAlign + [...a.querySelectorAll('span')].map(x => x.style.verticalAlign).join(' ')) ||
     a.textContent.replace(/[\s\u00a0]/g, '').length <= 2 && !/^\d+$/.test(a.textContent.trim());
@@ -1263,7 +1300,7 @@ function fixBookmarks(html){
 // A large page is kept ready-prepared after its first opening, so later it opens without being
 // read and tidied again (much faster on a tablet). The copy is only used with the same settings
 // and the same build of the book; the 40 most recently opened pages are kept.
-const prepStamp = dark => ['b2', S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
+const prepStamp = dark => ['b3', S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
 async function buildPage(path, dark, keep){
   const ck = B.id + '#c#' + path, stamp = prepStamp(dark);
   if (keep) { try { const c = await get('state', ck); if (c && c.k === stamp && typeof c.h === 'string') {
@@ -3468,6 +3505,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.4.8', 'Fixed: links no longer have a second red line under them. When Word’s Normal style is underlined, only the words Word underlines are underlined; each link has one underline in its own colour.'],
   ['3.4.7', 'Aa → Pop-up text size: Small (as before), Medium, Same as page or Large for the verse and reference pop-up.'],
   ['3.4.6', 'Tablet: the Bible books show the short names like the phone (Ge, Ex, Le …), 13 to a row, so each part of the Bible fits in 3 rows. The laptop keeps the full names.'],
   ['3.4.5', 'Fixed: highlighted words followed by footnote letters (e.g. 2 Thessalonians 2:2) were shown as big buttons instead of ordinary text.'],
@@ -3661,7 +3699,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.4.7', APP_DATE = '18 December 2026';
+const APP_VERSION = '3.4.8', APP_DATE = '19 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
