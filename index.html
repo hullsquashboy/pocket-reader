@@ -821,7 +821,13 @@ async function applyPart(man, entries){
   const old = (await all('books')).find(b => b.strict && b.title === title);
   if (!old) throw new Error(`This is a part of “${title}”. Add the whole book first, then this part.`);
   const base = String(man.patchOf);
-  if (old.built !== base && old.base !== base) throw new Error(`This part goes with “${title}” built ${base}, but the copy here was built ${old.base || old.built || 'at another time'}. Add the whole book (built ${base} or later) instead.`);
+  // An update file (builder 2.7+) holds everything changed since its base build, so it suits any copy built then or later.
+  const isUpd = man.part === 'update', have = String(old.built || '');
+  if (isUpd) {
+    if (!(have >= base || old.base === base)) throw new Error(`This update goes with “${title}” built ${base} or later, but the copy here was built ${have || 'earlier'}. Add the whole book (${title}.zip) once; after that Update can use the update file.`);
+    if (man.built && have >= String(man.built) && old.base === base) { const e = new Error(`“${title}” is already up to date (built ${have}).`); e.upToDate = true; throw e; }
+  }
+  else if (old.built !== base && old.base !== base) throw new Error(`This part goes with “${title}” built ${base}, but the copy here was built ${old.base || old.built || 'at another time'}. Add the whole book (built ${base} or later) instead.`);
   const id = old.id, files = new Set(old.files);
   const sniff = (d, t) => { try { const u = d instanceof Uint8Array ? d : new Uint8Array(d); if (t.startsWith('image/') && u[0] === 0xFF && u[1] === 0xD8) return 'image/jpeg'; if (t.startsWith('image/') && u[0] === 0x89 && u[1] === 0x50) return 'image/png'; } catch(err){} return t; };
   let done = 0;
@@ -841,7 +847,7 @@ async function applyPart(man, entries){
   return old;
 }
 function say(t, err){ const m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; }
-async function handle(fn){ try { say('Adding…'); const b = await fn(); say(`${b.updated ? 'Updated' : 'Added'} “${b.title}” (${b.pages.length} page${b.pages.length > 1 ? 's' : ''}${b.built ? ', built ' + b.built : ''}).${b.updated && b.changed && b.changed.length ? ` ${b.changed.length} page${b.changed.length > 1 ? 's' : ''} new or changed – see Contents.` : ''}`); renderLib(); syncSoon(); } catch(e){ console.error(e); say(e.message || 'Something went wrong while adding that.', true); } }
+async function handle(fn){ try { say('Adding…'); const b = await fn(); if (b && b.upToDate) return; say(`${b.updated ? 'Updated' : 'Added'} “${b.title}” (${b.pages.length} page${b.pages.length > 1 ? 's' : ''}${b.built ? ', built ' + b.built : ''}).${b.updated && b.changed && b.changed.length ? ` ${b.changed.length} page${b.changed.length > 1 ? 's' : ''} new or changed – see Contents.` : ''}`); renderLib(); syncSoon(); } catch(e){ if (e && e.upToDate) { say(e.message); return; } console.error(e); say(e.message || 'Something went wrong while adding that.', true); } }
 async function fromFiles(list){
   list = [...list];
   if (list.length === 1) {
@@ -3524,6 +3530,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.5.1', 'Update files from Pocket Bible Reader Builder 2.7 (“… - update.zip”): choose it once and Update adds just the pages changed since the base build, onto any copy built then or later.'],
   ['3.5', 'Search is ready the moment a book is added or updated (books from Pocket Bible Reader Builder 2.9 or later carry their search text). Small “update” files from the builder add just the pages that changed. Searches also match across line breaks in Word’s pages.'],
   ['3.4.9', 'Library: Your books is now at the top, above Continue reading and This week.'],
   ['3.4.8', 'Fixed: links no longer have a second red line under them. When Word’s Normal style is underlined, only the words Word underlines are underlined; each link has one underline in its own colour.'],
@@ -3720,7 +3727,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.5', APP_DATE = '20 December 2026';
+const APP_VERSION = '3.5.1', APP_DATE = '23 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
