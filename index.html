@@ -464,6 +464,19 @@ body.night #nextCh{background:#3f7d6a}
 #page.bxon .bxtool a{font-family:"Source Sans 3",system-ui,sans-serif}
 
 .bxv{margin:2px 0 0;text-align:center;font-size:14px;color:var(--mute)}
+
+/* ---------- 3.6: your Bible reading plan (from the builder, kept in step through GitHub) ---------- */
+#brLib{padding:10px 14px 12px}
+#brLib h4{margin:0 0 6px;font:700 15px/1.3 "Source Sans 3",system-ui,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#brLib h4 small{font-weight:400;color:var(--mute)}
+#brLib .brd{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mute);margin:8px 0 2px;text-transform:uppercase}
+#brLib label{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--rule);font-size:16px;cursor:pointer}
+#brLib label:last-of-type{border-bottom:0}
+#brLib input{width:22px;height:22px;flex:none;accent-color:#2f5d50}
+#brLib label.done span{color:var(--mute);text-decoration:line-through}
+#brLib label.late span{color:#b3261e}
+#brLib .brn{margin-left:auto;font-size:13px;color:#2f5d50;text-decoration:none;white-space:nowrap}
+#brLib .brf{margin-top:8px;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -507,6 +520,7 @@ body.night #nextCh{background:#3f7d6a}
         <div class="lbooks"><h3 class="lh">Your books</h3><div class="shelf" id="shelf"></div></div>
         <div class="cont" id="contLib" hidden></div>
         <div class="week" id="weekLib"></div>
+        <div class="week" id="brLib" hidden></div>
       </div>
       <div class="lside">
         <div class="parts" id="partsLib" hidden></div>
@@ -928,6 +942,7 @@ async function renderLib(){
   const books = (await all('books')).sort((a, b) => (b.opened || b.added) - (a.opened || a.added));
   const sh = $('#shelf');
   $('#weekLib').hidden = !books.length; if (books.length) { $('#weekLib').innerHTML = weekHTML(books); renderParts(books, ['#partsLib']); } else $('#partsLib').hidden = true;
+  renderBible(books).catch(e => console.warn(e));
   if (!books.length){
     $('#contLib').hidden = $('#pinsLib').hidden = true;
     sh.innerHTML = `<div class="empty"><b>No books yet.</b> To add one:<ol>
@@ -2718,6 +2733,7 @@ async function syncNow(quiet){
     try { localStorage.setItem('pr-synced', String(Date.now())); } catch(e){}
     $('#syncInfo').textContent = 'In step · ' + whenText(new Date());
     if (changedLocal && B && reading()) { renderMarks(); unmark('hl'); applyHighlights(); }
+    try { await syncBible(); } catch(e){ console.warn('Bible reading sync', e); }
   } catch(e) { $('#syncInfo').textContent = 'Couldn’t sync: ' + (e.message || e); }
   finally { syncing = false; }
 }
@@ -2730,6 +2746,106 @@ $('#syncSave').onclick = () => {
 };
 addEventListener('online', () => syncSoon());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(); });
+
+
+/* ---------- 3.6: your Bible reading plan ----------
+   The Bible Reading tab in Pocket Bible & Meeting Builder keeps your plan in bible-reading.json in the same
+   private GitHub repository as your highlights. Here you see the day's chapters and tick them; every device
+   merges the changes, the newest change to each chapter winning. Each reading: [book, chapter, n, planned, read, changed]. */
+let bibleDoc = null;
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDay(d); };
+const brName = b => String(b).replace(/^(\d)(\D)/, '$1 $2');
+function bibleMerge(a, b){
+  // a and b are two copies of the plan; the result has, for each reading, the newest of the two
+  if (!a) return b; if (!b) return a;
+  const out = {...b, plans: []}, byName = new Map((a.plans || []).map(p => [p.name, p]));
+  for (const pb of b.plans || []) {
+    const pa = byName.get(pb.name); byName.delete(pb.name);
+    if (!pa) { out.plans.push(pb); continue; }
+    const m = new Map(pa.r.map(x => [x[0] + '|' + x[1] + '|' + x[2], x]));
+    const r = pb.r.map(x => { const k = x[0] + '|' + x[1] + '|' + x[2], y = m.get(k); m.delete(k); return (y && (+y[5] || 0) > (+x[5] || 0)) ? y : x; });
+    for (const y of m.values()) r.push(y);
+    out.plans.push({...pb, r});
+  }
+  for (const pa of byName.values()) out.plans.push(pa);
+  if (!out.current) out.current = a.current;
+  return out;
+}
+async function syncBible(){
+  if (!syncCfg.repo || !syncCfg.token) return;
+  const mine = bibleDoc || await get('state', 'bible#doc');
+  for (let tries = 0; tries < 4; tries++) {
+    const cur = await gh('GET', 'contents/bible-reading.json');
+    let remote = null;
+    if (cur && cur.content) { try { remote = JSON.parse(unb64(cur.content)); } catch(e){} }
+    if (!remote && !mine) return;                 // nothing set up yet (the builder makes it)
+    const merged = bibleMerge(mine, remote);
+    bibleDoc = merged; await put('state', merged, 'bible#doc');
+    const text = JSON.stringify(merged);
+    if (remote && text === JSON.stringify(remote)) break;
+    if (!mine) break;
+    try { await gh('PUT', 'contents/bible-reading.json', {message: 'Bible reading from ' + (navigator.platform || 'a device'), content: b64(text), ...(cur && cur.sha ? {sha: cur.sha} : {})}); break; }
+    catch(e){ if (!/409|422/.test(e.message) || tries === 3) throw e; }
+  }
+  if (!$('#lib').hidden) renderBible(await all('books'));
+}
+function bibleChange(x, read){ x[4] = read; x[5] = Date.now(); }
+// after reading ahead, bring the rest of the plan forward so tomorrow has the next chapter
+function bibleCloseGap(p){
+  const today = isoDay(new Date()), tom = addDays(today, 1);
+  const fut = p.r.filter(x => !x[4] && x[3] >= tom); if (!fut.length) return;
+  const first = fut.map(x => x[3]).sort()[0];
+  const gap = Math.round((new Date(first + 'T12:00:00') - new Date(tom + 'T12:00:00')) / 864e5);
+  if (gap > 0) for (const x of fut) { x[3] = addDays(x[3], -gap); x[5] = Date.now(); }
+}
+// a chapter on a later day after all: make room on its day
+function bibleMakeRoom(p, x){
+  if (!p.r.some(y => y !== x && !y[4] && y[3] === x[3])) return;
+  for (const y of p.r) if (y !== x && !y[4] && y[3] >= x[3]) { y[3] = addDays(y[3], 1); y[5] = Date.now(); }
+}
+async function renderBible(books){
+  const box = $('#brLib');
+  if (!bibleDoc) bibleDoc = await get('state', 'bible#doc');
+  const p = bibleDoc && (bibleDoc.plans || []).find(q => q.name === bibleDoc.current);
+  if (!p) { box.hidden = true; return; }
+  const today = isoDay(new Date()), hi = addDays(today, 3);
+  const order = (x, y) => (x[3] < y[3] ? -1 : x[3] > y[3] ? 1 : 0) || 0;
+  const late = p.r.filter(x => !x[4] && x[3] < today).sort(order);
+  const day = p.r.filter(x => x[3] === today || x[4] === today).sort(order);
+  const next = p.r.filter(x => !x[4] && x[3] > today && x[3] <= hi).sort(order);
+  const read = p.r.filter(x => x[4]).length;
+  const row = (x, cls) => {
+    let link = ''; for (const b of books) { const t = notesFor(b, brName(x[0]) + ' ' + x[1]); if (t) { link = `<a class="brn" href="#" data-brgo="${esc(b.id)}|${esc(t.page)}|${esc(t.anchor)}">Notes ›</a>`; break; } }
+    const k = x[0] + '|' + x[1] + '|' + x[2];
+    return `<label class="${cls}${x[4] ? ' done' : ''}"><input type="checkbox" data-brk="${esc(k)}"${x[4] ? ' checked' : ''}><span>${esc(brName(x[0]))} ${x[1]}</span>${link}</label>`;
+  };
+  const byDay = {}; for (const x of next) (byDay[x[3]] = byDay[x[3]] || []).push(x);
+  const dayName = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  box.innerHTML = `<h4>Bible reading <small>${read} of ${p.r.length} read</small></h4>` +
+    (late.length ? `<div class="brd">To catch up</div>` + late.map(x => row(x, 'late')).join('') : '') +
+    `<div class="brd">Today · ${esc(dayName(today))}</div>` + (day.length ? day.map(x => row(x, '')).join('') : '<p class="brf">Nothing planned for today.</p>') +
+    Object.keys(byDay).sort().map(d => `<div class="brd">${esc(dayName(d))}</div>` + byDay[d].map(x => row(x, '')).join('')).join('') +
+    `<div class="brf">Your plan from Pocket Bible &amp; Meeting Builder · ticks here show there too.</div>`;
+  box.hidden = false;
+}
+$('#brLib').addEventListener('change', async e => {
+  const c = e.target.closest('[data-brk]'); if (!c || !bibleDoc) return;
+  const p = (bibleDoc.plans || []).find(q => q.name === bibleDoc.current); if (!p) return;
+  const x = p.r.find(y => y[0] + '|' + y[1] + '|' + y[2] === c.dataset.brk); if (!x) return;
+  const today = isoDay(new Date());
+  if (c.checked) { bibleChange(x, today); bibleCloseGap(p); }
+  else { bibleChange(x, null); if (x[3] > today) bibleMakeRoom(p, x); }
+  await put('state', bibleDoc, 'bible#doc');
+  renderBible(await all('books'));
+  syncSoon();
+  if (!syncCfg.token) toast('Ticked here. Set up sync (Aa → Keep in step) so your other devices see it.');
+});
+$('#brLib').addEventListener('click', e => {
+  const a = e.target.closest('[data-brgo]'); if (!a) return; e.preventDefault();
+  const [id, page, anchor] = a.dataset.brgo.split('|'); closePanels();
+  if (B && B.id === id && !rd.hidden) go(page, anchor, 0); else openBook(id, page, anchor);
+});
 
 /* ---------- this week's meeting ---------- */
 // The meeting week runs Monday to Sunday; the Online Library numbers the weeks like the calendar (ISO weeks).
@@ -3530,6 +3646,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.6', 'Your Bible reading plan from Pocket Bible & Meeting Builder shows in the library: today’s chapters (and any to catch up) with tick boxes, the next few days, and a link to each chapter in your notes. Ticks are kept in step with the builder and your other devices through the same GitHub sync as your highlights.'],
   ['3.5.1', 'Update files from Pocket Bible Reader Builder 2.7 (“… - update.zip”): choose it once and Update adds just the pages changed since the base build, onto any copy built then or later.'],
   ['3.5', 'Search is ready the moment a book is added or updated (books from Pocket Bible Reader Builder 2.9 or later carry their search text). Small “update” files from the builder add just the pages that changed. Searches also match across line breaks in Word’s pages.'],
   ['3.4.9', 'Library: Your books is now at the top, above Continue reading and This week.'],
@@ -3727,7 +3844,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.5.1', APP_DATE = '23 December 2026';
+const APP_VERSION = '3.6', APP_DATE = '25 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
