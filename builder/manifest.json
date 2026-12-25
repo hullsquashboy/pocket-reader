@@ -1,0 +1,97 @@
+{
+ "format": "pbmb-updates",
+ "v": 1,
+ "published": "2026-12-25",
+ "versions": {
+  "host": "1.5",
+  "reader": "2.7.2",
+  "meeting": "5.4",
+  "bible": "1.5"
+ },
+ "files": [
+  {
+   "folder": "Meeting Workbook and Watchtower Builder",
+   "name": "Meeting Workbook and Watchtower Builder.cmd",
+   "sha256": "A9506B102103FD37DA683697F312595BA144790A1DE9FFF67209C737E17CA98E",
+   "size": 260
+  },
+  {
+   "folder": "Meeting Workbook and Watchtower Builder",
+   "name": "Meeting Workbook and Watchtower Builder.ico",
+   "sha256": "D43D5338A0CD6110A53F5D977FF0F220048F1FEABAC622CFDFA65445F805F99C",
+   "size": 30856
+  },
+  {
+   "folder": "Meeting Workbook and Watchtower Builder",
+   "name": "Meeting Workbook and Watchtower Builder.ps1",
+   "sha256": "D5D8FBB31BD69187281987479C03CD2EAFB273EB4CE2D7E875AABC7C26C5B2CB",
+   "size": 88574
+  },
+  {
+   "folder": "Meeting Workbook and Watchtower Builder",
+   "name": "ijwbv numbers.txt",
+   "sha256": "2AE6C9ECB9507F00A3BCA578BFD4E077377434687CE5C099B795FE937B8D60FE",
+   "size": 4280
+  },
+  {
+   "folder": "Meeting Workbook and Watchtower Builder",
+   "name": "jw_study_to_docx.py",
+   "sha256": "3A62B1B20426286409836EEDB7FC9CA72AD724B02FC5CE73355F06EE37F43442",
+   "size": 112355
+  },
+  {
+   "folder": "Pocket Bible Reader Builder",
+   "name": "Pocket Bible Reader Builder.cmd",
+   "sha256": "B26D30C394AD771866A44455554F3364AD834495C1F8FF6CDACE49A9FECB49F9",
+   "size": 238
+  },
+  {
+   "folder": "Pocket Bible Reader Builder",
+   "name": "Pocket Bible Reader Builder.ico",
+   "sha256": "F13D50F012DC94B81077CA5B37480024C0E213394881758E71E6FEF5DC946FC1",
+   "size": 19784
+  },
+  {
+   "folder": "Pocket Bible Reader Builder",
+   "name": "Pocket Bible Reader Builder.ps1",
+   "sha256": "72090BB93AAB111B697DBAAF5E25EF92212D8DA51C915EDD86928D5E7EC9C222",
+   "size": 223508
+  },
+  {
+   "folder": "Pocket Bible Reader Builder",
+   "name": "Pocket Bible Reader.ico",
+   "sha256": "82CFEE8F15A623D6BC7B75073F908A31F9C8FF29375B259334171C5AADFE3EA8",
+   "size": 19846
+  },
+  {
+   "folder": "Pocket Bible and Meeting Builder",
+   "name": "Bible Reading.ps1",
+   "sha256": "3F585E532E10DDCB3C701B574644B21201BC9344B035D2C91E61B90B9361573A",
+   "size": 47590
+  },
+  {
+   "folder": "Pocket Bible and Meeting Builder",
+   "name": "Pocket Bible and Meeting Builder.cmd",
+   "sha256": "EA346C941C7BC72B7D0F5FD712BC586B037D37BC27E17A3B3E2DE2C08D278458",
+   "size": 194
+  },
+  {
+   "folder": "Pocket Bible and Meeting Builder",
+   "name": "Pocket Bible and Meeting Builder.ico",
+   "sha256": "460E0E1CA95600572FDDC2E8EABA7D5A899456995B654C3208D7FC4291784174",
+   "size": 27854
+  },
+  {
+   "folder": "Pocket Bible and Meeting Builder",
+   "name": "Pocket Bible and Meeting Builder.ps1",
+   "sha256": "244DE6D66D9758C70DBEC01A61584C044CD4FCDF4A78710E655C1E0B2FCFA610",
+   "size": 16907
+  },
+  {
+   "folder": "Pocket Bible and Meeting Builder",
+   "name": "Pocket Sync.ps1",
+   "sha256": "FE987B021EE9FE2B4B9E641D8DC27BCB8CAD38BA3A8401F87CDDE2FDAE896E5C",
+   "size": 13707
+  }
+ ]
+}
