@@ -1347,7 +1347,7 @@ function fixBookmarks(html){
 // A large page is kept ready-prepared after its first opening, so later it opens without being
 // read and tidied again (much faster on a tablet). The copy is only used with the same settings
 // and the same build of the book; the 40 most recently opened pages are kept.
-const prepStamp = dark => ['b3', S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
+const prepStamp = dark => ['b4', S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
 async function buildPage(path, dark, keep){
   const ck = B.id + '#c#' + path, stamp = prepStamp(dark);
   if (keep) { try { const c = await get('state', ck); if (c && c.k === stamp && typeof c.h === 'string') {
@@ -3657,6 +3657,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.6.2', 'Pages kept ready from before 3.6.1 are made again, so the whole-word web links show everywhere, pop-ups included.'],
   ['3.6.1', 'Web links only link whole words: a short code like “it” or “rr” is linked only where a reference follows it (“it “Chronology” ¶104”, “rr 173 ¶6”), never inside words such as “Israelites” or as the ordinary word “it”.'],
   ['3.6', 'Your Bible reading plan from Pocket Bible & Meeting Builder shows in the library: today’s chapters (and any to catch up) with tick boxes, the next few days, and a link to each chapter in your notes. Ticks are kept in step with the builder and your other devices through the same GitHub sync as your highlights.'],
   ['3.5.1', 'Update files from Pocket Bible Reader Builder 2.7 (“… - update.zip”): choose it once and Update adds just the pages changed since the base build, onto any copy built then or later.'],
@@ -3856,7 +3857,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.6.1', APP_DATE = '26 December 2026';
+const APP_VERSION = '3.6.2', APP_DATE = '26 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
