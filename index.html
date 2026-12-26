@@ -1137,7 +1137,17 @@ function applyWordSpacing(root, rules){
 function applyWebLinks(root, list){
   if (!list.length) return;
   list = [...list].sort((x, y) => String(y.text).length - String(x.text).length);   // longest first, so "w18.05 19 ¶8-9" wins over "w18.05 19"
-  const sp = /[\s\u00a0]/;
+  const sp = /[\s\u00a0]/, wordCh = /[\p{L}\p{N}]/u;
+  // a link's text only counts as a whole word: "it" never inside "Israelites" or "spiritual". A short
+  // publication code (up to 4 letters, like "it", "rr", "si") also needs a reference after it - a number,
+  // a quote, "-1" or "p." - so the ordinary word "it" in a sentence is left alone.
+  const fits = (norm, at, want) => {
+    const end = at + want.length;
+    if (wordCh.test(want[0]) && at > 0 && wordCh.test(norm[at - 1])) return false;
+    if (wordCh.test(want[want.length - 1]) && end < norm.length && wordCh.test(norm[end])) return false;
+    if (/^\p{L}{1,4}$/u.test(want)) return /^(?:-\d| ?[\d\u201c\u2018"']| ?pp?\.)/.test(norm.slice(end, end + 4));
+    return true;
+  };
   const build = () => {
     const nodes = textNodes(root), map = []; let norm = '', prevSpace = false;
     for (const n of nodes) { const v = n.nodeValue; for (let i = 0; i < v.length; i++) { const isSp = sp.test(v[i]); if (isSp && prevSpace) continue; norm += isSp ? ' ' : v[i]; map.push([n, i]); prevSpace = isSp; } }
@@ -1152,6 +1162,7 @@ function applyWebLinks(root, list){
       const {norm, map} = cur;
       const at = norm.indexOf(want, from); if (at < 0) break;
       from = at + want.length;
+      if (!fits(norm, at, want)) continue;
       const segs = new Map();
       for (let k = at; k < at + want.length; k++) { const [n, i] = map[k]; if (!segs.has(n)) segs.set(n, [i, i]); segs.get(n)[1] = i; }
       if ([...segs.keys()].some(n => n.parentElement && n.parentElement.closest('a'))) continue;   // already a link
@@ -3646,6 +3657,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.6.1', 'Web links only link whole words: a short code like “it” or “rr” is linked only where a reference follows it (“it “Chronology” ¶104”, “rr 173 ¶6”), never inside words such as “Israelites” or as the ordinary word “it”.'],
   ['3.6', 'Your Bible reading plan from Pocket Bible & Meeting Builder shows in the library: today’s chapters (and any to catch up) with tick boxes, the next few days, and a link to each chapter in your notes. Ticks are kept in step with the builder and your other devices through the same GitHub sync as your highlights.'],
   ['3.5.1', 'Update files from Pocket Bible Reader Builder 2.7 (“… - update.zip”): choose it once and Update adds just the pages changed since the base build, onto any copy built then or later.'],
   ['3.5', 'Search is ready the moment a book is added or updated (books from Pocket Bible Reader Builder 2.9 or later carry their search text). Small “update” files from the builder add just the pages that changed. Searches also match across line breaks in Word’s pages.'],
@@ -3844,7 +3856,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.6', APP_DATE = '25 December 2026';
+const APP_VERSION = '3.6.1', APP_DATE = '26 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
