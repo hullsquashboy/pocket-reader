@@ -223,6 +223,7 @@ a[data-vref]{text-decoration-style:dotted}
 details.prog{margin:8px 0 4px}details.prog summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);padding:6px 0}
 .pbar{display:inline-block;width:46px;height:7px;border-radius:4px;background:var(--rule);overflow:hidden;margin-right:8px;vertical-align:middle}.pbar i{display:block;height:100%;background:var(--rib)}
 mark.hl.hasnote{border-bottom:2px dotted var(--rib)}
+:is(#page,#sdPage) mark.hl.vn{background:none!important;color:inherit}mark.hl.vn.hasnote{border-bottom:2px dotted var(--rib)}mark.hl.vn.hasnote:last-of-type::after{content:"✎";font-size:.7em;margin-left:2px;color:var(--rib)}
 #hlPop{flex-direction:column;align-items:stretch;max-width:min(420px,92vw)}#hlPop:not([hidden]){display:flex}
 #hlPop .hlb{display:flex;gap:4px;justify-content:flex-end}#hlPop .hltext{margin:4px 8px;font-size:15px;white-space:pre-wrap;max-height:30vh;overflow:auto}
 #hlPop textarea{width:100%;box-sizing:border-box;font:15px/1.4 "Source Sans 3",sans-serif;border:1px solid var(--rule);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
@@ -471,6 +472,7 @@ body.night #nextCh{background:#3f7d6a}
 .bxv{margin:2px 0 0;text-align:center;font-size:14px;color:var(--mute)}
 
 /* ---------- 3.6: your Bible reading plan (from the builder, kept in step through GitHub) ---------- */
+#brLib .brp{flex:none;min-width:34px;min-height:30px;margin-left:auto;border-radius:16px;font-size:13px;line-height:1;background:color-mix(in srgb,var(--rib) 12%,transparent);color:var(--rib)}#brLib .brp+.brn{margin-left:8px}
 #brLib{padding:10px 14px 12px}
 #brLib h4{margin:0 0 6px;font:700 15px/1.3 "Source Sans 3",system-ui,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 #brLib h4 small{font-weight:400;color:var(--mute)}
@@ -559,7 +561,7 @@ body.night #nextCh{background:#3f7d6a}
   <button id="mmX" hidden type="button" title="Leave meeting mode (Esc)">✕ <span>Leave meeting mode</span></button>
   <button id="backChip" hidden type="button">↩ <span>Back</span></button>
   <div id="pv" hidden role="dialog" aria-label="Verse preview"><div id="pvGrip" title="Drag to resize · double-click for the usual size" aria-hidden="true"></div><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSay" aria-label="Read aloud" title="Read this aloud" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="pvSide" title="Show these verses beside this page">Beside</button><button id="pvCtx" title="Open the chapter beside this page, with these verses highlighted">Beside in context</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
-  <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
+  <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="ntBtn">Note</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
   <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
   <div class="scrim" id="scrim" hidden></div>
   <aside class="panel" id="pToc" hidden aria-label="Contents">
@@ -1341,6 +1343,7 @@ async function openBook(id, page, anchor){
   if (STANDALONE) try { history.replaceState({pr: 0}, ''); history.pushState({pr: 1}, ''); } catch(e){}
   if (page && lookup(page)) await go(lookup(page), anchor || null, 0, false);
   else await go(s && B.pages.includes(s.page) ? s.page : B.start, null, s || 0, false);
+  sdComeBack();
   indexInBackground();
 }
 
@@ -1541,7 +1544,11 @@ function followLink(a){
 $('#page').addEventListener('click', e => {
   const hl = e.target.closest('mark.hl');
   const a = e.target.closest('a');
-  if (!a) { if (hl && !String(window.getSelection())) { e.preventDefault(); hlPopup(hl.dataset.mid); } return; }
+  if (!a) {
+    if (hl && !String(window.getSelection())) { e.preventDefault(); hlPopup(hl.dataset.mid); return; }
+    if (!String(window.getSelection())) { const vn = verseNumAt(e.target); if (vn) { e.preventDefault(); openVerseNote(vn); } }
+    return;
+  }
   if (a.dataset.broken) { e.preventDefault(); a.style.textDecoration = 'line-through'; toast('That page isn’t in this book (it may be deeper than the link depth, or missing).'); return; }
   if (a.dataset.page || a.dataset.anchor !== undefined) {
     e.preventDefault();
@@ -1753,7 +1760,17 @@ function hidePreview(){ if (tts.on && tts.parts.some(x => x.el && x.el.closest &
 function pvLock(){ if (pv.hidden) return; clearTimeout(pvHideT); clearTimeout(pvTimer); pv.classList.add('modal'); $('#pvScrim').hidden = false; }
 const pvLocked = () => pv.classList.contains('modal');
 // Open: go to what the pop-up is showing now (in the pane it came from)
-$('#pvGo').onclick = () => { const v = pvView; hidePreview(); if (!v) return; if (v.side && wideScreen()) openSide(v.page, v.anchor || null); else { const from = cur; go(v.page, v.anchor || null, 0).then(() => showBackChip(from)); } };
+$('#pvGo').onclick = () => { const v = pvView; hidePreview(); if (!v) return; if (v.side && wideScreen()) openSideCtx(v); else { const from = cur; go(v.page, v.anchor || null, 0).then(() => { showBackChip(from); flashVerses(v); }); } };
+// 3.8: after Open, the verses glow in your in-context colour for a few seconds so your eye lands on them
+let flashT = 0;
+function flashVerses(v){
+  if (!window.Highlight || !CSS.highlights || !v || v.page !== cur) return;
+  const ranges = [];
+  for (const it of (v.items || [])) { if (it.page !== v.page || !it.anchor) continue; try { const r = passageRange($('#page'), document, it.anchor, it.label); if (r) ranges.push(r); } catch(e){} }
+  if (!ranges.length) return;
+  try { CSS.highlights.set('flash', new Highlight(...ranges)); } catch(e){ return; }
+  clearTimeout(flashT); flashT = setTimeout(() => { try { CSS.highlights.delete('flash'); } catch(e){} }, 4000);
+}
 $('#pvX').onclick = hidePreview;
 for (const root of ['#page', '#sdPage']) $(root).addEventListener('mouseover', e => {
   if (S.pv !== 'hover') return;
@@ -2007,6 +2024,7 @@ async function applyHighlights(){
       if (best < 0) continue; s = best;
     }
     markOffsets($('#page'), s, s + m.text.length, 'hl', {mid: m.id});
+    if (m.vn) $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`).forEach(x => x.classList.add('vn'));
     if (m.note) { const ms = $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`); ms.forEach(x => x.classList.add('hasnote')); if (ms.length) ms[ms.length - 1].dataset.note = m.note; }
   }
 }
@@ -2120,12 +2138,46 @@ hlBtn.onclick = () => {
   markOffsets($('#page'), start, end, 'hl', {mid: m.id});
   toast('Highlighted. Tap it to add a note or remove it.');
 };
+$('#ntBtn').onclick = () => {
+  const s = window.getSelection(); if (!s || !s.rangeCount) return;
+  const r = s.getRangeAt(0), start = offsetOf(r.startContainer, r.startOffset), end = offsetOf(r.endContainer, r.endOffset);
+  const text = pageText($('#page')).slice(start, end); if (!text.trim()) return;
+  const m = {id: 'h' + Date.now().toString(36), type: 'hl', page: cur, start, end, text, t: Date.now()};
+  marks.push(m); saveMarks(); s.removeAllRanges(); selBar.hidden = true;
+  markOffsets($('#page'), start, end, 'hl', {mid: m.id});
+  hlPopup(m.id); hlNoteEdit(m.id);
+};
+// tapping a verse number ("12:3") opens a note on that verse; the verse isn't coloured, just underlined dotted
+function verseNumAt(t){
+  const el = t && (t.nodeType === 1 ? t : t.parentElement); if (!el || el === $('#page')) return null;
+  const txt = el.textContent.trim(); if (!/^\d{1,3}(:\d{1,3})?$/.test(txt)) return null;
+  const v = verseAt(el, el.childNodes.length); if (!v || !(txt === v[0] + ':' + v[1] || txt === String(v[1]))) return null;
+  const anchor = [...$('#page').querySelectorAll('[id]')].find(x => x.id.toLowerCase() === `chpt_${v[0]}_${v[1]}`);
+  return anchor ? {c: v[0], v: v[1], anchor} : null;
+}
+function openVerseNote(vn){
+  const all = [...$('#page').querySelectorAll('[id]')], i = all.indexOf(vn.anchor);
+  const stop = all.slice(i + 1).find(x => /^chpt_\d+_\d+$/i.test(x.id));
+  const r = document.createRange(); r.setStartBefore(vn.anchor);
+  if (stop) r.setEndBefore(stop); else r.setEndAfter(vn.anchor.closest('p,li,div') || vn.anchor);
+  let start = offsetOf(r.startContainer, r.startOffset), end = offsetOf(r.endContainer, r.endOffset);
+  const txt = pageText($('#page')); while (start < end && /\s/.test(txt[start])) start++; while (end > start && /\s/.test(txt[end - 1])) end--;
+  if (end <= start) return;
+  const have = marks.find(m => m.type === 'hl' && m.page === cur && m.start <= start + 2 && m.end >= start + 2);
+  if (have) { hlPopup(have.id); hlNoteEdit(have.id); return; }
+  const m = {id: 'h' + Date.now().toString(36), type: 'hl', page: cur, start, end, text: txt.slice(start, end), t: Date.now(), vn: 1};
+  marks.push(m); markOffsets($('#page'), start, end, 'hl', {mid: m.id});
+  $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`).forEach(x => x.classList.add('vn'));
+  hlPopup(m.id); hlNoteEdit(m.id);
+  $('#hlPop').querySelector('textarea').placeholder = `Your note on ${vn.c}:${vn.v}`;
+}
 function hlPopup(id){
   const el = $('#hlPop'); el.hidden = false; el.dataset.mid = id; showHlPop(id);
   clearTimeout(el._t); el._t = setTimeout(() => { if (el.querySelector('.hlnote').hidden) el.hidden = true; }, 8000);
 }
 $('#hlPop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const el = $('#hlPop'); el.hidden = true;
+  { const m0 = marks.find(x => x.id === el.dataset.mid); if (m0 && m0.vn && !m0.note && b.dataset.act !== 'remove') { marks = marks.filter(x => x !== m0); $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m0.id)}"]`).forEach(x => x.replaceWith(...x.childNodes)); return; } }
   if (b.dataset.act !== 'remove') return;
   const id = el.dataset.mid; marks = marks.filter(x => x.id !== id); forgetMark(id); saveMarks();
   $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`).forEach(x => x.replaceWith(...x.childNodes));
@@ -2156,7 +2208,18 @@ $('#bLib').onclick = () => { savePos(); if (B) saveHist(); show('lib'); };
 /* ---------- page beside (side-by-side on a wide screen) ---------- */
 const sd = {path: null, hist: [], fwd: [], urls: [], verses: null};
 const sdState = () => ({path: sd.path, top: $('#sdScroll').scrollTop, verses: sd.verses});
-function sdButtons(){ $('#sdBack').disabled = !sd.hist.length; $('#sdFwd').disabled = !sd.fwd.length; }
+function sdKeep(){
+  if (!B) return;
+  try { if (!sd.path) localStorage.removeItem('pr-side-' + B.id); else localStorage.setItem('pr-side-' + B.id, JSON.stringify(sdState())); } catch(e){}
+}
+let sdKeepT = 0;
+async function sdComeBack(){
+  if (!B || !wideScreen()) return;
+  let h = null; try { h = JSON.parse(localStorage.getItem('pr-side-' + B.id) || 'null'); } catch(e){}
+  if (!h || !h.path || !(B.pages.includes(h.path) || lookup(h.path))) return;
+  try { sdRestore(h); } catch(e){}
+}
+function sdButtons(){ clearTimeout(sdKeepT); sdKeepT = setTimeout(sdKeep, 300); $('#sdBack').disabled = !sd.hist.length; $('#sdFwd').disabled = !sd.fwd.length; }
 const clearCtx = () => { try { CSS.highlights && CSS.highlights.delete('ctx'); } catch(e){} };
 // Beside: just the verses the pop-up showed (their links still work in the pane)
 async function openSideVerses(v, node, push = true, top = 0){
@@ -2208,7 +2271,7 @@ async function openSide(path, anchor, push = true, top){
   if (el && p.contains(el)) sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top; else sc.scrollTop = top || 0;
   markWide(p); markTimers(p);
 }
-function closeSide(){ clearCtx(); sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = []; sd.path = null; sd.hist = []; sd.fwd = []; sd.verses = null; $('#sdPage').replaceChildren(); $('#side').hidden = true; $('#main').classList.remove('split'); }
+function closeSide(){ clearCtx(); try { if (B) localStorage.removeItem('pr-side-' + B.id); } catch(e){} sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = []; sd.path = null; sd.hist = []; sd.fwd = []; sd.verses = null; $('#sdPage').replaceChildren(); $('#side').hidden = true; $('#main').classList.remove('split'); }
 function refreshSide(){ if (sd.path && !sd.verses) openSide(sd.path, null, false, $('#sdScroll').scrollTop); }
 function sdRestore(h){ if (h.verses) { const n = document.createElement('div'); n.innerHTML = h.verses.html; openSideVerses(h.verses.v, n, false, h.top); } else openSide(h.path, null, false, h.top); }
 function sideFollow(a){
@@ -2230,6 +2293,7 @@ $('#sdX').onclick = closeSide;
   grip.addEventListener('dblclick', () => { saved = setSplit(0.5); try { localStorage.setItem('pr-split', '0.5'); } catch(e){} });
 })();
 $('#sdBack').onclick = () => { const h = sd.hist.pop(); if (!h) return; sd.fwd.push(sdState()); sdRestore(h); };
+$('#sdScroll').addEventListener('scroll', () => { if (sd.path) { clearTimeout(sdKeepT); sdKeepT = setTimeout(sdKeep, 600); } }, {passive: true});
 $('#sdFwd').onclick = () => { const h = sd.fwd.pop(); if (!h) return; sd.hist.push(sdState()); sdRestore(h); };
 $('#sdHome').onclick = () => { if (B && B.start) openSide(B.start, null); };
 $('#sdMain').onclick = async () => { if (sd.verses) { const v = sd.verses.v; closeSide(); const from = cur; await go(v.page, v.anchor || null, 0); showBackChip(from); return; } const path = sd.path, sc = $('#sdScroll'), f = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0; closeSide(); await go(path, null, 0); setFrac(f); };
@@ -2336,7 +2400,7 @@ $('#ttsPause').onclick = () => {
   else { $('#ttsPause').textContent = '❚❚'; $('#ttsPause').setAttribute('aria-label', 'Pause'); speakNow(); }
 };
 $('#ttsStop').onclick = stopSpeak;
-$('#ttsRate').onchange = e => { tts.rate = +e.target.value || 1; try { localStorage.setItem('pr-rate', String(tts.rate)); } catch(err){} if (tts.on && !tts.paused) { tts.u = null; speechSynthesis.cancel(); speakNow(); } };
+$('#ttsRate').onchange = e => { tts.rate = +e.target.value || 1; try { localStorage.setItem('pr-rate', String(tts.rate)); prefChanged(); } catch(err){} if (tts.on && !tts.paused) { tts.u = null; speechSynthesis.cancel(); speakNow(); } };
 $('#bSpeak').onclick = () => { if (tts.on) stopSpeak(); else speakFromHere(); };
 $('#spBtn').onclick = () => { const t = cleanSpeech(String(window.getSelection())); if (!t) return; selBar.hidden = true; startSpeak(splitParts(t, null)); };
 if (!canSpeak) $('#spBtn').hidden = true;
@@ -2661,13 +2725,17 @@ function showHlPop(id){
   el.querySelector('.hltext').textContent = m && m.note ? m.note : '';
   el.querySelector('.hltext').hidden = !(m && m.note);
   el.querySelector('[data-act="note"]').textContent = m && m.note ? 'Edit note' : 'Add a note';
+  el.querySelector('[data-act="remove"]').textContent = m && m.vn ? 'Remove note' : 'Remove highlight';
+  el.querySelector('textarea').placeholder = 'Your note on this highlight';
 }
 $('#hlPop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const el = $('#hlPop'), id = el.dataset.mid;
   if (b.dataset.act === 'note') { e.stopImmediatePropagation(); hlNoteEdit(id); return; }
   if (b.dataset.act === 'save') {
     e.stopImmediatePropagation();
-    const m = marks.find(x => x.id === id); if (m) { m.note = el.querySelector('textarea').value.trim(); m.t2 = Date.now(); saveMarks(); renderMarks(); }
+    const m = marks.find(x => x.id === id); if (m) { m.note = el.querySelector('textarea').value.trim(); m.t2 = Date.now(); }
+    if (m && m.vn && !m.note) { marks = marks.filter(x => x.id !== id); forgetMark(id); saveMarks(); renderMarks(); $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`).forEach(x => x.replaceWith(...x.childNodes)); el.hidden = true; toast('Note removed.'); return; }
+    if (m) { saveMarks(); renderMarks(); }
     { const ms = [...$('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`)]; ms.forEach(x => { x.classList.toggle('hasnote', !!(m && m.note)); delete x.dataset.note; }); if (m && m.note && ms.length) ms[ms.length - 1].dataset.note = m.note; }
     el.hidden = true; toast(m && m.note ? 'Note saved.' : 'Note removed.'); return;
   }
@@ -2719,7 +2787,7 @@ var nightT = {from: '21:00', to: '07:00'};
 try { Object.assign(nightT, JSON.parse(localStorage.getItem('pr-night') || '{}')); } catch(e){}
 function nightNow(){ const nt = nightT || {from: '21:00', to: '07:00'}, n = new Date(), m = n.getHours() * 60 + n.getMinutes(), p = t => { const [h, mi] = String(t).split(':').map(Number); return h * 60 + (mi || 0); }, f = p(nt.from), t = p(nt.to); return f <= t ? m >= f && m < t : m >= f || m < t; }
 $('#nFrom').value = nightT.from; $('#nTo').value = nightT.to;
-for (const id of ['#nFrom', '#nTo']) $(id).addEventListener('change', () => { nightT = {from: $('#nFrom').value || '21:00', to: $('#nTo').value || '07:00'}; try { localStorage.setItem('pr-night', JSON.stringify(nightT)); } catch(e){} checkEvening(true); });
+for (const id of ['#nFrom', '#nTo']) $(id).addEventListener('change', () => { nightT = {from: $('#nFrom').value || '21:00', to: $('#nTo').value || '07:00'}; try { localStorage.setItem('pr-night', JSON.stringify(nightT)); prefChanged(); } catch(e){} checkEvening(true); });
 let eveningWas = null;
 function checkEvening(force){
   $('#nightRow').hidden = S.theme !== 'evening';
@@ -2805,9 +2873,32 @@ async function syncNow(quiet){
     $('#syncInfo').textContent = 'In step · ' + whenText(new Date());
     if (changedLocal && B && reading()) { renderMarks(); unmark('hl'); applyHighlights(); }
     try { await syncBible(); } catch(e){ console.warn('Bible reading sync', e); }
+    try { await syncPrefs(); } catch(e){ console.warn('Settings sync', e); }
   } catch(e) { $('#syncInfo').textContent = 'Couldn’t sync: ' + (e.message || e); }
   finally { syncing = false; }
 }
+// 3.8: the Aa choices that suit every device travel with your marks (prefs.json). Text size, font and the
+// pane's width stay per device. A choice changed here since the last sync wins; otherwise the shared one does.
+const PREF_KEYS = ['pr-ctxhl', 'pr-pvfs', 'pr-pvfit', 'pr-bix', 'pr-land', 'pr-dim', 'pr-night', 'pr-rate'];
+async function syncPrefs(){
+  const cur0 = await gh('GET', 'contents/prefs.json');
+  let remote = {}; if (cur0 && cur0.content) { try { remote = JSON.parse(unb64(cur0.content)) || {}; } catch(e){} }
+  let snap = null; try { snap = JSON.parse(localStorage.getItem('pr-prefsnap') || 'null'); } catch(e){}
+  const first = !snap; snap = snap || {};
+  let send = false, took = [];
+  for (const k of PREF_KEYS) {
+    const mine = localStorage.getItem(k), r = remote[k];
+    const changedHere = !first && mine !== (snap[k] === undefined ? null : snap[k]);
+    if (changedHere || (!r && mine !== null)) { if (!r || r.v !== mine) { remote[k] = {v: mine, t: Date.now()}; send = true; } }
+    else if (r && r.v !== mine) { if (r.v === null) localStorage.removeItem(k); else localStorage.setItem(k, r.v); took.push(k); }
+    snap[k] = localStorage.getItem(k);
+  }
+  try { localStorage.setItem('pr-prefsnap', JSON.stringify(snap)); } catch(e){}
+  if (send) await gh('PUT', 'contents/prefs.json', {message: 'Settings from ' + (navigator.platform || 'a device'), content: b64(JSON.stringify(remote)), ...(cur0 && cur0.sha ? {sha: cur0.sha} : {})});
+  if (took.length) toast('Settings from your other device were brought in. They show fully the next time you open the reader.');
+  if (took.includes('pr-ctxhl')) try { window.ctxHlReload && window.ctxHlReload(); } catch(e){}
+}
+function prefChanged(){ syncSoon(); }
 function syncUI(){ $('#syncRepo').value = syncCfg.repo || ''; $('#syncTok').value = syncCfg.token ? '••••••••' : ''; let t = 0; try { t = +localStorage.getItem('pr-synced') || 0; } catch(e){} $('#syncInfo').textContent = syncCfg.token ? (t ? 'Last in step ' + whenText(new Date(t)) : 'Not synced yet.') : 'Off.'; }
 $('#syncSave').onclick = () => {
   const repo = $('#syncRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), tok = $('#syncTok').value.trim();
@@ -2889,7 +2980,8 @@ async function renderBible(books){
   const row = (x, cls) => {
     let link = ''; for (const b of books) { const t = notesFor(b, brName(x[0]) + ' ' + x[1]); if (t) { link = `<a class="brn" href="#" data-brgo="${esc(b.id)}|${esc(t.page)}|${esc(t.anchor)}">Notes ›</a>`; break; } }
     const k = x[0] + '|' + x[1] + '|' + x[2];
-    return `<label class="${cls}${x[4] ? ' done' : ''}"><input type="checkbox" data-brk="${esc(k)}"${x[4] ? ' checked' : ''}><span>${esc(brName(x[0]))} ${x[1]}</span>${link}</label>`;
+    const bn = bibleNum(x[0]), play = bn ? `<button class="brp" data-brplay="${bn}|${x[1]}" aria-label="Listen to ${esc(brName(x[0]))} ${x[1]}" title="Listen (NWT recording)">▶</button>` : '';
+    return `<label class="${cls}${x[4] ? ' done' : ''}"><input type="checkbox" data-brk="${esc(k)}"${x[4] ? ' checked' : ''}><span>${esc(brName(x[0]))} ${x[1]}</span>${play}${link}</label>`;
   };
   const byDay = {}; for (const x of next) (byDay[x[3]] = byDay[x[3]] || []).push(x);
   const dayName = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
@@ -2912,7 +3004,30 @@ $('#brLib').addEventListener('change', async e => {
   syncSoon();
   if (!syncCfg.token) toast('Ticked here. Set up sync (Aa → Keep in step) so your other devices see it.');
 });
+// 3.8: the NWT recording of a chapter, from jw.org (needs the internet)
+const bibleNum = name => { const n = String(name).toUpperCase().replace(/[^0-9A-Z]/g, ''); const i = BIBLE.findIndex(b => b[0].replace(/[^0-9A-Z]/g, '') === n || b[1].toUpperCase().replace(/[^0-9A-Z]/g, '') === n); return i >= 0 ? i + 1 : 0; };
+const brAudio = new Audio(); let brPlaying = '';
+async function playChapter(bn, ch, btn){
+  const key = bn + '|' + ch;
+  if (brPlaying === key && !brAudio.paused) { brAudio.pause(); btn.textContent = '▶'; return; }
+  if (brPlaying === key && brAudio.src) { brAudio.play(); btn.textContent = '❚❚'; return; }
+  document.querySelectorAll('[data-brplay]').forEach(b => b.textContent = '▶');
+  btn.textContent = '…';
+  try {
+    const r = await fetch(`https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?pub=nwt&langwritten=E&booknum=${bn}&track=${ch}&fileformat=MP3&output=json`);
+    const j = await r.json(), f = j && j.files && j.files.E && j.files.E.MP3 && j.files.E.MP3[0];
+    if (!f || !f.file || !f.file.url) throw new Error('no recording');
+    brAudio.src = f.file.url; brPlaying = key; await brAudio.play(); btn.textContent = '❚❚';
+    if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({title: BIBLE[bn - 1][1] + ' ' + ch, artist: 'New World Translation'}); } catch(e){}
+  } catch(e) {
+    btn.textContent = '▶';
+    toast('Couldn’t play the recording here – opening the chapter on jw.org instead.');
+    window.open(`https://www.jw.org/en/library/bible/study-bible/books/${BIBLE[bn - 1][1].toLowerCase().replace(/\s+/g, '-')}/${ch}/`, '_blank', 'noopener');
+  }
+}
+brAudio.onended = () => { document.querySelectorAll('[data-brplay]').forEach(b => b.textContent = '▶'); brPlaying = ''; };
 $('#brLib').addEventListener('click', e => {
+  const pb = e.target.closest('[data-brplay]'); if (pb) { e.preventDefault(); e.stopPropagation(); const [bn, ch] = pb.dataset.brplay.split('|'); playChapter(+bn, +ch, pb); return; }
   const a = e.target.closest('[data-brgo]'); if (!a) return; e.preventDefault();
   const [id, page, anchor] = a.dataset.brgo.split('|'); closePanels();
   if (B && B.id === id && !rd.hidden) go(page, anchor, 0); else openBook(id, page, anchor);
@@ -3160,7 +3275,7 @@ $('#bix').addEventListener('click', e => {
 (() => {
   const seg = $('#sBix'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.v === bixMode); };
   mark();
-  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; bixMode = b.dataset.v; try { localStorage.setItem('pr-bix', bixMode); } catch(e){} mark(); if (B && cur && !rd.hidden) applyBix(); });
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; bixMode = b.dataset.v; try { localStorage.setItem('pr-bix', bixMode); prefChanged(); } catch(e){} mark(); if (B && cur && !rd.hidden) applyBix(); });
 })();
 
 /* ---------- 3.3: chapter picker, next chapter, opening beside, background search index, hold for options ---------- */
@@ -3250,7 +3365,7 @@ rd.addEventListener('scroll', () => { lastScrollAt = Date.now(); if (ncRaf) retu
 let landMode = 'beside'; try { if (localStorage.getItem('pr-land') === 'popup') landMode = 'popup'; } catch(e){}
 const landBeside = () => landMode === 'beside' && S.pv === 'tap' && wideScreen() && matchMedia('(orientation: landscape)').matches;
 (() => { const seg = $('#sLand'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.v === landMode); };
-  mark(); seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; landMode = b.dataset.v; try { localStorage.setItem('pr-land', landMode); } catch(x){} mark(); }); })();
+  mark(); seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; landMode = b.dataset.v; try { localStorage.setItem('pr-land', landMode); prefChanged(); } catch(x){} mark(); }); })();
 // --- whole-book search made ready in the background, a page at a time while you're not busy
 let idxSeq = 0;
 function indexInBackground(){
@@ -3368,28 +3483,29 @@ let pvSize = null; try { pvSize = JSON.parse(localStorage.getItem('pr-pvsize') |
   const st = document.createElement('style'); document.head.append(st);
   const rgba = () => { const n = parseInt(v.c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${(v.a / 100).toFixed(2)})`; };
   const apply = () => {
-    st.textContent = `::highlight(ctx){background-color:${rgba()}}`;
+    st.textContent = `::highlight(ctx){background-color:${rgba()}}::highlight(flash){background-color:${rgba()}}`;
     $('#sCtxC').value = v.c; $('#sCtxA').value = v.a; $('#sCtxV').textContent = v.a + '%';
     $('#sCtxS span').style.backgroundColor = rgba();
   };
-  const save = () => { try { localStorage.setItem('pr-ctxhl', JSON.stringify(v)); } catch(e){} };
+  const save = () => { try { localStorage.setItem('pr-ctxhl', JSON.stringify(v)); prefChanged(); } catch(e){} };
   $('#sCtxC').addEventListener('input', e => { v.c = e.target.value; apply(); save(); });
   $('#sCtxA').addEventListener('input', e => { v.a = +e.target.value; apply(); save(); });
   $('#sCtxR').onclick = () => { v = {...DEF}; apply(); save(); };
+  window.ctxHlReload = () => { try { const j = JSON.parse(localStorage.getItem('pr-ctxhl') || 'null'); if (j && /^#[0-9a-f]{6}$/i.test(j.c)) { v = j; apply(); } } catch(e){} };
   apply();
 })();
 let pvFs = -6; try { const v = localStorage.getItem('pr-pvfs'); if (v !== null && ['-6', '-3', '0', '3'].includes(v)) pvFs = +v; } catch(e){}
 {
   const seg = $('#sPvF'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', +b.dataset.v === pvFs); };
   mark();
-  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pvFs = +b.dataset.v; try { localStorage.setItem('pr-pvfs', String(pvFs)); } catch(e){} mark();
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pvFs = +b.dataset.v; try { localStorage.setItem('pr-pvfs', String(pvFs)); prefChanged(); } catch(e){} mark();
     const pb = $('#pvB'), fs = $('#page').style.getPropertyValue('--fs') || '19px'; pb.style.fontSize = 'max(12px, calc(' + fs + ' + ' + pvFs + 'px))'; if (!$('#pv').hidden && pvFor) placePreview(pvFor); });
 }
 let pvFit = 'fit'; try { pvFit = localStorage.getItem('pr-pvfit') === 'fixed' ? 'fixed' : 'fit'; } catch(e){}
 (() => {
   const seg = $('#sPvH'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.v === pvFit); };
   mark();
-  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pvFit = b.dataset.v; try { localStorage.setItem('pr-pvfit', pvFit); } catch(e){} mark(); if (!pv.hidden && pvFor) placePreview(pvFor); });
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pvFit = b.dataset.v; try { localStorage.setItem('pr-pvfit', pvFit); prefChanged(); } catch(e){} mark(); if (!pv.hidden && pvFor) placePreview(pvFor); });
   // when what the box shows changes (a link followed inside it, a picture loading), keep it on the screen
   if (window.ResizeObserver) new ResizeObserver(() => {
     if (pv.hidden) return; const r = pv.getBoundingClientRect();
@@ -3694,7 +3810,7 @@ $('#pvSay').onclick = () => {
 // softer pictures in night colours (per device)
 let dimImg = true; try { dimImg = localStorage.getItem('pr-dim') !== 'off'; } catch(e){}
 function dimUI(){ document.body.classList.toggle('dimimg', dimImg); for (const b of $('#sDim').children) b.setAttribute('aria-pressed', b.dataset.v === (dimImg ? 'on' : 'off')); }
-$('#sDim').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dimImg = b.dataset.v === 'on'; try { localStorage.setItem('pr-dim', dimImg ? 'on' : 'off'); } catch(err){} dimUI(); });
+$('#sDim').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dimImg = b.dataset.v === 'on'; try { localStorage.setItem('pr-dim', dimImg ? 'on' : 'off'); prefChanged(); } catch(err){} dimUI(); });
 dimUI();
 
 // storage: what each book uses, and leftovers from older versions
@@ -3734,6 +3850,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.8', 'Tap a verse number to write a note on that verse (or select words and press Note). Open in a verse pop-up makes the verses glow for a few seconds. The pane beside comes back where you left it. ▶ on the Bible reading card plays the chapter’s NWT recording. Your Aa choices (highlight colour, pop-up size, Bible books page, night times and more) are shared through Keep in step.'],
   ['3.7.3', 'Aa › Verses in context highlight: pick the colour and how strong (see-through) the Beside in context highlight is.'],
   ['3.7.2', 'Verses opened Beside have the Bible page’s background colour, like the chapter does.'],
   ['3.7.1', 'The highlight on verses opened Beside in context is lighter.'],
@@ -3940,7 +4057,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.7.3', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.8', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
