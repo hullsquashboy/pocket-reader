@@ -258,7 +258,7 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
 .sdh button{min-height:38px;font-size:14px}
 #side{position:absolute}#sdNav{position:absolute;right:14px;bottom:12px;display:flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--bar) 92%,transparent);border:1px solid var(--rule);box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:3}#sdNav button{min-width:42px;min-height:40px;border-radius:9px}#sdNav button:disabled{opacity:.35}
 #sdScroll{padding-bottom:64px}
-::highlight(ctx){background-color:rgba(255,216,74,.28)}body.night ::highlight(ctx){background-color:rgba(160,130,30,.3)}
+.ctxrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 6px}.ctxrow label{display:flex;align-items:center;gap:6px;font-size:15px}.ctxrow input[type=color]{width:46px;height:34px;padding:0;border:1px solid var(--rule);border-radius:8px;background:none}.ctxa input{width:140px}#sCtxR{width:auto;flex:none;padding:6px 14px;margin:0;min-height:34px}#sCtxV{min-width:3.2em;font-size:14px;opacity:.8}.ctxsample{margin:2px 0 6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-size:15px;line-height:1.5}
 .sdverses .pvref{font:700 .8em "Source Sans 3",sans-serif;opacity:.7;margin:.6em 0 .2em}
 #sdScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #sdPage{padding-bottom:30vh}
@@ -614,6 +614,10 @@ body.night #nextCh{background:#3f7d6a}
       <h4>Pop-up text size</h4><div class="seg" id="sPvF"><button data-v="-6">Small</button><button data-v="-3">Medium</button><button data-v="0">Same as page</button><button data-v="3">Large</button></div>
       <h4>Pop-up height</h4><div class="seg" id="sPvH"><button data-v="fit">Fit the verse</button><button data-v="fixed">As I sized it</button></div>
       <p class="note">“Fit the verse” makes the box just tall enough for what it shows, so one verse gets a small box and a long passage a taller one, up to the size you last dragged it to. “As I sized it” keeps the box the same size every time. This is set for this device.</p>
+      <h4>Verses in context highlight</h4>
+      <div class="ctxrow"><label>Colour <input type="color" id="sCtxC" aria-label="Highlight colour"></label><label class="ctxa">Strength <input type="range" id="sCtxA" min="5" max="80" step="5" aria-label="How strong the highlight is (more = less see-through)"> <span id="sCtxV"></span></label><button class="addbm" id="sCtxR">Reset</button></div>
+      <p class="ctxsample" id="sCtxS">12:3 As for you, son of man, <span>prepare for yourself luggage for going into exile.</span> Then, during the day…</p>
+      <p class="note">The colour of the verses you open with <b>Beside in context</b>. Move Strength left to make it more see-through. This is set for this device.</p>
       <h4>Swipe left or right</h4><div class="seg" id="sSw"><button data-v="on">Back / Forward</button><button data-v="off">Off</button></div>
       <p class="note">On a phone or tablet, swipe right to go Back and left to go Forward.</p>
       <h4>Page turning</h4><div class="seg" id="sTap"><button data-v="on">Tap edges</button><button data-v="off">Scroll only</button></div>
@@ -3357,6 +3361,23 @@ for (const root of ['#page', '#sdPage']) $(root).addEventListener('click', e => 
 /* ---------- the pop-up: drag its title bar to move it, its corner to resize it (size remembered) ---------- */
 let pvSize = null; try { pvSize = JSON.parse(localStorage.getItem('pr-pvsize') || 'null'); } catch(e){}
 // Aa → Pop-up text size: how much smaller or bigger than the page's text the pop-up is (px)
+// the colour and strength of the "Beside in context" highlight (this device)
+(() => {
+  const DEF = {c: '#ffd84a', a: 28}; let v = {...DEF};
+  try { const j = JSON.parse(localStorage.getItem('pr-ctxhl') || 'null'); if (j && /^#[0-9a-f]{6}$/i.test(j.c) && j.a >= 5 && j.a <= 80) v = j; } catch(e){}
+  const st = document.createElement('style'); document.head.append(st);
+  const rgba = () => { const n = parseInt(v.c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${(v.a / 100).toFixed(2)})`; };
+  const apply = () => {
+    st.textContent = `::highlight(ctx){background-color:${rgba()}}`;
+    $('#sCtxC').value = v.c; $('#sCtxA').value = v.a; $('#sCtxV').textContent = v.a + '%';
+    $('#sCtxS span').style.backgroundColor = rgba();
+  };
+  const save = () => { try { localStorage.setItem('pr-ctxhl', JSON.stringify(v)); } catch(e){} };
+  $('#sCtxC').addEventListener('input', e => { v.c = e.target.value; apply(); save(); });
+  $('#sCtxA').addEventListener('input', e => { v.a = +e.target.value; apply(); save(); });
+  $('#sCtxR').onclick = () => { v = {...DEF}; apply(); save(); };
+  apply();
+})();
 let pvFs = -6; try { const v = localStorage.getItem('pr-pvfs'); if (v !== null && ['-6', '-3', '0', '3'].includes(v)) pvFs = +v; } catch(e){}
 {
   const seg = $('#sPvF'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', +b.dataset.v === pvFs); };
@@ -3713,6 +3734,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.7.3', 'Aa › Verses in context highlight: pick the colour and how strong (see-through) the Beside in context highlight is.'],
   ['3.7.2', 'Verses opened Beside have the Bible page’s background colour, like the chapter does.'],
   ['3.7.1', 'The highlight on verses opened Beside in context is lighter.'],
   ['3.7', 'Beside in context: a new button in verse pop-ups opens the chapter beside your page with the verses highlighted (Beside now shows just the verses). The pane beside has Back, Forward and Home at its bottom right, and the main bar’s Back, Forward and Home have moved to the right.'],
@@ -3918,7 +3940,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.7.2', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.7.3', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
