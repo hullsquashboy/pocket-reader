@@ -106,7 +106,7 @@ body.night :is(#page,#sdPage,#pvB) a{color:#8fb4ff}body.paper :is(#page,#sdPage,
 :is(#page,#sdPage).big>*{content-visibility:auto;contain-intrinsic-size:auto 1.6em}
 :is(#page,#sdPage) mark.hl{background:linear-gradient(#ffe066,#ffe066) 0 60%/100% 1.05em no-repeat;color:#111;border-radius:2px}
 body.night :is(#page,#sdPage) mark.hl{background:linear-gradient(#7a6514,#7a6514) 0 60%/100% 1.05em no-repeat;color:#fff}
-:is(#page,#sdPage) .whl{background:linear-gradient(var(--hlc),var(--hlc)) 0 60%/100% 1.05em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.whl{background:linear-gradient(var(--hlc),var(--hlc)) 0 60%/100% 1.05em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #selBar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:flex;gap:8px;white-space:nowrap}
 #selBar button{background:var(--rib);color:#fff;border-radius:22px;padding:0 18px;font-weight:600;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 #selBar #cpBtn{background:var(--ink);color:var(--bg)}
@@ -3665,6 +3665,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.6.4', 'Highlights show again in pop-ups (verse previews) and everywhere else pages are shown.'],
   ['3.6.3', 'Highlights (Word’s and your own) are a slimmer band behind the words, so the tails of letters like g, y and p show instead of being covered by the line below.'],
   ['3.6.2', 'Pages kept ready from before 3.6.1 are made again, so the whole-word web links show everywhere, pop-ups included.'],
   ['3.6.1', 'Web links only link whole words: a short code like “it” or “rr” is linked only where a reference follows it (“it “Chronology” ¶104”, “rr 173 ¶6”), never inside words such as “Israelites” or as the ordinary word “it”.'],
@@ -3866,7 +3867,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.6.3', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.6.4', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
