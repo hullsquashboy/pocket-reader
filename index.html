@@ -256,9 +256,13 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
 .sdh{display:flex;align-items:center;gap:2px;padding:2px 4px 2px 6px;background:var(--bar);border-bottom:1px solid var(--rule);font:600 14px "Source Sans 3",sans-serif;flex:none}
 .sdh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
 .sdh button{min-height:38px;font-size:14px}
+#side{position:absolute}#sdNav{position:absolute;right:14px;bottom:12px;display:flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--bar) 92%,transparent);border:1px solid var(--rule);box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:3}#sdNav button{min-width:42px;min-height:40px;border-radius:9px}#sdNav button:disabled{opacity:.35}
+#sdScroll{padding-bottom:64px}
+::highlight(ctx){background-color:color-mix(in srgb,#ffd84a 55%,transparent)}body.night ::highlight(ctx){background-color:rgba(160,130,30,.55)}
+.sdverses .pvref{font:700 .8em "Source Sans 3",sans-serif;opacity:.7;margin:.6em 0 .2em}
 #sdScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #sdPage{padding-bottom:30vh}
-#pvSide{font-weight:600}#pvBack{font-size:22px;min-width:36px;padding:0 6px}
+#pvSide,#pvCtx{font-weight:600}#pvBack{font-size:22px;min-width:36px;padding:0 6px}
 #pvB .pvsec + .pvsec{margin-top:.7em;padding-top:.6em;border-top:1px solid var(--rule)}
 #pvB .pvref{font:600 .82em "Source Sans 3",sans-serif;color:var(--mute);margin:0 0 .25em;letter-spacing:.01em}
 /* read aloud */
@@ -539,8 +543,9 @@ body.night #nextCh{background:#3f7d6a}
   </section>
   <section id="side" hidden aria-label="Page beside">
     <div id="sdGrip" role="separator" aria-orientation="vertical" aria-label="Drag to change the width (double-click for half and half)" title="Drag to change the width · double-click for half and half"></div>
-    <div class="sdh"><button id="sdBack" aria-label="Back in this pane" title="Back" disabled><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span id="sdT"></span><button id="sdMain" title="Open this page in the main pane">Open here</button><button id="sdX" aria-label="Close the pane beside" title="Close">✕</button></div>
+    <div class="sdh"><span id="sdT"></span><button id="sdMain" title="Open this page in the main pane">Open here</button><button id="sdX" aria-label="Close the pane beside" title="Close">✕</button></div>
     <div id="sdScroll"><article id="sdPage"></article></div>
+    <div id="sdNav"><button id="sdBack" aria-label="Back in this pane" title="Back" disabled><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="sdFwd" aria-label="Forward in this pane" title="Forward" disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button id="sdHome" aria-label="Home (start page) in this pane" title="Home (start page)"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button></div>
   </section>
   <div id="ttsBar" hidden><span>Reading aloud</span><button id="ttsPause" aria-label="Pause">❚❚</button><button id="ttsStop" aria-label="Stop">■</button><select id="ttsRate" aria-label="Speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></div>
   <div id="findBar" hidden><span id="fbText"></span><button id="fbPrev" aria-label="Previous match" title="Previous match (Shift+F3)"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button id="fbNext" aria-label="Next match" title="Next match (F3)"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button id="fbList" title="Show all matches">All</button><button id="fbX" aria-label="Close find">✕</button></div>
@@ -553,7 +558,7 @@ body.night #nextCh{background:#3f7d6a}
   <div id="timerBar" hidden role="timer" aria-live="off"><span id="tmLabel"></span><b id="tmTime">0:00</b><button id="tmPause" aria-label="Pause or carry on">❚❚</button><button id="tmReset" aria-label="Start again" title="Start again">↺</button><button id="tmX" aria-label="Close the timer">✕</button></div>
   <button id="mmX" hidden type="button" title="Leave meeting mode (Esc)">✕ <span>Leave meeting mode</span></button>
   <button id="backChip" hidden type="button">↩ <span>Back</span></button>
-  <div id="pv" hidden role="dialog" aria-label="Verse preview"><div id="pvGrip" title="Drag to resize · double-click for the usual size" aria-hidden="true"></div><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSay" aria-label="Read aloud" title="Read this aloud" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="pvSide" title="Open beside this page">Beside</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
+  <div id="pv" hidden role="dialog" aria-label="Verse preview"><div id="pvGrip" title="Drag to resize · double-click for the usual size" aria-hidden="true"></div><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSay" aria-label="Read aloud" title="Read this aloud" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="pvSide" title="Show these verses beside this page">Beside</button><button id="pvCtx" title="Open the chapter beside this page, with these verses highlighted">Beside in context</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
   <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
   <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
   <div class="scrim" id="scrim" hidden></div>
@@ -631,14 +636,14 @@ body.night #nextCh{background:#3f7d6a}
 </main>
 <div id="zoom" hidden role="dialog" aria-label="Enlarged view"><div class="zh"><span id="zT"></span><button id="zOut" aria-label="Zoom out">−</button><button id="zIn2" aria-label="Zoom in">+</button><button id="zFit">Fit</button><button id="zX" aria-label="Close">✕</button></div><div id="zStage"><div id="zIn"></div></div></div>
 <div class="bar bottom" id="botbar" hidden>
-  <button id="bBack" aria-label="Back" title="Back one step (Backspace)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-  <button id="bFwd" aria-label="Forward" title="Forward one step (Alt+Right)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <button id="bHome2" aria-label="Home (start page)" title="Home (start page)"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button>
   <button id="bPrev" aria-label="Previous page file" title="Previous page"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
   <div class="prog" id="prog"></div>
   <button id="bNext" aria-label="Next page file" title="Next page"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
   <button id="bUp" aria-label="Screen up" title="Screen up"><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
   <button id="bDn" aria-label="Screen down" title="Screen down"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button id="bBack" aria-label="Back" title="Back one step (Backspace)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <button id="bFwd" aria-label="Forward" title="Forward one step (Alt+Right)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button id="bHome2" aria-label="Home (start page)" title="Home (start page)"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button>
 </div>
 
 <script>
@@ -1588,15 +1593,11 @@ function verseRange(name, text){
   else if ((x = t.match(/[-–—]\s*(\d+)\s*$/))) { const e = +x[1]; if (e > r.v && e - r.v < 200) r.ev = e; }
   return r;
 }
-async function buildPreview(a){
-  const page = a.dataset.page || ($('#sdPage').contains(a) ? sd.path : cur), name = a.dataset.anchor;
-  if (!/\.html?$/i.test(page)) return null;
-  // the page you are reading (or the one beside it) is already prepared: use it instead of reading it again
-  const live = (page === cur && !rd.hidden && $('#page').firstElementChild) ? $('#page') : (sd && sd.path === page && !$('#side').hidden ? $('#sdPage') : null);
-  const body = live || await previewBody(page), doc = live ? document : body.ownerDocument;
+// the stretch of a page a link points to: from its place up to the next verse (or heading) after the range
+function passageRange(body, doc, name, label){
   const start = name ? findAnchor(body, name) : body.firstElementChild;   // a link to a whole page shows its beginning
   if (!start) return null;
-  const vr = verseRange(name, a.textContent), kind = anchorKind(name);
+  const vr = verseRange(name, label), kind = anchorKind(name);
   let stop = null, seen = false;
   for (const el of body.querySelectorAll('[id]')){
     if (el === start) { seen = true; continue; }
@@ -1609,6 +1610,15 @@ async function buildPreview(a){
   if (stop) r.setEndBefore(stop);
   else if (!name) { r.setEndAfter(body.lastChild); }
   else { let end = start.closest('p,li,h1,h2,h3,h4,h5,h6,tr') || start; for (let i = 0; i < 2 && end.nextElementSibling; i++) end = end.nextElementSibling; r.setEndAfter(end); }
+  return r;
+}
+async function buildPreview(a){
+  const page = a.dataset.page || ($('#sdPage').contains(a) ? sd.path : cur), name = a.dataset.anchor;
+  if (!/\.html?$/i.test(page)) return null;
+  // the page you are reading (or the one beside it) is already prepared: use it instead of reading it again
+  const live = (page === cur && !rd.hidden && $('#page').firstElementChild) ? $('#page') : (sd && sd.path === page && !sd.verses && !$('#side').hidden ? $('#sdPage') : null);
+  const body = live || await previewBody(page), doc = live ? document : body.ownerDocument;
+  const r = passageRange(body, doc, name, a.textContent); if (!r) return null;
   const box = doc.createElement('div'); box.append(r.cloneContents());
   box.querySelectorAll('img, script, style').forEach(n => n.remove());
   box.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
@@ -1714,7 +1724,7 @@ async function showPreview(a, tapped){
       const h = document.createElement('div'); h.className = 'pvref'; h.textContent = it.shown || it.label; sec.append(h, r.node); box.append(sec); n++;
       if (!first) first = {r, it}; if (it.els.includes(a)) mine = sec;
     }
-    if (n >= 1) { res = first.r; node = box; title = grp.title; box._mine = mine; pvGroupEls = grp.items.flatMap(it => it.els); }
+    if (n >= 1) { res = first.r; node = box; title = grp.title; box._mine = mine; pvGroupEls = grp.items.flatMap(it => it.els); node._items = grp.items.map(it => ({page: it.page || (($('#sdPage').contains(a)) ? sd.path : cur), anchor: it.anchor, label: it.label})); }
   }
   if (!node) {
     try { res = await buildPreview(a); } catch(e){ res = null; }
@@ -1724,6 +1734,7 @@ async function showPreview(a, tapped){
   }
   pvFor = a; pvStack = []; $('#pvBack').hidden = true;
   pvView = {page: a.dataset.page || res.page, anchor: a.dataset.anchor || '', label: a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60), side: $('#sdPage').contains(a)};
+  pvView.items = node._items || [{page: pvView.page, anchor: pvView.anchor, label: a.textContent}]; pvView.title = title;
   $('#pvT').textContent = title.length > 90 ? title.slice(0, 88) + '…' : title;
   pvB.replaceChildren(node);
   const ps = $('#page').style; pvB.style.fontFamily = ps.getPropertyValue('--ff'); pvB.style.fontSize = 'max(12px, calc(' + (ps.getPropertyValue('--fs') || '19px') + ' + ' + pvFs + 'px))'; pvB.style.lineHeight = ps.getPropertyValue('--lh') || '1.3';
@@ -1762,7 +1773,7 @@ async function pvShow(v){
   const seq = ++pvSeq; let res = null; try { res = await buildPreview(el); } catch(e){ res = null; }
   if (seq !== pvSeq) return null;          // something else was shown meanwhile
   if (!res) return false;
-  pvView = {...v, side: pvView ? pvView.side : false};
+  pvView = {...v, side: pvView ? pvView.side : false, items: [{page: v.page, anchor: v.anchor || '', label: v.label || ''}], title: (v.label ? v.label + ' — ' : '') + pageName(v.page)};
   $('#pvT').textContent = (v.label ? v.label + ' — ' : '') + pageName(v.page);
   pvB.replaceChildren(res.node); pvB.scrollTop = 0; $('#pvBack').hidden = !pvStack.length;
   return true;
@@ -2139,18 +2150,45 @@ function show(v){
 $('#bLib').onclick = () => { savePos(); if (B) saveHist(); show('lib'); };
 
 /* ---------- page beside (side-by-side on a wide screen) ---------- */
-const sd = {path: null, hist: [], urls: []};
+const sd = {path: null, hist: [], fwd: [], urls: [], verses: null};
+const sdState = () => ({path: sd.path, top: $('#sdScroll').scrollTop, verses: sd.verses});
+function sdButtons(){ $('#sdBack').disabled = !sd.hist.length; $('#sdFwd').disabled = !sd.fwd.length; }
+const clearCtx = () => { try { CSS.highlights && CSS.highlights.delete('ctx'); } catch(e){} };
+// Beside: just the verses the pop-up showed (their links still work in the pane)
+function openSideVerses(v, node, push = true, top = 0){
+  if (!wideScreen()) { go(v.page, v.anchor || null, 0); return; }
+  hidePreview(); clearCtx();
+  if (push && sd.path) { sd.hist.push(sdState()); sd.fwd = []; }
+  sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = [];
+  sd.path = v.page; sd.verses = {v, html: node.innerHTML};
+  const p = $('#sdPage'); p.innerHTML = '<div class="sdverses"></div>'; p.firstChild.innerHTML = sd.verses.html;
+  $('#sdT').textContent = v.title || v.label || pageName(v.page);
+  sdButtons();
+  $('#side').hidden = false; $('#main').classList.add('split'); $('#sdScroll').style.backgroundColor = '';
+  $('#sdScroll').scrollTop = top; markWide(p);
+}
+// Beside in context: the whole chapter, scrolled to the verses, with them highlighted
+async function openSideCtx(v){
+  await openSide(v.page, v.anchor || null);
+  if (!sd.path || sd.path !== v.page) return;
+  const p = $('#sdPage'), ranges = [];
+  for (const it of (v.items || [])) { if (it.page !== v.page) continue; try { const r = passageRange(p, document, it.anchor, it.label); if (r) ranges.push(r); } catch(e){} }
+  if (!ranges.length) return;
+  try { if (window.Highlight && CSS.highlights) CSS.highlights.set('ctx', new Highlight(...ranges)); } catch(e){}
+  const sc = $('#sdScroll'), r0 = ranges[0].getBoundingClientRect();
+  sc.scrollTop += r0.top - sc.getBoundingClientRect().top - sc.clientHeight * 0.25;
+}
 const wideScreen = () => matchMedia('(min-width: 800px)').matches;
 async function openSide(path, anchor, push = true, top){
   if (!wideScreen()) { go(path, anchor, 0); return; }
-  hidePreview();
-  if (push && sd.path) sd.hist.push({path: sd.path, top: $('#sdScroll').scrollTop});
+  hidePreview(); clearCtx();
+  if (push && sd.path) { sd.hist.push(sdState()); sd.fwd = []; }
   sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = [];
   const {doc, body} = await preparePage(path, isDark(), sd.urls);
-  sd.path = path;
+  sd.path = path; sd.verses = null;
   const p = $('#sdPage'); p.replaceChildren(...body.childNodes);
   $('#sdT').textContent = (B.titles && B.titles[path]) || (doc.title || '').trim() || pageName(path);
-  $('#sdBack').disabled = !sd.hist.length;
+  sdButtons();
   $('#side').hidden = false; $('#main').classList.add('split');
   const bg = doc.body ? (doc.body.getAttribute('bgcolor') || doc.body.style.backgroundColor || '') : '';
   $('#sdScroll').style.backgroundColor = (!isDark() && (S.theme === 'auto' || S.theme === 'paper') && bg) ? bg : '';
@@ -2160,8 +2198,9 @@ async function openSide(path, anchor, push = true, top){
   if (el && p.contains(el)) sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top; else sc.scrollTop = top || 0;
   markWide(p); markTimers(p);
 }
-function closeSide(){ sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = []; sd.path = null; sd.hist = []; $('#sdPage').replaceChildren(); $('#side').hidden = true; $('#main').classList.remove('split'); }
-function refreshSide(){ if (sd.path) openSide(sd.path, null, false, $('#sdScroll').scrollTop); }
+function closeSide(){ clearCtx(); sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = []; sd.path = null; sd.hist = []; sd.fwd = []; sd.verses = null; $('#sdPage').replaceChildren(); $('#side').hidden = true; $('#main').classList.remove('split'); }
+function refreshSide(){ if (sd.path && !sd.verses) openSide(sd.path, null, false, $('#sdScroll').scrollTop); }
+function sdRestore(h){ if (h.verses) { const n = document.createElement('div'); n.innerHTML = h.verses.html; openSideVerses(h.verses.v, n, false, h.top); } else openSide(h.path, null, false, h.top); }
 function sideFollow(a){
   hidePreview();
   if (a.dataset.page) openSide(a.dataset.page, a.dataset.anchor);
@@ -2180,8 +2219,10 @@ $('#sdX').onclick = closeSide;
   grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
   grip.addEventListener('dblclick', () => { saved = setSplit(0.5); try { localStorage.setItem('pr-split', '0.5'); } catch(e){} });
 })();
-$('#sdBack').onclick = () => { const h = sd.hist.pop(); if (h) openSide(h.path, null, false, h.top); };
-$('#sdMain').onclick = async () => { const path = sd.path, sc = $('#sdScroll'), f = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0; closeSide(); await go(path, null, 0); setFrac(f); };
+$('#sdBack').onclick = () => { const h = sd.hist.pop(); if (!h) return; sd.fwd.push(sdState()); sdRestore(h); };
+$('#sdFwd').onclick = () => { const h = sd.fwd.pop(); if (!h) return; sd.hist.push(sdState()); sdRestore(h); };
+$('#sdHome').onclick = () => { if (B && B.start) openSide(B.start, null); };
+$('#sdMain').onclick = async () => { if (sd.verses) { const v = sd.verses.v; closeSide(); const from = cur; await go(v.page, v.anchor || null, 0); showBackChip(from); return; } const path = sd.path, sc = $('#sdScroll'), f = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0; closeSide(); await go(path, null, 0); setFrac(f); };
 $('#sdPage').addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a) return;
   if (a.dataset.broken) { e.preventDefault(); toast('That page isn’t in this book (it may be deeper than the link depth, or missing).'); return; }
@@ -2200,8 +2241,9 @@ function besideClick(e){
 }
 $('#page').addEventListener('click', e => { if ((e.ctrlKey || e.metaKey) && besideClick(e)) e.stopImmediatePropagation(); }, true);
 $('#page').addEventListener('auxclick', e => { if (e.button === 1) besideClick(e); });
-$('#pvSide').onclick = () => { const v = pvView; if (!v) return hidePreview(); hidePreview(); openSide(v.page, v.anchor || null); };
-function updPvSide(){ $('#pvSide').hidden = !wideScreen(); }
+$('#pvSide').onclick = () => { const v = pvView; if (!v) return hidePreview(); const n = pvB.firstElementChild ? pvB.firstElementChild.cloneNode(true) : document.createElement('div'); hidePreview(); openSideVerses(v, n); };
+$('#pvCtx').onclick = () => { const v = pvView; hidePreview(); if (v) openSideCtx(v); };
+function updPvSide(){ $('#pvSide').hidden = $('#pvCtx').hidden = !wideScreen(); }
 addEventListener('resize', () => { updPvSide(); if (!wideScreen() && sd.path) closeSide(); clearTimeout(wideT); wideT = setTimeout(() => { markWide($('#page')); markWide($('#sdPage')); }, 250); });
 let wideT; updPvSide();
 
@@ -3665,6 +3707,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.7', 'Beside in context: a new button in verse pop-ups opens the chapter beside your page with the verses highlighted (Beside now shows just the verses). The pane beside has Back, Forward and Home at its bottom right, and the main bar’s Back, Forward and Home have moved to the right.'],
   ['3.6.4', 'Highlights show again in pop-ups (verse previews) and everywhere else pages are shown.'],
   ['3.6.3', 'Highlights (Word’s and your own) are a slimmer band behind the words, so the tails of letters like g, y and p show instead of being covered by the line below.'],
   ['3.6.2', 'Pages kept ready from before 3.6.1 are made again, so the whole-word web links show everywhere, pop-ups included.'],
@@ -3827,7 +3870,7 @@ const HELP_HTML = `<h3>Help</h3>
   <ul><li>Tap a picture to see it full-screen. Pinch (or use the mouse wheel, or + and −) to zoom, drag to move, double-tap to zoom in or back to fit.</li>
   <li>A table too wide for the screen has an <b>Enlarge table</b> button above it. Links in the enlarged table still work.</li></ul>
   <h4>A page beside the page (tablet or PC)</h4>
-  <ul><li>On a wide screen, open a link beside the page you’re reading: <b>Beside</b> in a verse pop-up, or <kbd>Ctrl</kbd>+click (or middle-click) a link. Links in that pane open in it; ← goes back there, <b>Open here</b> moves it to the main pane, ✕ closes it. Drag the pane’s left edge to make it wider or narrower (double-click the edge for half and half).</li></ul>
+  <ul><li>On a wide screen, open a link beside the page you’re reading: <b>Beside</b> in a verse pop-up shows just those verses, <b>Beside in context</b> opens the chapter with them highlighted; or <kbd>Ctrl</kbd>+click (or middle-click) a link. Links in that pane open in it; the buttons at its bottom right go back, forward and home there, <b>Open here</b> moves it to the main pane, ✕ closes it. Drag the pane’s left edge to make it wider or narrower (double-click the edge for half and half).</li></ul>
   <h4>Pop-ups</h4>
   <ul><li>Hold the mouse over a verse, footnote letter, study note or name link (or on a phone or tablet, tap it once with <b>Tap first</b> on; chapter and verse numbers and other links within the same page go straight there) to see it in a box; <b>Open</b> goes there. The box stays open until you close it (✕, <kbd>Esc</kbd>, or tap outside it). Drag its title bar to move it and its bottom-right corner to resize it (double-click the corner for the usual size). The box fits what it shows, up to the size you dragged it to; to keep it the same size every time, choose <b>Aa → Pop-up height → As I sized it</b>. Links in the box open in the box (‹ goes back); <kbd>Ctrl</kbd>+click opens one in the page. Change this in <b>Aa → Verse previews</b>.</li>
   <li>References with a small ↗ open jw.org (they need an internet connection).</li></ul>
@@ -3867,7 +3910,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.6.4', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.7', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
