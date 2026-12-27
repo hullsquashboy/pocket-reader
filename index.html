@@ -2155,7 +2155,7 @@ const sdState = () => ({path: sd.path, top: $('#sdScroll').scrollTop, verses: sd
 function sdButtons(){ $('#sdBack').disabled = !sd.hist.length; $('#sdFwd').disabled = !sd.fwd.length; }
 const clearCtx = () => { try { CSS.highlights && CSS.highlights.delete('ctx'); } catch(e){} };
 // Beside: just the verses the pop-up showed (their links still work in the pane)
-function openSideVerses(v, node, push = true, top = 0){
+async function openSideVerses(v, node, push = true, top = 0){
   if (!wideScreen()) { go(v.page, v.anchor || null, 0); return; }
   hidePreview(); clearCtx();
   if (push && sd.path) { sd.hist.push(sdState()); sd.fwd = []; }
@@ -2166,6 +2166,12 @@ function openSideVerses(v, node, push = true, top = 0){
   sdButtons();
   $('#side').hidden = false; $('#main').classList.add('split'); $('#sdScroll').style.backgroundColor = '';
   $('#sdScroll').scrollTop = top; markWide(p);
+  // the Bible page's own background colour, as when the chapter itself is open beside
+  try {
+    const tmp = [], {doc} = await preparePage(v.page, isDark(), tmp); tmp.forEach(u => URL.revokeObjectURL(u));
+    const bg = doc.body ? (doc.body.getAttribute('bgcolor') || doc.body.style.backgroundColor || '') : '';
+    if (sd.verses && sd.verses.v === v) $('#sdScroll').style.backgroundColor = (!isDark() && (S.theme === 'auto' || S.theme === 'paper') && bg) ? bg : '';
+  } catch(e){}
 }
 // Beside in context: the whole chapter, scrolled to the verses, with them highlighted
 async function openSideCtx(v){
@@ -3707,6 +3713,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.7.2', 'Verses opened Beside have the Bible page’s background colour, like the chapter does.'],
   ['3.7.1', 'The highlight on verses opened Beside in context is lighter.'],
   ['3.7', 'Beside in context: a new button in verse pop-ups opens the chapter beside your page with the verses highlighted (Beside now shows just the verses). The pane beside has Back, Forward and Home at its bottom right, and the main bar’s Back, Forward and Home have moved to the right.'],
   ['3.6.4', 'Highlights show again in pop-ups (verse previews) and everywhere else pages are shown.'],
@@ -3911,7 +3918,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.7.1', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.7.2', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
