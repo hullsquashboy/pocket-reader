@@ -104,8 +104,9 @@ body.night :is(#page,#sdPage,#pvB) a{color:#8fb4ff}body.paper :is(#page,#sdPage,
 .missing{display:inline-block;border:1px dashed var(--rule);color:var(--mute);font:13px "Source Sans 3",sans-serif;padding:4px 8px}
 .missing::after{content:attr(data-label)}
 :is(#page,#sdPage).big>*{content-visibility:auto;contain-intrinsic-size:auto 1.6em}
-:is(#page,#sdPage) mark.hl{background:#ffe066;color:#111;border-radius:2px}
-body.night :is(#page,#sdPage) mark.hl{background:#7a6514;color:#fff}
+:is(#page,#sdPage) mark.hl{background:linear-gradient(#ffe066,#ffe066) 0 60%/100% 1.05em no-repeat;color:#111;border-radius:2px}
+body.night :is(#page,#sdPage) mark.hl{background:linear-gradient(#7a6514,#7a6514) 0 60%/100% 1.05em no-repeat;color:#fff}
+:is(#page,#sdPage) .whl{background:linear-gradient(var(--hlc),var(--hlc)) 0 60%/100% 1.05em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #selBar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:flex;gap:8px;white-space:nowrap}
 #selBar button{background:var(--rib);color:#fff;border-radius:22px;padding:0 18px;font-weight:600;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 #selBar #cpBtn{background:var(--ink);color:var(--bg)}
@@ -1286,6 +1287,13 @@ function clean(root, dark, keepFont, rules, useSpacing = true){
     if (ti !== null && !(parseFloat(ti) < 0 && parseFloat(ml || el.style.marginLeft || 0) <= 0)) el.style.textIndent = ti;
   }
   for (const t of [...root.querySelectorAll('table')]) if (!t.parentElement.closest('table')) { const w = document.createElement('div'); w.className = 'tw'; t.replaceWith(w); w.append(t); }
+  // 3.6.3: Word's highlighting becomes a slimmer band behind the letters, so it no longer covers the tails of
+  // letters (g, y, p) on the line above or its own
+  for (const el of [...root.querySelectorAll('span[style*="background"], font[style*="background"], b[style*="background"], i[style*="background"], u[style*="background"], strong[style*="background"], em[style*="background"], a[style*="background"]:not([data-chip])')]){
+    if (el.querySelector('[data-chip]')) continue;
+    const c = el.style.backgroundColor || el.style.background; if (!c || /transparent/.test(c)) continue;
+    el.style.background = ''; el.style.backgroundColor = ''; el.style.setProperty('--hlc', c); el.classList.add('whl');
+  }
   return root;
 }
 
@@ -1347,7 +1355,7 @@ function fixBookmarks(html){
 // A large page is kept ready-prepared after its first opening, so later it opens without being
 // read and tidied again (much faster on a tablet). The copy is only used with the same settings
 // and the same build of the book; the 40 most recently opened pages are kept.
-const prepStamp = dark => ['b4', S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
+const prepStamp = dark => ['b5', S.ps, S.font, dark ? 1 : 0, B.built || '', B.updated || B.added || ''].join('|');
 async function buildPage(path, dark, keep){
   const ck = B.id + '#c#' + path, stamp = prepStamp(dark);
   if (keep) { try { const c = await get('state', ck); if (c && c.k === stamp && typeof c.h === 'string') {
@@ -3063,9 +3071,9 @@ function bixTidy(pg){
     if (p.closest('table,.bixh')) continue;
     const links = p.querySelectorAll('a[href]');
     if (links.length !== 1 || p.textContent.replace(/[\s\u00a0]+/g, ' ').trim() !== links[0].textContent.replace(/[\s\u00a0]+/g, ' ').trim()) continue;
-    const sp = [...links[0].querySelectorAll('span')].find(x => x.style.background || x.style.backgroundColor);
+    const sp = [...links[0].querySelectorAll('span')].find(x => x.style.background || x.style.backgroundColor || x.style.getPropertyValue('--hlc'));
     if (!sp) continue;
-    p.classList.add('bxtool'); p.style.setProperty('--bxtool', sp.style.backgroundColor || sp.style.background);
+    p.classList.add('bxtool'); p.style.setProperty('--bxtool', sp.style.backgroundColor || sp.style.background || sp.style.getPropertyValue('--hlc'));
   }
 }
 $('#bixCards').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (!a.dataset.broken) followLink(a); });
@@ -3657,6 +3665,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.6.3', 'Highlights (Word’s and your own) are a slimmer band behind the words, so the tails of letters like g, y and p show instead of being covered by the line below.'],
   ['3.6.2', 'Pages kept ready from before 3.6.1 are made again, so the whole-word web links show everywhere, pop-ups included.'],
   ['3.6.1', 'Web links only link whole words: a short code like “it” or “rr” is linked only where a reference follows it (“it “Chronology” ¶104”, “rr 173 ¶6”), never inside words such as “Israelites” or as the ordinary word “it”.'],
   ['3.6', 'Your Bible reading plan from Pocket Bible & Meeting Builder shows in the library: today’s chapters (and any to catch up) with tick boxes, the next few days, and a link to each chapter in your notes. Ticks are kept in step with the builder and your other devices through the same GitHub sync as your highlights.'],
@@ -3857,7 +3866,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.6.2', APP_DATE = '26 December 2026';
+const APP_VERSION = '3.6.3', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
