@@ -1600,8 +1600,9 @@ function verseRange(name, text){
   const m = name.match(/^(.*?)(\d+)_(\d+)$/); if (!m) return null;
   const r = {pre: m[1], ch: +m[2], v: +m[3]}; r.ech = r.ch; r.ev = r.v;
   const t = (text || '').replace(/\s+/g, ' ').trim(); let x;
-  if ((x = t.match(/(\d+):(\d+)\s*[-–—]\s*(\d+):(\d+)\s*$/))) { r.ech = +x[3]; r.ev = +x[4]; }
-  else if ((x = t.match(/[-–—]\s*(\d+)\s*$/))) { const e = +x[1]; if (e > r.v && e - r.v < 200) r.ev = e; }
+  // "4:9-12a", "4:9-12," and "4:9-12)" all end at verse 12
+  if ((x = t.match(/(\d+):(\d+)[a-d]?\s*[-–—]\s*(\d+):(\d+)[a-d]?[\s.,;:)\]”’"']*$/))) { r.ech = +x[3]; r.ev = +x[4]; }
+  else if ((x = t.match(/[-–—]\s*(\d+)[a-d]?[\s.,;:)\]”’"']*$/))) { const e = +x[1]; if (e > r.v && e - r.v < 200) r.ev = e; }
   return r;
 }
 // the stretch of a page a link points to: from its place up to the next verse (or heading) after the range
@@ -3850,6 +3851,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.8.1', 'A verse range like “Ecclesiastes 4:9-12a” (with a letter or comma after it) now shows and highlights all the verses, not just the first.'],
   ['3.8', 'Tap a verse number to write a note on that verse (or select words and press Note). Open in a verse pop-up makes the verses glow for a few seconds. The pane beside comes back where you left it. ▶ on the Bible reading card plays the chapter’s NWT recording. Your Aa choices (highlight colour, pop-up size, Bible books page, night times and more) are shared through Keep in step.'],
   ['3.7.3', 'Aa › Verses in context highlight: pick the colour and how strong (see-through) the Beside in context highlight is.'],
   ['3.7.2', 'Verses opened Beside have the Bible page’s background colour, like the chapter does.'],
@@ -4057,7 +4059,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.8', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.8.1', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
