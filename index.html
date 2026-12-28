@@ -260,12 +260,13 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
 #side{position:absolute}#sdNav{position:absolute;right:14px;bottom:12px;display:flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--bar) 92%,transparent);border:1px solid var(--rule);box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:3}#sdNav button{min-width:42px;min-height:40px;border-radius:9px}#sdNav button:disabled{opacity:.35}
 #sdScroll{padding-bottom:64px}
 .ctxrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 6px}.ctxrow label{display:flex;align-items:center;gap:6px;font-size:15px}.ctxrow input[type=color]{width:46px;height:34px;padding:0;border:1px solid var(--rule);border-radius:8px;background:none}.ctxa input{width:140px}#sCtxR{width:auto;flex:none;padding:6px 14px;margin:0;min-height:34px}#sCtxV{min-width:3.2em;font-size:14px;opacity:.8}.ctxsample{margin:2px 0 6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-size:15px;line-height:1.5}
-.sdverses .pvref{font:700 .8em "Source Sans 3",sans-serif;opacity:.7;margin:.6em 0 .2em}
+.sdverses .pvref{font:700 .85em "Source Sans 3",sans-serif;color:var(--link,#2f55b4);margin:.6em 0 .2em}
 #sdScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #sdPage{padding-bottom:30vh}
 #pvSide,#pvCtx{font-weight:600}#pvBack{font-size:22px;min-width:36px;padding:0 6px}
 #pvB .pvsec + .pvsec{margin-top:.7em;padding-top:.6em;border-top:1px solid var(--rule)}
-#pvB .pvref{font:600 .82em "Source Sans 3",sans-serif;color:var(--mute);margin:0 0 .25em;letter-spacing:.01em}
+#pvB .pvref{font:700 .82em "Source Sans 3",sans-serif;color:var(--link,#2f55b4);margin:0 0 .25em;letter-spacing:.01em}
+body.night :is(#pvB,.sdverses) .pvref{color:#8fb0ff}
 /* read aloud */
 #ttsBar{position:absolute;top:8px;left:max(10px,2vw);z-index:9;display:flex;align-items:center;gap:2px;background:var(--bar);border:1px solid var(--rule);border-radius:12px;padding:2px 4px 2px 12px;box-shadow:0 6px 20px rgb(0 0 0 / .18);font-size:14px}
 #ttsBar button{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
@@ -3851,6 +3852,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.8.2', 'The scripture headings (like “1Peter 3:11”) in verse pop-ups and in the pane beside are blue, so they stand out.'],
   ['3.8.1', 'A verse range like “Ecclesiastes 4:9-12a” (with a letter or comma after it) now shows and highlights all the verses, not just the first.'],
   ['3.8', 'Tap a verse number to write a note on that verse (or select words and press Note). Open in a verse pop-up makes the verses glow for a few seconds. The pane beside comes back where you left it. ▶ on the Bible reading card plays the chapter’s NWT recording. Your Aa choices (highlight colour, pop-up size, Bible books page, night times and more) are shared through Keep in step.'],
   ['3.7.3', 'Aa › Verses in context highlight: pick the colour and how strong (see-through) the Beside in context highlight is.'],
@@ -4059,7 +4061,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.8.1', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.8.2', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
