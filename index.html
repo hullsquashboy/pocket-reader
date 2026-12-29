@@ -637,6 +637,7 @@ body.night #nextCh{background:#3f7d6a}
       <p class="note">The colour of the verses you open with <b>Beside in context</b>. Move Strength left to make it more see-through. This is set for this device.</p>
       <h4>Other translations</h4>
       <div id="sTrL"></div>
+      <div class="ctxrow"><label>Pane colour <select id="sTrBg"><option value="book">Like the Bible pages</option><option value="plain">Plain</option><option value="pick">A colour I pick</option></select></label><label id="sTrBgP" hidden>Colour <input type="color" id="sTrBgC" aria-label="Pane colour"></label></div>
       <p class="note">The <b>Translations</b> button in a verse pop-up (and in the box when you tap a verse number) shows the verses in the ones ticked here. They come from bible-api.com, so they need the internet; the older versions are public domain. For NIV, ESV and others, the pop-up links to Bible Gateway.</p>
       <h4>Scripture headings in pop-ups and beside</h4>
       <div class="ctxrow"><label>Colour <input type="color" id="sRhC" aria-label="Heading colour"></label><label>Boldness <select id="sRhW"><option value="400">Normal</option><option value="600">Semi-bold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label><button class="addbm" id="sRhR">Reset</button></div>
@@ -2940,7 +2941,7 @@ async function syncNow(quiet){
 }
 // 3.8: the Aa choices that suit every device travel with your marks (prefs.json). Text size, font and the
 // pane's width stay per device. A choice changed here since the last sync wins; otherwise the shared one does.
-const PREF_KEYS = ['pr-trans', 'pr-hlcol', 'pr-refhd', 'pr-ctxhl', 'pr-pvfs', 'pr-pvfit', 'pr-bix', 'pr-land', 'pr-dim', 'pr-night', 'pr-rate'];
+const PREF_KEYS = ['pr-trbg', 'pr-trans', 'pr-hlcol', 'pr-refhd', 'pr-ctxhl', 'pr-pvfs', 'pr-pvfit', 'pr-bix', 'pr-land', 'pr-dim', 'pr-night', 'pr-rate'];
 async function syncPrefs(){
   const cur0 = await gh('GET', 'contents/prefs.json');
   let remote = {}; if (cur0 && cur0.content) { try { remote = JSON.parse(unb64(cur0.content)) || {}; } catch(e){} }
@@ -2958,6 +2959,7 @@ async function syncPrefs(){
   if (send) await gh('PUT', 'contents/prefs.json', {message: 'Settings from ' + (navigator.platform || 'a device'), content: b64(JSON.stringify(remote)), ...(cur0 && cur0.sha ? {sha: cur0.sha} : {})});
   if (took.length) toast('Settings from your other device were brought in. They show fully the next time you open the reader.');
   if (took.includes('pr-ctxhl')) try { window.ctxHlReload && window.ctxHlReload(); } catch(e){}
+  if (took.includes('pr-trbg')) try { window.trBgReload && window.trBgReload(); } catch(e){}
   if (took.includes('pr-trans')) try { window.trReload && window.trReload(); } catch(e){}
   if (took.includes('pr-refhd')) try { window.refHdReload && window.refHdReload(); } catch(e){}
 }
@@ -3661,7 +3663,7 @@ function parBook(){ return cur ? bibleNum(String(cur).split('/').pop().replace(/
 function parAfterGo(){
   const bn = parBook(), b = $('#bPar');
   b.hidden = !(bn && wideScreen()); b.classList.toggle('on', par.on && !b.hidden);
-  if (par.on) { if (b.hidden) parOff(); else { par.key = ''; parUpdate(); } }
+  if (par.on) { if (b.hidden) parOff(); else { par.key = ''; parColour(); parUpdate(); } }
 }
 function parVisible(){
   // the verse running at the top of the screen, then every verse that starts on screen
@@ -3701,6 +3703,27 @@ async function parUpdate(){
   box.innerHTML = '<div class="trs">' + html + '</div>' + (trouble ? `<p class="trmsg">${esc(trouble)}</p>` : '');
   if (trouble) { par.key = ''; clearTimeout(par.t); par.t = setTimeout(parUpdate, 31000); }
 }
+// 3.11.1: the translations pane can take the Bible pages' own colour, stay plain, or have a colour you pick
+function trBgPref(){ let v = null; try { v = JSON.parse(localStorage.getItem('pr-trbg') || 'null'); } catch(e){} return v && v.m ? v : {m: 'book', c: '#f3ecd9'}; }
+async function parColour(){
+  if (!par.on) return;
+  const v = trBgPref(), sc = $('#sdScroll');
+  if (isDark() || v.m === 'plain') { sc.style.backgroundColor = ''; return; }
+  if (v.m === 'pick') { sc.style.backgroundColor = v.c; return; }
+  try {
+    const tmp = [], {doc} = await preparePage(cur, false, tmp); tmp.forEach(u => URL.revokeObjectURL(u));
+    const bg = doc.body ? (doc.body.getAttribute('bgcolor') || doc.body.style.backgroundColor || '') : '';
+    if (par.on) sc.style.backgroundColor = bg || getComputedStyle(rd).backgroundColor;
+  } catch(e){}
+}
+(() => {
+  const sel = $('#sTrBg'), pk = $('#sTrBgC'), row = $('#sTrBgP');
+  const show = () => { const v = trBgPref(); sel.value = v.m; pk.value = v.c || '#f3ecd9'; row.hidden = v.m !== 'pick'; };
+  const save = () => { try { localStorage.setItem('pr-trbg', JSON.stringify({m: sel.value, c: pk.value})); } catch(e){} row.hidden = sel.value !== 'pick'; prefChanged(); parColour(); };
+  sel.addEventListener('change', save); pk.addEventListener('input', save);
+  window.trBgReload = () => { show(); parColour(); };
+  show();
+})();
 function parOn(){
   if (!wideScreen()) return;
   clearCtx(); sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = [];
@@ -3708,7 +3731,7 @@ function parOn(){
   $('#sdPage').innerHTML = ''; $('#sdScroll').style.backgroundColor = ''; $('#sdScroll').scrollTop = 0;
   $('#side').hidden = false; $('#main').classList.add('split');
   par.on = true; par.key = ''; $('#bPar').classList.add('on'); $('#side').classList.add('parmode');
-  parUpdate();
+  parColour(); parUpdate();
 }
 function parOff(){ par.on = false; par.key = ''; $('#bPar').classList.remove('on'); $('#side').classList.remove('parmode'); }
 $('#bPar').onclick = () => { if (par.on) { parOff(); closeSide(); } else parOn(); };
@@ -4075,6 +4098,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.11.1', 'Aa › Other translations › Pane colour: the translations pane can have the Bible pages’ colour (the usual), stay plain, or take a colour you pick.'],
   ['3.11', 'Translations beside: while reading a Bible chapter on a wide screen, the new top-bar button opens the pane with the verses on screen in your chosen translations, keeping up as you scroll. In a verse pop-up with Translations showing, Beside becomes “Beside with translations”.'],
   ['3.10', 'Translations: a button in verse pop-ups (and in the box when you tap a verse number) shows the verses in other translations – KJV, ASV, Berean, World English and more, chosen in Aa › Other translations – with a link to Bible Gateway for NIV, ESV and others.'],
   ['3.9', 'Highlights come in yellow, green, blue or pink – tap one to change its colour (new ones use your last choice). The marks list can show one colour, and saving or printing them follows your search and colour. Aa shows how much space the reader uses on this device.'],
@@ -4288,7 +4312,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.11', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.11.1', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
