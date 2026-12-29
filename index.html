@@ -104,8 +104,14 @@ body.night :is(#page,#sdPage,#pvB) a{color:#8fb4ff}body.paper :is(#page,#sdPage,
 .missing{display:inline-block;border:1px dashed var(--rule);color:var(--mute);font:13px "Source Sans 3",sans-serif;padding:4px 8px}
 .missing::after{content:attr(data-label)}
 :is(#page,#sdPage).big>*{content-visibility:auto;contain-intrinsic-size:auto 1.6em}
-:is(#page,#sdPage) mark.hl{background:linear-gradient(#ffe066,#ffe066) 0 60%/100% 1.05em no-repeat;color:#111;border-radius:2px}
-body.night :is(#page,#sdPage) mark.hl{background:linear-gradient(#7a6514,#7a6514) 0 60%/100% 1.05em no-repeat;color:#fff}
+:is(#page,#sdPage) mark.hl{--hc:#ffe066;background:linear-gradient(var(--hc),var(--hc)) 0 60%/100% 1.05em no-repeat;color:#111;border-radius:2px}
+:is(#page,#sdPage) mark.hl.c-g{--hc:#b9eea6}:is(#page,#sdPage) mark.hl.c-b{--hc:#a9d6ff}:is(#page,#sdPage) mark.hl.c-p{--hc:#ffc4e0}
+body.night :is(#page,#sdPage) mark.hl{--hc:#7a6514;color:#fff}body.night :is(#page,#sdPage) mark.hl.c-g{--hc:#2e6a2a}body.night :is(#page,#sdPage) mark.hl.c-b{--hc:#1f4c78}body.night :is(#page,#sdPage) mark.hl.c-p{--hc:#7a2e56}
+#hlPop .hlc{display:flex;gap:8px;padding:4px 6px 2px;align-items:center}#hlPop .hlc button{width:30px;min-width:30px;max-width:30px;flex:none;height:30px;min-height:30px;border-radius:50%;border:2px solid transparent;padding:0}#hlPop .hlc button.on{border-color:var(--bg);box-shadow:0 0 0 2px var(--ink)}
+.hlsw-y{background:#ffe066!important}.hlsw-g{background:#b9eea6!important}.hlsw-b{background:#a9d6ff!important}.hlsw-p{background:#ffc4e0!important}
+#mkCols{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#mkCols button{min-height:30px;padding:2px 12px;border-radius:15px;border:1px solid var(--rule);font-size:14px;color:#111}#mkCols button.all{color:inherit;background:none}#mkCols button.on{outline:2px solid var(--ink);outline-offset:1px}
+.lst .mk mark.c-g{background:#b9eea6}.lst .mk mark.c-b{background:#a9d6ff}.lst .mk mark.c-p{background:#ffc4e0}
+#stoInfo{font-size:15px;line-height:1.5}#stoInfo ul{margin:4px 0 0;padding-left:18px}
 .whl{background:linear-gradient(var(--hlc),var(--hlc)) 0 60%/100% 1.05em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #selBar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:flex;gap:8px;white-space:nowrap}
 #selBar button{background:var(--rib);color:#fff;border-radius:22px;padding:0 18px;font-weight:600;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
@@ -563,7 +569,7 @@ body.night #nextCh{background:#3f7d6a}
   <button id="backChip" hidden type="button">↩ <span>Back</span></button>
   <div id="pv" hidden role="dialog" aria-label="Verse preview"><div id="pvGrip" title="Drag to resize · double-click for the usual size" aria-hidden="true"></div><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSay" aria-label="Read aloud" title="Read this aloud" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="pvSide" title="Show these verses beside this page">Beside</button><button id="pvCtx" title="Open the chapter beside this page, with these verses highlighted">Beside in context</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
   <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="ntBtn">Note</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
-  <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
+  <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlc" aria-label="Highlight colour"><button data-col="y" class="hlsw-y" aria-label="Yellow"></button><button data-col="g" class="hlsw-g" aria-label="Green"></button><button data-col="b" class="hlsw-b" aria-label="Blue"></button><button data-col="p" class="hlsw-p" aria-label="Pink"></button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
   <div class="scrim" id="scrim" hidden></div>
   <aside class="panel" id="pToc" hidden aria-label="Contents">
     <header><h3>Contents</h3><button class="x" aria-label="Close">✕</button></header>
@@ -580,7 +586,7 @@ body.night #nextCh{background:#3f7d6a}
   <aside class="panel" id="pMarks" hidden aria-label="Bookmarks and highlights">
     <header><h3>Bookmarks &amp; highlights</h3><button class="x" aria-label="Close">✕</button></header>
     <div class="pb"><button class="addbm" id="addBm">Bookmark this place</button><button class="addbm" id="addPin">Pin this page to the library</button>
-      <h4>Bookmarks</h4><ul class="lst" id="bms"></ul><h4>Highlights and notes</h4><input id="mkFilter" type="search" placeholder="Search your highlights and notes" aria-label="Search your highlights and notes"><ul class="lst" id="hls"></ul>
+      <h4>Bookmarks</h4><ul class="lst" id="bms"></ul><h4>Highlights and notes</h4><input id="mkFilter" type="search" placeholder="Search your highlights and notes" aria-label="Search your highlights and notes"><div id="mkCols"><button class="all on" data-mc="">All</button><button class="hlsw-y" data-mc="y">Yellow</button><button class="hlsw-g" data-mc="g">Green</button><button class="hlsw-b" data-mc="b">Blue</button><button class="hlsw-p" data-mc="p">Pink</button></div><ul class="lst" id="hls"></ul>
       <div class="mkio"><button id="mkExport">Save highlights &amp; notes for Word</button><button id="mkPrint">Print them / PDF</button></div><h4>Pinned pages</h4><ul class="lst" id="pinsL"></ul>
       <p class="note">To highlight, select some words on a page and tap “Highlight”. Tap a highlight to add a note or remove it.</p>
       <h4>Your marks on other devices</h4>
@@ -625,6 +631,9 @@ body.night #nextCh{background:#3f7d6a}
       <div class="ctxrow"><label>Colour <input type="color" id="sRhC" aria-label="Heading colour"></label><label>Boldness <select id="sRhW"><option value="400">Normal</option><option value="600">Semi-bold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label><button class="addbm" id="sRhR">Reset</button></div>
       <p class="ctxsample" id="sRhS"><span class="pvref" style="display:block;font-family:'Source Sans 3',sans-serif;font-size:.9em">1Peter 3:11</span>Let him turn away from what is bad and do what is good…</p>
       <p class="note">The look of headings like “1Peter 3:11” above each scripture when a pop-up or <b>Beside</b> shows more than one.</p>
+      <h4>Storage on this device</h4>
+      <div id="stoInfo">Working it out…</div>
+      <p class="note">Books are kept on this device so they open without the internet. To free space, remove a book you no longer use from the library.</p>
       <h4>Swipe left or right</h4><div class="seg" id="sSw"><button data-v="on">Back / Forward</button><button data-v="off">Off</button></div>
       <p class="note">On a phone or tablet, swipe right to go Back and left to go Forward.</p>
       <h4>Page turning</h4><div class="seg" id="sTap"><button data-v="on">Tap edges</button><button data-v="off">Scroll only</button></div>
@@ -2029,17 +2038,23 @@ async function applyHighlights(){
       while (i >= 0){ if (best < 0 || Math.abs(i - m.start) < Math.abs(best - m.start)) best = i; i = text.indexOf(m.text, i + 1); }
       if (best < 0) continue; s = best;
     }
-    markOffsets($('#page'), s, s + m.text.length, 'hl', {mid: m.id});
+    markOffsets($('#page'), s, s + m.text.length, 'hl' + (m.c && m.c !== 'y' ? ' c-' + m.c : ''), {mid: m.id});
     if (m.vn) $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`).forEach(x => x.classList.add('vn'));
     if (m.note) { const ms = $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m.id)}"]`); ms.forEach(x => x.classList.add('hasnote')); if (ms.length) ms[ms.length - 1].dataset.note = m.note; }
   }
 }
+let mkCol = '';
+function shownHls(){
+  const q = ($('#mkFilter') && $('#mkFilter').value || '').trim().toLowerCase();
+  return marks.filter(m => m.type === 'hl' && (!mkCol || (m.c || 'y') === mkCol) && (!q || (m.text + ' ' + (m.note || '') + ' ' + pageName(m.page)).toLowerCase().includes(q)));
+}
+$('#mkCols').addEventListener('click', e => { const b = e.target.closest('[data-mc]'); if (!b) return; mkCol = b.dataset.mc; $('#mkCols').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderMarks(); });
 function renderMarks(){
   const q = ($('#mkFilter') && $('#mkFilter').value || '').trim().toLowerCase();
-  const bms = marks.filter(m => m.type === 'bm').sort((a, b) => b.t - a.t), hls = marks.filter(m => m.type === 'hl' && (!q || (m.text + ' ' + (m.note || '') + ' ' + pageName(m.page)).toLowerCase().includes(q))).sort((a, b) => b.t - a.t);
-  const item = m => `<li class="mk"><button data-go="${esc(m.id)}">${m.type === 'hl' ? `<mark>${esc(m.text.slice(0, 140))}</mark>${m.note ? `<span class="nt">${esc(m.note)}</span>` : ''}` : esc(m.label || 'Bookmark')}<small>${esc(pageName(m.page))} · ${new Date(m.t).toLocaleDateString()}</small></button><button class="del" data-del="${esc(m.id)}" aria-label="Delete">✕</button></li>`;
+  const bms = marks.filter(m => m.type === 'bm').sort((a, b) => b.t - a.t), hls = shownHls().sort((a, b) => b.t - a.t);
+  const item = m => `<li class="mk"><button data-go="${esc(m.id)}">${m.type === 'hl' ? `<mark${m.c && m.c !== 'y' ? ` class="c-${m.c}"` : ''}>${esc(m.text.slice(0, 140))}</mark>${m.note ? `<span class="nt">${esc(m.note)}</span>` : ''}` : esc(m.label || 'Bookmark')}<small>${esc(pageName(m.page))} · ${new Date(m.t).toLocaleDateString()}</small></button><button class="del" data-del="${esc(m.id)}" aria-label="Delete">✕</button></li>`;
   $('#bms').innerHTML = bms.length ? bms.map(item).join('') : '<li class="note">No bookmarks yet.</li>';
-  $('#hls').innerHTML = hls.length ? hls.map(item).join('') : q ? '<li class="note">No highlights or notes match.</li>' : '<li class="note">No highlights yet. Select some words on a page, then tap “Highlight”.</li>';
+  $('#hls').innerHTML = hls.length ? hls.map(item).join('') : (q || mkCol) ? '<li class="note">No highlights or notes match.</li>' : '<li class="note">No highlights yet. Select some words on a page, then tap “Highlight”.</li>';
   const pins = marks.filter(m => m.type === 'pin');
   $('#pinsL').innerHTML = pins.length ? pins.map(m => `<li class="mk"><button data-go="${esc(m.id)}">${esc(m.label || pageName(m.page))}</button><button class="del" data-del="${esc(m.id)}" aria-label="Unpin">✕</button></li>`).join('') : '<li class="note">No pinned pages. Pinned pages appear on the library screen, one tap away.</li>';
 }
@@ -2138,19 +2153,19 @@ hlBtn.onclick = () => {
   const start = offsetOf(r.startContainer, r.startOffset), end = offsetOf(r.endContainer, r.endOffset);
   const text = pageText($('#page')).slice(start, end);
   if (!text.trim()) return;
-  const m = {id: 'h' + Date.now().toString(36), type: 'hl', page: cur, start, end, text, t: Date.now()};
+  const m = {id: 'h' + Date.now().toString(36), type: 'hl', page: cur, start, end, text, t: Date.now(), c: hlCol()};
   marks.push(m); saveMarks();
   s.removeAllRanges(); selBar.hidden = true;
-  markOffsets($('#page'), start, end, 'hl', {mid: m.id});
+  markOffsets($('#page'), start, end, 'hl' + (m.c !== 'y' ? ' c-' + m.c : ''), {mid: m.id});
   toast('Highlighted. Tap it to add a note or remove it.');
 };
 $('#ntBtn').onclick = () => {
   const s = window.getSelection(); if (!s || !s.rangeCount) return;
   const r = s.getRangeAt(0), start = offsetOf(r.startContainer, r.startOffset), end = offsetOf(r.endContainer, r.endOffset);
   const text = pageText($('#page')).slice(start, end); if (!text.trim()) return;
-  const m = {id: 'h' + Date.now().toString(36), type: 'hl', page: cur, start, end, text, t: Date.now()};
+  const m = {id: 'h' + Date.now().toString(36), type: 'hl', page: cur, start, end, text, t: Date.now(), c: hlCol()};
   marks.push(m); saveMarks(); s.removeAllRanges(); selBar.hidden = true;
-  markOffsets($('#page'), start, end, 'hl', {mid: m.id});
+  markOffsets($('#page'), start, end, 'hl' + (m.c !== 'y' ? ' c-' + m.c : ''), {mid: m.id});
   hlPopup(m.id); hlNoteEdit(m.id);
 };
 // tapping a verse number ("12:3") opens a note on that verse; the verse isn't coloured, just underlined dotted
@@ -2198,7 +2213,7 @@ $('#bHome').onclick = () => { closePanels(); if (B && B.start) { if (cur === B.s
 $('#bHome2').onclick = () => $('#bHome').onclick();
 $('#tBack').onclick = () => goBack(); $('#tFwd').onclick = () => goFwd();
 function openToc(focusGo){ weekOff = 0; renderWeek(); try { tocExtras(); } catch(e){} openPanel('#pToc'); if (focusGo) setTimeout(() => $('#goIn').focus(), 30); }
-$('#bToc').onclick = () => openToc(false); $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => openPanel('#pSet');
+$('#bToc').onclick = () => openToc(false); $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => { openPanel('#pSet'); showStorage(); };
 function show(v){
   $('#lib').hidden = v !== 'lib'; rd.hidden = v !== 'rd'; $('#botbar').hidden = v !== 'rd';
   $('#bSpeak').hidden = v !== 'rd' || !canSpeak;
@@ -2725,8 +2740,13 @@ function hlNoteEdit(id){
   const el = $('#hlPop'); clearTimeout(el._t);
   el.querySelector('.hlnote').hidden = false; const ta = el.querySelector('textarea'); ta.value = m.note || ''; ta.focus();
 }
+// 3.9: four highlight colours; new highlights use the one you picked last
+const HLCOLS = {y: 'Yellow', g: 'Green', b: 'Blue', p: 'Pink'};
+function hlCol(){ let c = 'y'; try { c = localStorage.getItem('pr-hlcol') || 'y'; } catch(e){} return HLCOLS[c] ? c : 'y'; }
 function showHlPop(id){
   const m = marks.find(x => x.id === id), el = $('#hlPop');
+  el.querySelector('.hlc').hidden = !!(m && m.vn);
+  el.querySelectorAll('.hlc button').forEach(b => b.classList.toggle('on', !!m && (m.c || 'y') === b.dataset.col));
   el.querySelector('.hlnote').hidden = true;
   el.querySelector('.hltext').textContent = m && m.note ? m.note : '';
   el.querySelector('.hltext').hidden = !(m && m.note);
@@ -2736,6 +2756,14 @@ function showHlPop(id){
 }
 $('#hlPop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const el = $('#hlPop'), id = el.dataset.mid;
+  if (b.dataset.col) {
+    e.stopImmediatePropagation();
+    const m = marks.find(x => x.id === id); if (!m) return;
+    m.c = b.dataset.col; m.t2 = Date.now(); try { localStorage.setItem('pr-hlcol', m.c); } catch(e2){}
+    document.querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`).forEach(x => { x.classList.remove('c-g', 'c-b', 'c-p'); if (m.c !== 'y') x.classList.add('c-' + m.c); });
+    el.querySelectorAll('.hlc button').forEach(x => x.classList.toggle('on', x === b));
+    clearTimeout(el._t); saveMarks(); renderMarks(); return;
+  }
   if (b.dataset.act === 'note') { e.stopImmediatePropagation(); hlNoteEdit(id); return; }
   if (b.dataset.act === 'save') {
     e.stopImmediatePropagation();
@@ -2750,13 +2778,15 @@ $('#mkFilter').addEventListener('input', renderMarks);
 
 /* ---------- export highlights and notes ---------- */
 async function exportMarks(kind){
-  const hls = marks.filter(m => m.type === 'hl'), bms = marks.filter(m => m.type === 'bm');
+  // 3.9: what the list shows is what's saved - so a search or a colour picks out just those
+  const q = ($('#mkFilter').value || '').trim(), only = !!(q || mkCol);
+  const hls = shownHls(), bms = only ? [] : marks.filter(m => m.type === 'bm');
   if (!hls.length && !bms.length) { toast('No highlights or bookmarks to export yet.'); return; }
   const byPage = new Map(); for (const m of hls) { if (!byPage.has(m.page)) byPage.set(m.page, []); byPage.get(m.page).push(m); }
   const order = p => { const i = B.pages.indexOf(p); return i < 0 ? 1e9 : i; };
-  const body = [...byPage.keys()].sort((a, b) => order(a) - order(b)).map(p => `<h2>${esc(pageName(p))}</h2>` + byPage.get(p).sort((a, b) => a.start - b.start).map(m => `<p class="h">“${esc(m.text)}”</p>${m.note ? `<p class="n">${esc(m.note).replace(/\n/g, '<br>')}</p>` : ''}`).join('')).join('')
+  const body = [...byPage.keys()].sort((a, b) => order(a) - order(b)).map(p => `<h2>${esc(pageName(p))}</h2>` + byPage.get(p).sort((a, b) => a.start - b.start).map(m => `<p class="h${m.c && m.c !== 'y' ? ' c-' + m.c : ''}">“${esc(m.text)}”</p>${m.note ? `<p class="n">${esc(m.note).replace(/\n/g, '<br>')}</p>` : ''}`).join('')).join('')
     + (bms.length ? `<h2>Bookmarks</h2><ul>${bms.map(m => `<li>${esc(m.label || 'Bookmark')} — <i>${esc(pageName(m.page))}</i></li>`).join('')}</ul>` : '');
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(B.title)} – highlights and notes</title><style>body{font:12pt/1.45 Georgia,serif;max-width:46em;margin:2em auto;padding:0 1em;color:#111}h1{font-size:20pt;margin:0 0 4pt}h2{font-size:14pt;margin:18pt 0 6pt;border-bottom:1px solid #999}.h{background:#fff3b0;padding:2pt 4pt;margin:6pt 0 2pt}.n{margin:0 0 8pt 14pt;font-style:italic;color:#333}.d{color:#666;font-size:10pt}</style></head><body><h1>${esc(B.title)} – highlights and notes</h1><p class="d">${hls.length} highlight${hls.length === 1 ? '' : 's'}, ${hls.filter(m => m.note).length} with notes · ${new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'})}</p>${body}</body></html>`;
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(B.title)} – highlights and notes</title><style>body{font:12pt/1.45 Georgia,serif;max-width:46em;margin:2em auto;padding:0 1em;color:#111}h1{font-size:20pt;margin:0 0 4pt}h2{font-size:14pt;margin:18pt 0 6pt;border-bottom:1px solid #999}.h{background:#fff3b0;padding:2pt 4pt;margin:6pt 0 2pt}.h.c-g{background:#dcf5d0}.h.c-b{background:#d6ebff}.h.c-p{background:#ffe0ef}.n{margin:0 0 8pt 14pt;font-style:italic;color:#333}.d{color:#666;font-size:10pt}</style></head><body><h1>${esc(B.title)} – highlights and notes</h1><p class="d">${hls.length} highlight${hls.length === 1 ? '' : 's'}, ${hls.filter(m => m.note).length} with notes · ${new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'})}${only ? ' · only ' + [mkCol ? HLCOLS[mkCol].toLowerCase() + ' highlights' : '', q ? '“' + esc(q) + '”' : ''].filter(Boolean).join(' matching ') : ''}</p>${body}</body></html>`;
   if (kind === 'print') { printHtml(html); return; }
   const name = `${B.title} - highlights and notes.doc`, file = new File(['\ufeff' + html], name, {type: 'application/msword'});
   try { if (!matchMedia('(hover: hover)').matches && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: name}); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
@@ -2885,7 +2915,7 @@ async function syncNow(quiet){
 }
 // 3.8: the Aa choices that suit every device travel with your marks (prefs.json). Text size, font and the
 // pane's width stay per device. A choice changed here since the last sync wins; otherwise the shared one does.
-const PREF_KEYS = ['pr-refhd', 'pr-ctxhl', 'pr-pvfs', 'pr-pvfit', 'pr-bix', 'pr-land', 'pr-dim', 'pr-night', 'pr-rate'];
+const PREF_KEYS = ['pr-hlcol', 'pr-refhd', 'pr-ctxhl', 'pr-pvfs', 'pr-pvfit', 'pr-bix', 'pr-land', 'pr-dim', 'pr-night', 'pr-rate'];
 async function syncPrefs(){
   const cur0 = await gh('GET', 'contents/prefs.json');
   let remote = {}; if (cur0 && cur0.content) { try { remote = JSON.parse(unb64(cur0.content)) || {}; } catch(e){} }
@@ -2984,6 +3014,14 @@ async function renderBible(books){
   const day = p.r.filter(x => x[3] === today || x[4] === today).sort(order);
   const next = p.r.filter(x => !x[4] && x[3] > today && x[3] <= hi).sort(order);
   const read = p.r.filter(x => x[4]).length;
+  // 3.9: once a day, the first time the reader opens, a reminder if today's chapters aren't ticked yet
+  try {
+    const todo = day.filter(x => !x[4]);
+    if (todo.length && localStorage.getItem('pr-brremind') !== today) {
+      localStorage.setItem('pr-brremind', today);
+      setTimeout(() => toast('Today’s Bible reading: ' + todo.map(x => brName(x[0]) + ' ' + x[1]).join(', ') + ' – not ticked yet.'), 900);
+    }
+  } catch(e){}
   const row = (x, cls) => {
     let link = ''; for (const b of books) { const t = notesFor(b, brName(x[0]) + ' ' + x[1]); if (t) { link = `<a class="brn" href="#" data-brgo="${esc(b.id)}|${esc(t.page)}|${esc(t.anchor)}">Notes ›</a>`; break; } }
     const k = x[0] + '|' + x[1] + '|' + x[2];
@@ -3518,6 +3556,15 @@ let pvSize = null; try { pvSize = JSON.parse(localStorage.getItem('pr-pvsize') |
   window.refHdReload = () => { try { const j = JSON.parse(localStorage.getItem('pr-refhd') || 'null'); if (j) { v = j; apply(); } } catch(e){} };
   apply();
 })();
+async function showStorage(){
+  try {
+    const books = (await all('books')).sort((a, b) => (b.bytes || 0) - (a.bytes || 0));
+    const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(0.1, n / 1e6).toFixed(1) + ' MB';
+    let line = '';
+    if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); line = `Using <b>${mb(e.usage || 0)}</b>${e.quota ? ` of about ${mb(e.quota)} this browser allows` : ''}.`; }
+    $('#stoInfo').innerHTML = (line || '') + (books.length ? `<ul>${books.map(b => `<li>${esc(b.title)} – ${mb(b.bytes || 0)}${b.updated ? ' · updated ' + esc(new Date(b.updated).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})) : ''}</li>`).join('')}</ul>` : '<br>No books yet.');
+  } catch(e) { $('#stoInfo').textContent = 'This browser can’t say how much space is used.'; }
+}
 let pvFs = -6; try { const v = localStorage.getItem('pr-pvfs'); if (v !== null && ['-6', '-3', '0', '3'].includes(v)) pvFs = +v; } catch(e){}
 {
   const seg = $('#sPvF'), mark = () => { for (const b of seg.children) b.setAttribute('aria-pressed', +b.dataset.v === pvFs); };
@@ -3874,6 +3921,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.9', 'Highlights come in yellow, green, blue or pink – tap one to change its colour (new ones use your last choice). The marks list can show one colour, and saving or printing them follows your search and colour. Aa shows how much space the reader uses on this device.'],
   ['3.8.3', 'Aa › Scripture headings: pick the colour and boldness of headings like “1Peter 3:11” in pop-ups and beside.'],
   ['3.8.2', 'The scripture headings (like “1Peter 3:11”) in verse pop-ups and in the pane beside are blue, so they stand out.'],
   ['3.8.1', 'A verse range like “Ecclesiastes 4:9-12a” (with a letter or comma after it) now shows and highlights all the verses, not just the first.'],
@@ -4084,7 +4132,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.8.3', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.9', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
