@@ -174,6 +174,9 @@ body.night.dimimg :is(#page,#sdPage,#pvB) img{filter:brightness(.72) contrast(1.
 #pvGo{color:var(--rib);font-weight:700}
 #pvB{overflow:auto;padding:10px 16px 14px;overflow-wrap:break-word}
 #pvTr{font-weight:600}#pvTr.on{background:color-mix(in srgb,var(--rib) 16%,transparent)}
+#side.parmode #sdMain,#side.parmode #sdNav{display:none}
+.sdpar .trr{font:700 .9em "Source Sans 3",sans-serif;color:var(--link,#2f55b4);margin:1em 0 .1em}.sdpar .trs{border:none;margin:0;padding:0}.sdpar .trmsg{font-size:.9em;color:var(--mute)}
+#bPar.on{background:color-mix(in srgb,var(--rib) 16%,transparent);border-radius:10px}
 .trs{margin-top:12px;border-top:1px solid var(--rule);padding-top:6px;font-size:.92em}.trs .trh{font:700 .78em "Source Sans 3",sans-serif;letter-spacing:.02em;color:var(--mute);margin:.7em 0 .15em}.trs .trr{font:700 .82em "Source Sans 3",sans-serif;color:var(--link,#2f55b4);margin:.9em 0 0}.trs p{margin:0 0 .2em;line-height:1.5}.trs sup{font-size:.7em;color:#c0392b;margin-right:2px}.trs .trmsg{font-size:.85em;color:var(--mute)}.trs a.trmore{display:inline-block;margin-top:.6em;font-size:.85em}
 #hlPop .trs{max-height:42vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:10px;padding:4px 10px 8px;border:none;margin-top:4px}
 #sTrL{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 12px;margin:4px 0}#sTrL label{display:flex;gap:8px;align-items:center;font-size:15px}
@@ -508,6 +511,7 @@ body.night #nextCh{background:#3f7d6a}
   <button id="bMark" aria-label="Bookmarks and highlights" title="Bookmarks and highlights" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
   <button id="bToc" aria-label="Contents" title="Contents" hidden><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
   <button id="bSpeak" aria-label="Read aloud" title="Read this page aloud" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  <button id="bPar" aria-label="Other translations beside" title="Other translations beside this chapter" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 5h7v14H3zM14 5h7v14h-7M5.5 9h2M5.5 12h2M16.5 9h2M16.5 12h2"/></svg></button>
   <button id="bFind" aria-label="Search" title="Search" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
   <button id="bSet" aria-label="Display settings" title="Display settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M6 14h6M15 19l3-8 3 8M16 17h4"/></svg></button>
 </div>
@@ -1528,6 +1532,7 @@ async function go(path, anchor, pos, push = true){
   $('#bPrev').hidden = $('#bNext').hidden = B.pages.length < 2;
   await applyHighlights();
   try { applyBix(); } catch(e){ console.warn(e); $('#bix').hidden = true; }
+  try { parAfterGo(); } catch(e){}
   await Promise.race([Promise.all([...pg.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 1500))]);
   restoring = true;
   if (anchor) jump(anchor); else setPos(pos || 0);
@@ -1776,7 +1781,7 @@ async function showPreview(a, tapped){
   if (node._mine && node._mine.previousElementSibling) pvB.scrollTop = node._mine.offsetTop - pvB.offsetTop - 4;
   if (tapped || S.pv !== 'hover') pvLock();
 }
-function hidePreview(){ if (tts.on && tts.parts.some(x => x.el && x.el.closest && x.el.closest('#pvB'))) stopSpeak(); clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; pv.hidden = true; pvFor = null; pv.classList.remove('modal'); $('#pvScrim').hidden = true; const tb = $('#pvTr'); if (tb) tb.classList.remove('on'); }
+function hidePreview(){ if (tts.on && tts.parts.some(x => x.el && x.el.closest && x.el.closest('#pvB'))) stopSpeak(); clearTimeout(pvTimer); clearTimeout(pvHideT); pvSeq++; pv.hidden = true; pvFor = null; pv.classList.remove('modal'); $('#pvScrim').hidden = true; const tb = $('#pvTr'); if (tb) tb.classList.remove('on'); const sb = $('#pvSide'); if (sb) sb.textContent = 'Beside'; }
 // The pop-up stays put until it's closed (✕, Esc, or a tap outside it) once it's "modal": straight away when it was
 // opened by a tap, and - with "Show on hover" - as soon as the mouse moves into it.
 function pvLock(){ if (pv.hidden) return; clearTimeout(pvHideT); clearTimeout(pvTimer); pv.classList.add('modal'); $('#pvScrim').hidden = false; }
@@ -2252,7 +2257,7 @@ const clearCtx = () => { try { CSS.highlights && CSS.highlights.delete('ctx'); }
 // Beside: just the verses the pop-up showed (their links still work in the pane)
 async function openSideVerses(v, node, push = true, top = 0){
   if (!wideScreen()) { go(v.page, v.anchor || null, 0); return; }
-  hidePreview(); clearCtx();
+  hidePreview(); clearCtx(); if (par.on) parOff();
   if (push && sd.path) { sd.hist.push(sdState()); sd.fwd = []; }
   sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = [];
   sd.path = v.page; sd.verses = {v, html: node.innerHTML};
@@ -2282,7 +2287,7 @@ async function openSideCtx(v){
 const wideScreen = () => matchMedia('(min-width: 800px)').matches;
 async function openSide(path, anchor, push = true, top){
   if (!wideScreen()) { go(path, anchor, 0); return; }
-  hidePreview(); clearCtx();
+  hidePreview(); clearCtx(); if (par.on) parOff();
   if (push && sd.path) { sd.hist.push(sdState()); sd.fwd = []; }
   sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = [];
   const {doc, body} = await preparePage(path, isDark(), sd.urls);
@@ -2299,7 +2304,7 @@ async function openSide(path, anchor, push = true, top){
   if (el && p.contains(el)) sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top; else sc.scrollTop = top || 0;
   markWide(p); markTimers(p);
 }
-function closeSide(){ clearCtx(); try { if (B) localStorage.removeItem('pr-side-' + B.id); } catch(e){} sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = []; sd.path = null; sd.hist = []; sd.fwd = []; sd.verses = null; $('#sdPage').replaceChildren(); $('#side').hidden = true; $('#main').classList.remove('split'); }
+function closeSide(){ if (par.on) parOff(); clearCtx(); try { if (B) localStorage.removeItem('pr-side-' + B.id); } catch(e){} sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = []; sd.path = null; sd.hist = []; sd.fwd = []; sd.verses = null; $('#sdPage').replaceChildren(); $('#side').hidden = true; $('#main').classList.remove('split'); }
 function refreshSide(){ if (sd.path && !sd.verses) openSide(sd.path, null, false, $('#sdScroll').scrollTop); }
 function sdRestore(h){ if (h.verses) { const n = document.createElement('div'); n.innerHTML = h.verses.html; openSideVerses(h.verses.v, n, false, h.top); } else openSide(h.path, null, false, h.top); }
 function sideFollow(a){
@@ -2343,7 +2348,12 @@ function besideClick(e){
 }
 $('#page').addEventListener('click', e => { if ((e.ctrlKey || e.metaKey) && besideClick(e)) e.stopImmediatePropagation(); }, true);
 $('#page').addEventListener('auxclick', e => { if (e.button === 1) besideClick(e); });
-$('#pvSide').onclick = () => { const v = pvView; if (!v) return hidePreview(); const n = pvB.firstElementChild ? pvB.firstElementChild.cloneNode(true) : document.createElement('div'); hidePreview(); openSideVerses(v, n); };
+$('#pvSide').onclick = () => {
+  const v = pvView; if (!v) return hidePreview();
+  const n = pvB.firstElementChild ? pvB.firstElementChild.cloneNode(true) : document.createElement('div');
+  const tr = pvB.querySelector('.trs'); if (tr) { const w = document.createElement('div'); w.append(n, tr.cloneNode(true)); hidePreview(); openSideVerses(v, w); return; }
+  hidePreview(); openSideVerses(v, n);
+};
 $('#pvCtx').onclick = () => { const v = pvView; hidePreview(); if (v) openSideCtx(v); };
 function updPvSide(){ $('#pvSide').hidden = $('#pvCtx').hidden = !wideScreen(); const t = $('#pvTr'); if (t) t.classList.remove('on'); }
 addEventListener('resize', () => { updPvSide(); if (!wideScreen() && sd.path) closeSide(); clearTimeout(wideT); wideT = setTimeout(() => { markWide($('#page')); markWide($('#sdPage')); }, 250); });
@@ -3644,10 +3654,69 @@ async function showTranslations(host, items){
   const gw = 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(refs.join('; ')) + '&version=NIV;ESV;NASB1995;NKJV';
   box.innerHTML = html + (trouble ? `<p class="trmsg">${esc(trouble)}</p>` : '') + `<a class="trmore" href="${gw}" target="_blank" rel="noopener">More translations (NIV, ESV…) on Bible Gateway ›</a>`;
 }
+// 3.11: the pane beside follows the Bible chapter you're reading, showing the verses on screen in your chosen
+// translations. Each translation is fetched a whole chapter at a time (1 ask per chapter), then kept.
+const par = {on: false, key: '', t: 0};
+function parBook(){ return cur ? bibleNum(String(cur).split('/').pop().replace(/\.html?$/i, '')) : 0; }
+function parAfterGo(){
+  const bn = parBook(), b = $('#bPar');
+  b.hidden = !(bn && wideScreen()); b.classList.toggle('on', par.on && !b.hidden);
+  if (par.on) { if (b.hidden) parOff(); else { par.key = ''; parUpdate(); } }
+}
+function parVisible(){
+  // the verse running at the top of the screen, then every verse that starts on screen
+  const top = rd.getBoundingClientRect().top, bot = top + rd.clientHeight, vs = []; let prev = null;
+  for (const a of $('#page').querySelectorAll('[id^="chpt_" i]')) {
+    const m = a.id.match(/^chpt_(\d+)_(\d+)$/i); if (!m) continue;
+    const y = a.getBoundingClientRect().top;
+    if (y < top + 2) prev = [+m[1], +m[2]]; else if (y <= bot) vs.push([+m[1], +m[2]]); else break;
+  }
+  if (prev) vs.unshift(prev);
+  return vs.slice(0, 12);
+}
+async function parUpdate(){
+  if (!par.on) return;
+  const bn = parBook(); if (!bn) return;
+  const vs = parVisible(); if (!vs.length) return;
+  const key = cur + '|' + vs.map(v => v.join(':')).join(',');
+  if (key === par.key) return; par.key = key;
+  const p = $('#sdPage');
+  if (!p.querySelector('.sdpar')) p.innerHTML = '<div class="sdpar"><p class="trmsg">Looking them up…</p></div>';
+  $('#sdT').textContent = BIBLE[bn - 1][1] + ' ' + vs[0][0] + ' – other translations';
+  const chosen = trChosen(), box = p.querySelector('.sdpar');
+  if (!chosen.length) { box.innerHTML = '<p class="trmsg">No translations are ticked – tick some in Aa › Other translations.</p>'; return; }
+  const chs = [...new Set(vs.map(v => v[0]))], got = {}; let trouble = '';
+  for (const c of chs) for (const t of chosen) {
+    try { got[t + '|' + c] = await trGet(BIBLE[bn - 1][1] + ' ' + c, t); }
+    catch(e) { if (e.message === 'busy') { trouble = 'The translations service is busy – this fills in again in half a minute.'; break; } if (e.message !== 'missing') { trouble = 'Couldn’t reach the translations – they need the internet.'; break; } }
+    if (par.key !== key) return;            // you've scrolled on meanwhile
+  }
+  const names = Object.fromEntries(TRANS);
+  let html = '';
+  for (const [c, v] of vs) {
+    html += `<p class="trr">${c}:${v}</p>`;
+    for (const t of chosen) { const j = got[t + '|' + c]; const x = j && j.v.find(y => y[0] === c && y[1] === v); if (x) html += `<p class="trh">${esc(names[t] || t)}</p><p>${esc(x[2])}</p>`; }
+  }
+  if (par.key !== key) return;
+  box.innerHTML = '<div class="trs">' + html + '</div>' + (trouble ? `<p class="trmsg">${esc(trouble)}</p>` : '');
+  if (trouble) { par.key = ''; clearTimeout(par.t); par.t = setTimeout(parUpdate, 31000); }
+}
+function parOn(){
+  if (!wideScreen()) return;
+  clearCtx(); sd.urls.forEach(u => URL.revokeObjectURL(u)); sd.urls = [];
+  sd.path = null; sd.verses = null; sd.hist = []; sd.fwd = []; sdButtons();
+  $('#sdPage').innerHTML = ''; $('#sdScroll').style.backgroundColor = ''; $('#sdScroll').scrollTop = 0;
+  $('#side').hidden = false; $('#main').classList.add('split');
+  par.on = true; par.key = ''; $('#bPar').classList.add('on'); $('#side').classList.add('parmode');
+  parUpdate();
+}
+function parOff(){ par.on = false; par.key = ''; $('#bPar').classList.remove('on'); $('#side').classList.remove('parmode'); }
+$('#bPar').onclick = () => { if (par.on) { parOff(); closeSide(); } else parOn(); };
+rd.addEventListener('scroll', () => { if (par.on) { clearTimeout(par.t); par.t = setTimeout(parUpdate, 350); } }, {passive: true});
 $('#pvTr').onclick = () => {
   const b = $('#pvTr'), host = $('#pvB');
-  if (b.classList.contains('on')) { b.classList.remove('on'); host.querySelectorAll('.trs').forEach(x => x.remove()); return; }
-  if (!pvView) return; b.classList.add('on');
+  if (b.classList.contains('on')) { b.classList.remove('on'); $('#pvSide').textContent = 'Beside'; host.querySelectorAll('.trs').forEach(x => x.remove()); return; }
+  if (!pvView) return; b.classList.add('on'); $('#pvSide').textContent = 'Beside with translations';
   showTranslations(host, pvView.items).then(() => { const t = host.querySelector('.trs'); if (t) t.scrollIntoView({block: 'nearest', behavior: 'smooth'}); });
 };
 let pvFs = -6; try { const v = localStorage.getItem('pr-pvfs'); if (v !== null && ['-6', '-3', '0', '3'].includes(v)) pvFs = +v; } catch(e){}
@@ -4006,6 +4075,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.11', 'Translations beside: while reading a Bible chapter on a wide screen, the new top-bar button opens the pane with the verses on screen in your chosen translations, keeping up as you scroll. In a verse pop-up with Translations showing, Beside becomes “Beside with translations”.'],
   ['3.10', 'Translations: a button in verse pop-ups (and in the box when you tap a verse number) shows the verses in other translations – KJV, ASV, Berean, World English and more, chosen in Aa › Other translations – with a link to Bible Gateway for NIV, ESV and others.'],
   ['3.9', 'Highlights come in yellow, green, blue or pink – tap one to change its colour (new ones use your last choice). The marks list can show one colour, and saving or printing them follows your search and colour. Aa shows how much space the reader uses on this device.'],
   ['3.8.3', 'Aa › Scripture headings: pick the colour and boldness of headings like “1Peter 3:11” in pop-ups and beside.'],
@@ -4218,7 +4288,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.10', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.11', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
