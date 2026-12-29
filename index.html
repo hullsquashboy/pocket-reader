@@ -177,7 +177,7 @@ body.night.dimimg :is(#page,#sdPage,#pvB) img{filter:brightness(.72) contrast(1.
 #side.parmode #sdMain,#side.parmode #sdNav{display:none}
 .sdpar .trr{font:700 .9em "Source Sans 3",sans-serif;color:var(--link,#2f55b4);margin:1em 0 .1em}.sdpar .trs{border:none;margin:0;padding:0}.sdpar .trmsg{font-size:.9em;color:var(--mute)}
 #bPar.on{background:color-mix(in srgb,var(--rib) 16%,transparent);border-radius:10px}
-.trs{margin-top:12px;border-top:1px solid var(--rule);padding-top:6px;font-size:.92em}.trs .trh{font:700 .78em "Source Sans 3",sans-serif;letter-spacing:.02em;color:var(--mute);margin:.7em 0 .15em}.trs .trr{font:700 .82em "Source Sans 3",sans-serif;color:var(--link,#2f55b4);margin:.9em 0 0}.trs p{margin:0 0 .2em;line-height:1.5}.trs sup{font-size:.7em;color:#c0392b;margin-right:2px}.trs .trmsg{font-size:.85em;color:var(--mute)}.trs a.trmore{display:inline-block;margin-top:.6em;font-size:.85em}
+.trs{margin-top:12px;border-top:1px solid var(--rule);padding-top:6px;font-size:.92em}.trs .trh{font:700 .78em "Source Sans 3",sans-serif;letter-spacing:.02em;color:var(--trh,var(--mute));font-weight:var(--trhw,700);margin:.7em 0 .15em}.trs .trr{font:700 .82em "Source Sans 3",sans-serif;color:var(--link,#2f55b4);margin:.9em 0 0}.trs p{margin:0 0 .2em;line-height:1.5}.trs sup{font-size:.7em;color:#c0392b;margin-right:2px}.trs .trmsg{font-size:.85em;color:var(--mute)}.trs a.trmore{display:inline-block;margin-top:.6em;font-size:.85em}
 #hlPop .trs{max-height:42vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:10px;padding:4px 10px 8px;border:none;margin-top:4px}
 #sTrL{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 12px;margin:4px 0}#sTrL label{display:flex;gap:8px;align-items:center;font-size:15px}
 #pvB p{margin:0 0 .3em}#pvB .pvmore{color:var(--mute);font-style:italic}#pvB table{border-collapse:collapse}#pvB td{border:1px solid var(--rule);padding:0 .3em}
@@ -272,7 +272,7 @@ main.dragging{cursor:col-resize;user-select:none}main.dragging #rd,main.dragging
 .sdh button{min-height:38px;font-size:14px}
 #side{position:absolute}#sdNav{position:absolute;right:14px;bottom:12px;display:flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--bar) 92%,transparent);border:1px solid var(--rule);box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:3}#sdNav button{min-width:42px;min-height:40px;border-radius:9px}#sdNav button:disabled{opacity:.35}
 #sdScroll{padding-bottom:64px}
-.ctxrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 6px}.ctxrow label{display:flex;align-items:center;gap:6px;font-size:15px}.ctxrow input[type=color]{width:46px;height:34px;padding:0;border:1px solid var(--rule);border-radius:8px;background:none}.ctxa input{width:140px}#sRhR,#sCtxR{width:auto;flex:none;padding:6px 14px;margin:0;min-height:34px}#sCtxV{min-width:3.2em;font-size:14px;opacity:.8}.ctxsample{margin:2px 0 6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-size:15px;line-height:1.5}
+.ctxrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 6px}.ctxrow label{display:flex;align-items:center;gap:6px;font-size:15px}.ctxrow input[type=color]{width:46px;height:34px;padding:0;border:1px solid var(--rule);border-radius:8px;background:none}.ctxa input{width:140px}#sTrhR,#sRhR,#sCtxR{width:auto;flex:none;padding:6px 14px;margin:0;min-height:34px}#sCtxV{min-width:3.2em;font-size:14px;opacity:.8}.ctxsample{margin:2px 0 6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-size:15px;line-height:1.5}
 .sdverses .pvref,#sRhS .pvref{font:700 .85em "Source Sans 3",sans-serif;color:var(--link,#2f55b4);margin:.6em 0 .2em}
 #sdScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #sdPage{padding-bottom:30vh}
@@ -637,8 +637,10 @@ body.night #nextCh{background:#3f7d6a}
       <p class="note">The colour of the verses you open with <b>Beside in context</b>. Move Strength left to make it more see-through. This is set for this device.</p>
       <h4>Other translations</h4>
       <div id="sTrL"></div>
+      <div class="ctxrow"><label>ESV key <input id="sEsvK" type="password" autocomplete="off" spellcheck="false" placeholder="paste your free key from api.esv.org" style="width:290px"></label></div>
+      <div class="ctxrow"><label>Translation names: colour <input type="color" id="sTrhC" aria-label="Colour of the translation names"></label><label>Boldness <select id="sTrhW"><option value="400">Normal</option><option value="600">Semi-bold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label><button class="addbm" id="sTrhR">Reset</button></div>
       <div class="ctxrow"><label>Pane colour <select id="sTrBg"><option value="book">Like the Bible pages</option><option value="plain">Plain</option><option value="pick">A colour I pick</option></select></label><label id="sTrBgP" hidden>Colour <input type="color" id="sTrBgC" aria-label="Pane colour"></label></div>
-      <p class="note">The <b>Translations</b> button in a verse pop-up (and in the box when you tap a verse number) shows the verses in the ones ticked here. They come from bible-api.com, so they need the internet; the older versions are public domain. For NIV, ESV and others, the pop-up links to Bible Gateway.</p>
+      <p class="note">The <b>Translations</b> button in a verse pop-up (and in the box when you tap a verse number) shows the verses in the ones ticked here. Ones marked “in your book” were put in by the Reader Builder and work without the internet; the others come from bible-api.com, bible.org (NET) and Crossway (ESV, with your own free key from api.esv.org), so they need the internet. For more, the pop-up links to Bible Gateway.</p>
       <h4>Scripture headings in pop-ups and beside</h4>
       <div class="ctxrow"><label>Colour <input type="color" id="sRhC" aria-label="Heading colour"></label><label>Boldness <select id="sRhW"><option value="400">Normal</option><option value="600">Semi-bold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label><button class="addbm" id="sRhR">Reset</button></div>
       <p class="ctxsample" id="sRhS"><span class="pvref" style="display:block;font-family:'Source Sans 3',sans-serif;font-size:.9em">1Peter 3:11</span>Let him turn away from what is bad and do what is good…</p>
@@ -2226,7 +2228,7 @@ $('#bHome').onclick = () => { closePanels(); if (B && B.start) { if (cur === B.s
 $('#bHome2').onclick = () => $('#bHome').onclick();
 $('#tBack').onclick = () => goBack(); $('#tFwd').onclick = () => goFwd();
 function openToc(focusGo){ weekOff = 0; renderWeek(); try { tocExtras(); } catch(e){} openPanel('#pToc'); if (focusGo) setTimeout(() => $('#goIn').focus(), 30); }
-$('#bToc').onclick = () => openToc(false); $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => { openPanel('#pSet'); showStorage(); };
+$('#bToc').onclick = () => openToc(false); $('#bFind').onclick = () => openPanel('#pFind'); $('#bSet').onclick = () => { openPanel('#pSet'); showStorage(); trList(); };
 function show(v){
   $('#lib').hidden = v !== 'lib'; rd.hidden = v !== 'rd'; $('#botbar').hidden = v !== 'rd';
   $('#bSpeak').hidden = v !== 'rd' || !canSpeak;
@@ -2941,7 +2943,7 @@ async function syncNow(quiet){
 }
 // 3.8: the Aa choices that suit every device travel with your marks (prefs.json). Text size, font and the
 // pane's width stay per device. A choice changed here since the last sync wins; otherwise the shared one does.
-const PREF_KEYS = ['pr-trbg', 'pr-trans', 'pr-hlcol', 'pr-refhd', 'pr-ctxhl', 'pr-pvfs', 'pr-pvfit', 'pr-bix', 'pr-land', 'pr-dim', 'pr-night', 'pr-rate'];
+const PREF_KEYS = ['pr-trhd', 'pr-trbg', 'pr-trans', 'pr-hlcol', 'pr-refhd', 'pr-ctxhl', 'pr-pvfs', 'pr-pvfit', 'pr-bix', 'pr-land', 'pr-dim', 'pr-night', 'pr-rate'];
 async function syncPrefs(){
   const cur0 = await gh('GET', 'contents/prefs.json');
   let remote = {}; if (cur0 && cur0.content) { try { remote = JSON.parse(unb64(cur0.content)) || {}; } catch(e){} }
@@ -2959,6 +2961,7 @@ async function syncPrefs(){
   if (send) await gh('PUT', 'contents/prefs.json', {message: 'Settings from ' + (navigator.platform || 'a device'), content: b64(JSON.stringify(remote)), ...(cur0 && cur0.sha ? {sha: cur0.sha} : {})});
   if (took.length) toast('Settings from your other device were brought in. They show fully the next time you open the reader.');
   if (took.includes('pr-ctxhl')) try { window.ctxHlReload && window.ctxHlReload(); } catch(e){}
+  if (took.includes('pr-trhd')) try { window.trhReload && window.trhReload(); } catch(e){}
   if (took.includes('pr-trbg')) try { window.trBgReload && window.trBgReload(); } catch(e){}
   if (took.includes('pr-trans')) try { window.trReload && window.trReload(); } catch(e){}
   if (took.includes('pr-refhd')) try { window.refHdReload && window.refHdReload(); } catch(e){}
@@ -3594,13 +3597,46 @@ async function showStorage(){
   } catch(e) { $('#stoInfo').textContent = 'This browser can’t say how much space is used.'; }
 }
 // 3.10: the verses in other translations (bible-api.com - free, public-domain versions; at most 15 asks in 30 s)
-const TRANS = [['kjv', 'King James Version'], ['asv', 'American Standard Version (1901)'], ['bsb', 'Berean Standard Bible'], ['webbe', 'World English Bible (British)'], ['web', 'World English Bible'], ['bbe', 'Bible in Basic English'], ['darby', 'Darby Bible'], ['dra', 'Douay-Rheims (1899)'], ['oeb-cw', 'Open English Bible (Commonwealth)'], ['rv1909', 'Reina-Valera 1909 (Spanish)'], ['luther1912', 'Luther Bible 1912 (German)'], ['clementine', 'Latin Vulgate (Clementine)']];
-function trChosen(){ let v = null; try { v = JSON.parse(localStorage.getItem('pr-trans') || 'null'); } catch(e){} return Array.isArray(v) ? v.filter(k => TRANS.some(t => t[0] === k)) : ['kjv', 'asv', 'bsb', 'webbe']; }
-(() => {
+const BOOKBIB = [['engylt', "Young's Literal Translation"], ['eng-Brenton', "Brenton's English Septuagint"], ['engwebster', 'Noah Webster Bible'], ['engwebpb', 'World English Bible (British)'], ['engasv', 'American Standard Version (1901)'], ['engDBY', 'Darby Bible'], ['engkjvcpb', 'King James Version'], ['engbsb', 'Berean Standard Bible']];
+const TRANS = [['net', 'NET Bible'], ['esv', 'English Standard Version (needs your free key)'], ['kjv', 'King James Version'], ['asv', 'American Standard Version (1901)'], ['bsb', 'Berean Standard Bible'], ['webbe', 'World English Bible (British)'], ['web', 'World English Bible'], ['bbe', 'Bible in Basic English'], ['darby', 'Darby Bible'], ['dra', 'Douay-Rheims (1899)'], ['oeb-cw', 'Open English Bible (Commonwealth)'], ['rv1909', 'Reina-Valera 1909 (Spanish)'], ['luther1912', 'Luther Bible 1912 (German)'], ['clementine', 'Latin Vulgate (Clementine)']];
+// 3.12: the Bibles the builder put in this book (bibles/<id>.json) - offline, no limit
+let bookBibs = [], bookBibsFor = '';
+async function findBookBibs(){
+  if (!B) { bookBibs = []; return; }
+  if (bookBibsFor === B.id + '|' + (B.updated || B.built || '')) return;
+  const got = [];
+  for (const [id, name] of BOOKBIB) { try { if (await fileRec('bibles/' + id + '.json')) got.push(['bk:' + id, name + ' – in your book']); } catch(e){} }
+  bookBibs = got; bookBibsFor = B.id + '|' + (B.updated || B.built || '');
+}
+const allTrans = () => [...bookBibs, ...TRANS];
+function trChosen(){ let v = null; try { v = JSON.parse(localStorage.getItem('pr-trans') || 'null'); } catch(e){} return Array.isArray(v) ? v.filter(k => allTrans().some(t => t[0] === k)) : ['kjv', 'asv', 'bsb', 'webbe']; }
+async function trList(){
+  await findBookBibs();
   const box = $('#sTrL'), on = trChosen();
-  box.innerHTML = TRANS.map(t => `<label><input type="checkbox" value="${t[0]}"${on.includes(t[0]) ? ' checked' : ''}> ${esc(t[1])}</label>`).join('');
-  box.addEventListener('change', () => { try { localStorage.setItem('pr-trans', JSON.stringify([...box.querySelectorAll('input:checked')].map(x => x.value))); } catch(e){} prefChanged(); });
-  window.trReload = () => { const v = trChosen(); box.querySelectorAll('input').forEach(x => x.checked = v.includes(x.value)); };
+  box.innerHTML = allTrans().map(t => `<label><input type="checkbox" value="${t[0]}"${on.includes(t[0]) ? ' checked' : ''}> ${esc(t[1])}</label>`).join('');
+}
+(() => {
+  const box = $('#sTrL');
+  trList();
+  box.addEventListener('change', () => {
+    // a Bible in another book you've ticked stays ticked here too
+    let keep = []; try { keep = (JSON.parse(localStorage.getItem('pr-trans') || '[]') || []).filter(k => String(k).startsWith('bk:') && !box.querySelector(`input[value="${CSS.escape(k)}"]`)); } catch(e){}
+    try { localStorage.setItem('pr-trans', JSON.stringify([...keep, ...[...box.querySelectorAll('input:checked')].map(x => x.value)])); } catch(e){} prefChanged();
+  });
+  window.trReload = () => trList();
+  // the ESV key stays on this device
+  const k = $('#sEsvK'); try { k.value = localStorage.getItem('pr-esvkey') || ''; } catch(e){}
+  k.addEventListener('change', () => { try { localStorage.setItem('pr-esvkey', k.value.trim()); } catch(e){} trCache.forEach((v, key) => { if (key.startsWith('esv|')) trCache.delete(key); }); });
+  // the look of the translation names
+  const DEF = {c: '', w: 700}; let hv = {...DEF};
+  try { const j = JSON.parse(localStorage.getItem('pr-trhd') || 'null'); if (j) hv = j; } catch(e){}
+  const apply = () => { const r = document.documentElement.style; if (hv.c) r.setProperty('--trh', hv.c); else r.removeProperty('--trh'); r.setProperty('--trhw', String(hv.w)); $('#sTrhC').value = hv.c || '#6b6b6b'; $('#sTrhW').value = String(hv.w); };
+  const save = () => { try { localStorage.setItem('pr-trhd', JSON.stringify(hv)); } catch(e){} prefChanged(); };
+  $('#sTrhC').addEventListener('input', e => { hv.c = e.target.value; apply(); save(); });
+  $('#sTrhW').addEventListener('change', e => { hv.w = +e.target.value; apply(); save(); });
+  $('#sTrhR').onclick = () => { hv = {...DEF}; apply(); save(); };
+  window.trhReload = () => { try { const j = JSON.parse(localStorage.getItem('pr-trhd') || 'null'); if (j) { hv = j; apply(); } } catch(e){} };
+  apply();
 })();
 // the passage each pop-up item points to, as "1 Peter 3:11" or "Ecclesiastes 4:9-12"
 function trRefs(items){
@@ -3616,8 +3652,60 @@ function trRefs(items){
   return out;
 }
 const trCache = new Map();
+// "1 Peter 3:11", "Ecclesiastes 4:9-12", "Daniel 1:5-2:3" or a whole chapter "Ezekiel 12"
+function trParse(q){
+  const m = String(q).match(/^(.+?)\s+(\d+)(?::(\d+)(?:-(?:(\d+):)?(\d+))?)?$/); if (!m) return null;
+  const bn = bibleNum(m[1]); if (!bn) return null;
+  const c = +m[2], v = m[3] ? +m[3] : 0, c2 = m[4] ? +m[4] : c, v2 = m[5] ? +m[5] : (m[3] ? +m[3] : 999);
+  return {bn, c, v: v || 1, c2, v2};
+}
+const inRange = (p, c, v) => (c > p.c || (c === p.c && v >= p.v)) && (c < p.c2 || (c === p.c2 && v <= p.v2));
+const bibFiles = new Map();
+async function bookBible(id){
+  if (bibFiles.has(id)) return bibFiles.get(id);
+  const r = await fileRec('bibles/' + id + '.json'); if (!r) throw new Error('missing');
+  const j = JSON.parse(new TextDecoder().decode(r.data).replace(/^\ufeff/, '')); bibFiles.set(id, j); return j;
+}
+let jsonpN = 0;
+function jsonp(url){ return new Promise((ok, no) => { const cb = '__prj' + (++jsonpN), sc = document.createElement('script'); const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
+  const t = setTimeout(() => { done(); no(new Error('offline')); }, 12000);
+  window[cb] = d => { done(); ok(d); }; sc.onerror = () => { done(); no(new Error('offline')); }; sc.src = url + '&callback=' + cb; document.head.append(sc); }); }
 async function trGet(q, t){
   const k = t + '|' + q; if (trCache.has(k)) return trCache.get(k);
+  const p = trParse(q);
+  if (t.startsWith('bk:')) {
+    // a Bible in your book
+    if (!p) throw new Error('missing');
+    const bb = await bookBible(t.slice(3)), chs = (bb.b || {})[String(p.bn)]; if (!chs) throw new Error('missing');
+    const out = [];
+    for (let c = p.c; c <= Math.min(p.c2, chs.length); c++) (chs[c - 1] || []).forEach((tx, i) => { if (tx && inRange(p, c, i + 1)) out.push([c, i + 1, tx]); });
+    if (!out.length) throw new Error('missing');
+    const j = {v: out}; trCache.set(k, j); return j;
+  }
+  if (t === 'net') {
+    let j = null; try { j = JSON.parse(localStorage.getItem('pr-tr-' + k) || 'null'); } catch(e){}
+    if (!j) {
+      const d = await jsonp('https://labs.bible.org/api/?passage=' + encodeURIComponent(q) + '&type=json&formatting=plain');
+      if (!Array.isArray(d) || !d.length) throw new Error('missing');
+      j = {v: d.map(x => [+x.chapter, +x.verse, String(x.text || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()])};
+      try { localStorage.setItem('pr-tr-' + k, JSON.stringify(j)); } catch(e){}
+    }
+    trCache.set(k, j); return j;
+  }
+  if (t === 'esv') {
+    // the ESV's terms don't allow keeping its text, so it's only remembered until the reader closes
+    let key = ''; try { key = localStorage.getItem('pr-esvkey') || ''; } catch(e){}
+    if (!key) throw new Error('nokey');
+    const r = await fetch('https://api.esv.org/v3/passage/text/?q=' + encodeURIComponent(q) + '&include-passage-references=false&include-verse-numbers=true&include-first-verse-numbers=true&include-footnotes=false&include-footnote-body=false&include-headings=false&include-short-copyright=false&include-copyright=false&include-passage-horizontal-lines=false&include-heading-horizontal-lines=false&indent-paragraphs=0&indent-poetry=false&include-selahs=true', {headers: {Authorization: 'Token ' + key}});
+    if (r.status === 401 || r.status === 403) throw new Error('badkey');
+    if (r.status === 429) throw new Error('busy');
+    if (!r.ok) throw new Error('missing');
+    const d = await r.json(), txt = (d.passages || []).join(' ');
+    const out = []; let c = p ? p.c : 1, last = 0;
+    for (const m of txt.matchAll(/\[(\d+)\]\s*([\s\S]*?)(?=\[\d+\]|$)/g)) { const v = +m[1]; if (v < last) c++; last = v; out.push([c, v, m[2].replace(/\s+/g, ' ').trim()]); }
+    if (!out.length) throw new Error('missing');
+    const j = {v: out}; trCache.set(k, j); return j;
+  }
   let j = null; try { j = JSON.parse(localStorage.getItem('pr-tr-' + k) || 'null'); } catch(e){}
   if (!j) {
     const r = await fetch('https://bible-api.com/' + encodeURIComponent(q) + '?translation=' + t);
@@ -3631,6 +3719,7 @@ async function trGet(q, t){
 async function showTranslations(host, items){
   host.querySelectorAll('.trs').forEach(x => x.remove());
   const refs = trRefs(items), box = document.createElement('div'); box.className = 'trs'; host.append(box);
+  await findBookBibs();
   const chosen = trChosen();
   if (!refs.length) { box.innerHTML = '<p class="trmsg">These verses can’t be looked up in other translations (the link doesn’t say which verse it is).</p>'; return; }
   if (!chosen.length) { box.innerHTML = '<p class="trmsg">No translations are ticked – tick some in Aa › Other translations.</p>'; return; }
@@ -3639,7 +3728,7 @@ async function showTranslations(host, items){
   for (const q of refs) {
     if (refs.length > 1) html += `<p class="trr">${esc(q)}</p>`;
     for (const t of chosen) {
-      const name = (TRANS.find(x => x[0] === t) || [t, t])[1];
+      const name = (allTrans().find(x => x[0] === t) || [t, t])[1].replace(' (needs your free key)', '');
       try {
         const j = await trGet(q, t);
         const multi = j.v.length > 1;
@@ -3647,6 +3736,9 @@ async function showTranslations(host, items){
       } catch(e) {
         if (e.message === 'busy') { trouble = 'The translations service is busy – wait half a minute and press Translations again.'; break; }
         if (e.message === 'missing') html += `<p class="trh">${esc(name)}</p><p class="trmsg">Not in this translation.</p>`;
+        else if (e.message === 'nokey') html += `<p class="trh">${esc(name)}</p><p class="trmsg">Paste your free ESV key in Aa › Other translations to see it here.</p>`;
+        else if (e.message === 'badkey') html += `<p class="trh">${esc(name)}</p><p class="trmsg">The ESV didn’t accept the key in Aa – check it was copied whole.</p>`;
+        else if (t === 'esv' || t === 'net') html += `<p class="trh">${esc(name)}</p><p class="trmsg">Couldn’t reach it just now (it needs the internet).</p>`;
         else { trouble = 'Couldn’t reach the translations – they need the internet.'; break; }
       }
       box.innerHTML = html + '<p class="trmsg">Looking them up…</p>';
@@ -3685,15 +3777,16 @@ async function parUpdate(){
   const p = $('#sdPage');
   if (!p.querySelector('.sdpar')) p.innerHTML = '<div class="sdpar"><p class="trmsg">Looking them up…</p></div>';
   $('#sdT').textContent = BIBLE[bn - 1][1] + ' ' + vs[0][0] + ' – other translations';
+  await findBookBibs();
   const chosen = trChosen(), box = p.querySelector('.sdpar');
   if (!chosen.length) { box.innerHTML = '<p class="trmsg">No translations are ticked – tick some in Aa › Other translations.</p>'; return; }
   const chs = [...new Set(vs.map(v => v[0]))], got = {}; let trouble = '';
   for (const c of chs) for (const t of chosen) {
     try { got[t + '|' + c] = await trGet(BIBLE[bn - 1][1] + ' ' + c, t); }
-    catch(e) { if (e.message === 'busy') { trouble = 'The translations service is busy – this fills in again in half a minute.'; break; } if (e.message !== 'missing') { trouble = 'Couldn’t reach the translations – they need the internet.'; break; } }
+    catch(e) { if (e.message === 'busy') { trouble = 'The translations service is busy – this fills in again in half a minute.'; break; } if (e.message === 'nokey' || e.message === 'badkey') continue; if (e.message !== 'missing' && !String(t).startsWith('bk:') && t !== 'esv' && t !== 'net') { trouble = 'Couldn’t reach some translations – they need the internet.'; } }
     if (par.key !== key) return;            // you've scrolled on meanwhile
   }
-  const names = Object.fromEntries(TRANS);
+  const names = Object.fromEntries(allTrans().map(x => [x[0], x[1].replace(' (needs your free key)', '')]));
   let html = '';
   for (const [c, v] of vs) {
     html += `<p class="trr">${c}:${v}</p>`;
@@ -4098,6 +4191,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.12', 'Translations adds the NET Bible and the ESV (with your free key from api.esv.org, in Aa), and any Bibles the Reader Builder put in your book (Young’s Literal, Brenton’s Septuagint, Webster and more) – those work offline. Aa › Other translations can colour the translation names and set how bold they are.'],
   ['3.11.1', 'Aa › Other translations › Pane colour: the translations pane can have the Bible pages’ colour (the usual), stay plain, or take a colour you pick.'],
   ['3.11', 'Translations beside: while reading a Bible chapter on a wide screen, the new top-bar button opens the pane with the verses on screen in your chosen translations, keeping up as you scroll. In a verse pop-up with Translations showing, Beside becomes “Beside with translations”.'],
   ['3.10', 'Translations: a button in verse pop-ups (and in the box when you tap a verse number) shows the verses in other translations – KJV, ASV, Berean, World English and more, chosen in Aa › Other translations – with a link to Bible Gateway for NIV, ESV and others.'],
@@ -4312,7 +4406,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.11.1', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.12', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
