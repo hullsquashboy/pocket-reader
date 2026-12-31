@@ -238,6 +238,7 @@ details.prog{margin:8px 0 4px}details.prog summary{cursor:pointer;font-size:14px
 mark.hl.hasnote{border-bottom:2px dotted var(--rib)}
 :is(#page,#sdPage) mark.hl.vn{background:none!important;color:inherit}mark.hl.vn.hasnote{border-bottom:2px dotted var(--rib)}mark.hl.vn.hasnote[data-note]::after{content:"✎";font-size:.7em;margin-left:2px;color:var(--rib)}
 #hlPop{flex-direction:column;align-items:stretch;max-width:min(420px,92vw)}
+#hlPop textarea{box-sizing:border-box;width:100%!important;max-width:100%;min-height:4.5em;max-height:45vh;resize:vertical}
 #hlPop .hldrag{display:flex;align-items:center;gap:8px;padding:2px 6px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:600 12px "Source Sans 3",sans-serif;opacity:.75}#hlPop .hldrag:active{cursor:grabbing}#hlPop .hlgrip{font-size:16px;letter-spacing:-2px}#hlPop.moved{transform:none;bottom:auto}#hlPop:not([hidden]){display:flex}
 #hlPop .hlb{display:flex;gap:4px;justify-content:flex-end}#hlPop .hltext{margin:4px 8px;font-size:15px;white-space:pre-wrap;max-height:30vh;overflow:auto}
 #hlPop textarea{width:100%;box-sizing:border-box;font:15px/1.4 "Source Sans 3",sans-serif;border:1px solid var(--rule);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
@@ -4225,6 +4226,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.12.2', 'The note box’s writing area stays inside the box: its corner makes it taller (up to half the screen) but never wider than the box.'],
   ['3.12.1', 'The notes box stays open until you close it with ✕ (saving a note no longer closes it), and you can drag it anywhere by the bar at its top – it remembers where. Double-click the bar to put it back.'],
   ['3.12', 'Translations adds the NET Bible and the ESV (with your free key from api.esv.org, in Aa), and any Bibles the Reader Builder put in your book (Young’s Literal, Brenton’s Septuagint, Webster and more) – those work offline. Aa › Other translations can colour the translation names and set how bold they are.'],
   ['3.11.1', 'Aa › Other translations › Pane colour: the translations pane can have the Bible pages’ colour (the usual), stay plain, or take a colour you pick.'],
@@ -4441,7 +4443,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.12.1', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.12.2', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
