@@ -236,8 +236,9 @@ a[data-vref]{text-decoration-style:dotted}
 details.prog{margin:8px 0 4px}details.prog summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);padding:6px 0}
 .pbar{display:inline-block;width:46px;height:7px;border-radius:4px;background:var(--rule);overflow:hidden;margin-right:8px;vertical-align:middle}.pbar i{display:block;height:100%;background:var(--rib)}
 mark.hl.hasnote{border-bottom:2px dotted var(--rib)}
-:is(#page,#sdPage) mark.hl.vn{background:none!important;color:inherit}mark.hl.vn.hasnote{border-bottom:2px dotted var(--rib)}mark.hl.vn.hasnote:last-of-type::after{content:"✎";font-size:.7em;margin-left:2px;color:var(--rib)}
-#hlPop{flex-direction:column;align-items:stretch;max-width:min(420px,92vw)}#hlPop:not([hidden]){display:flex}
+:is(#page,#sdPage) mark.hl.vn{background:none!important;color:inherit}mark.hl.vn.hasnote{border-bottom:2px dotted var(--rib)}mark.hl.vn.hasnote[data-note]::after{content:"✎";font-size:.7em;margin-left:2px;color:var(--rib)}
+#hlPop{flex-direction:column;align-items:stretch;max-width:min(420px,92vw)}
+#hlPop .hldrag{display:flex;align-items:center;gap:8px;padding:2px 6px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:600 12px "Source Sans 3",sans-serif;opacity:.75}#hlPop .hldrag:active{cursor:grabbing}#hlPop .hlgrip{font-size:16px;letter-spacing:-2px}#hlPop.moved{transform:none;bottom:auto}#hlPop:not([hidden]){display:flex}
 #hlPop .hlb{display:flex;gap:4px;justify-content:flex-end}#hlPop .hltext{margin:4px 8px;font-size:15px;white-space:pre-wrap;max-height:30vh;overflow:auto}
 #hlPop textarea{width:100%;box-sizing:border-box;font:15px/1.4 "Source Sans 3",sans-serif;border:1px solid var(--rule);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
 #hlPop .hlnote{display:flex;flex-direction:column;gap:4px;padding:4px}#hlPop .hlnote[hidden]{display:none}
@@ -577,7 +578,7 @@ body.night #nextCh{background:#3f7d6a}
   <button id="backChip" hidden type="button">↩ <span>Back</span></button>
   <div id="pv" hidden role="dialog" aria-label="Verse preview"><div id="pvGrip" title="Drag to resize · double-click for the usual size" aria-hidden="true"></div><div class="pvh"><button id="pvBack" hidden aria-label="Back in the pop-up" title="Back">‹</button><span id="pvT"></span><button id="pvSay" aria-label="Read aloud" title="Read this aloud" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="pvTr" title="See these verses in other translations">Translations</button><button id="pvSide" title="Show these verses beside this page">Beside</button><button id="pvCtx" title="Open the chapter beside this page, with these verses highlighted">Beside in context</button><button id="pvGo">Open</button><button id="pvX" aria-label="Close">✕</button></div><div id="pvB"></div></div>
   <div id="selBar" hidden><button id="hlBtn">Highlight</button><button id="ntBtn">Note</button><button id="cpBtn">Copy with reference</button><button id="spBtn">Read aloud</button><button id="shBtn">Share</button></div>
-  <div id="hlPop" hidden><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlc" aria-label="Highlight colour"><button data-col="y" class="hlsw-y" aria-label="Yellow"></button><button data-col="g" class="hlsw-g" aria-label="Green"></button><button data-col="b" class="hlsw-b" aria-label="Blue"></button><button data-col="p" class="hlsw-p" aria-label="Pink"></button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="tr" hidden>Translations</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
+  <div id="hlPop" hidden><div class="hldrag" title="Drag here to move the box"><span class="hlgrip">⠿</span><span class="hlst">Drag to move</span></div><p class="hltext" hidden></p><div class="hlnote" hidden><textarea rows="3" placeholder="Your note on this highlight"></textarea><button data-act="save">Save note</button></div><div class="hlc" aria-label="Highlight colour"><button data-col="y" class="hlsw-y" aria-label="Yellow"></button><button data-col="g" class="hlsw-g" aria-label="Green"></button><button data-col="b" class="hlsw-b" aria-label="Blue"></button><button data-col="p" class="hlsw-p" aria-label="Pink"></button></div><div class="hlb"><button data-act="note">Add a note</button><button data-act="tr" hidden>Translations</button><button data-act="remove">Remove highlight</button><button data-act="close" aria-label="Close">✕</button></div></div>
   <div class="scrim" id="scrim" hidden></div>
   <aside class="panel" id="pToc" hidden aria-label="Contents">
     <header><h3>Contents</h3><button class="x" aria-label="Close">✕</button></header>
@@ -2209,10 +2210,41 @@ function openVerseNote(vn){
 }
 function hlPopup(id){
   const el = $('#hlPop'); el.hidden = false; el.dataset.mid = id; showHlPop(id);
-  clearTimeout(el._t); el._t = setTimeout(() => { if (el.querySelector('.hlnote').hidden) el.hidden = true; }, 8000);
+  clearTimeout(el._t); hlPlace();
 }
+// 3.12.1: the box stays open until you close it (✕), and you can drag it anywhere by its top bar
+function hlPlace(){
+  const el = $('#hlPop'); let p = null; try { p = JSON.parse(localStorage.getItem('pr-hlpos') || 'null'); } catch(e){}
+  if (!p) { el.classList.remove('moved'); el.style.left = el.style.top = ''; return; }
+  const box = el.offsetParent || document.body, W = box.clientWidth, H = box.clientHeight;
+  el.classList.add('moved');
+  const x = Math.min(Math.max(0, p.x * W), Math.max(0, W - el.offsetWidth)), y = Math.min(Math.max(0, p.y * H), Math.max(0, H - el.offsetHeight));
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+}
+(() => {
+  const el = $('#hlPop'), bar = el.querySelector('.hldrag'); let d = null;
+  bar.addEventListener('pointerdown', e => {
+    const r = el.getBoundingClientRect(), box = (el.offsetParent || document.body).getBoundingClientRect();
+    el.classList.add('moved'); el.style.left = (r.left - box.left) + 'px'; el.style.top = (r.top - box.top) + 'px';
+    d = {dx: e.clientX - r.left, dy: e.clientY - r.top, box}; bar.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  bar.addEventListener('pointermove', e => {
+    if (!d) return;
+    const W = d.box.width, H = d.box.height;
+    const x = Math.min(Math.max(0, e.clientX - d.box.left - d.dx), Math.max(0, W - el.offsetWidth));
+    const y = Math.min(Math.max(0, e.clientY - d.box.top - d.dy), Math.max(0, H - el.offsetHeight));
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+  });
+  const end = () => { if (!d) return; const W = d.box.width, H = d.box.height; d = null;
+    try { localStorage.setItem('pr-hlpos', JSON.stringify({x: parseFloat(el.style.left) / W, y: parseFloat(el.style.top) / H})); } catch(e){} };
+  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+  // double-click the bar to put it back at the bottom
+  bar.addEventListener('dblclick', () => { try { localStorage.removeItem('pr-hlpos'); } catch(e){} hlPlace(); });
+})();
 $('#hlPop').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const el = $('#hlPop'); el.hidden = true;
+  const b = e.target.closest('button'); if (!b) return; const el = $('#hlPop');
+  if (b.dataset.act !== 'close' && b.dataset.act !== 'remove') return;
+  el.hidden = true;
   { const m0 = marks.find(x => x.id === el.dataset.mid); if (m0 && m0.vn && !m0.note && b.dataset.act !== 'remove') { marks = marks.filter(x => x !== m0); $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(m0.id)}"]`).forEach(x => x.replaceWith(...x.childNodes)); return; } }
   if (b.dataset.act !== 'remove') return;
   const id = el.dataset.mid; marks = marks.filter(x => x.id !== id); forgetMark(id); saveMarks();
@@ -2799,7 +2831,9 @@ $('#hlPop').addEventListener('click', e => {
     if (m && m.vn && !m.note) { marks = marks.filter(x => x.id !== id); forgetMark(id); saveMarks(); renderMarks(); $('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`).forEach(x => x.replaceWith(...x.childNodes)); el.hidden = true; toast('Note removed.'); return; }
     if (m) { saveMarks(); renderMarks(); }
     { const ms = [...$('#page').querySelectorAll(`mark.hl[data-mid="${CSS.escape(id)}"]`)]; ms.forEach(x => { x.classList.toggle('hasnote', !!(m && m.note)); delete x.dataset.note; }); if (m && m.note && ms.length) ms[ms.length - 1].dataset.note = m.note; }
-    el.hidden = true; toast(m && m.note ? 'Note saved.' : 'Note removed.'); return;
+    { const st = el.querySelector('.hlst'); st.textContent = m && m.note ? 'Saved ✓' : 'Note removed'; clearTimeout(st._t); st._t = setTimeout(() => st.textContent = 'Drag to move', 2500); }
+    el.querySelector('[data-act="note"]').textContent = m && m.note ? 'Edit note' : 'Add a note';
+    return;
   }
 }, true);
 $('#mkFilter').addEventListener('input', renderMarks);
@@ -4191,6 +4225,7 @@ syncUI(); setTimeout(() => syncNow(true), 1500); checkEvening(false);
 
 /* ---------- About and Help ---------- */
 const HISTORY = [
+  ['3.12.1', 'The notes box stays open until you close it with ✕ (saving a note no longer closes it), and you can drag it anywhere by the bar at its top – it remembers where. Double-click the bar to put it back.'],
   ['3.12', 'Translations adds the NET Bible and the ESV (with your free key from api.esv.org, in Aa), and any Bibles the Reader Builder put in your book (Young’s Literal, Brenton’s Septuagint, Webster and more) – those work offline. Aa › Other translations can colour the translation names and set how bold they are.'],
   ['3.11.1', 'Aa › Other translations › Pane colour: the translations pane can have the Bible pages’ colour (the usual), stay plain, or take a colour you pick.'],
   ['3.11', 'Translations beside: while reading a Bible chapter on a wide screen, the new top-bar button opens the pane with the verses on screen in your chosen translations, keeping up as you scroll. In a verse pop-up with Translations showing, Beside becomes “Beside with translations”.'],
@@ -4406,7 +4441,7 @@ document.addEventListener('keydown', e => { if (e.key === '?' && !/^(INPUT|TEXTA
 /* ---------- start ---------- */
 // The version of Pocket Bible Reader. It is raised every time the reader changes, and shown on the library
 // screen and at the bottom of the Aa menu; after an update the reader says which version it now is.
-const APP_VERSION = '3.12', APP_DATE = '27 December 2026';
+const APP_VERSION = '3.12.1', APP_DATE = '27 December 2026';
 $('#verSet').textContent = `Pocket Bible Reader version ${APP_VERSION} (${APP_DATE})`;
 try { const was = localStorage.getItem('pr-version'); if (was && was !== APP_VERSION) setTimeout(() => toast(`Pocket Bible Reader has been updated to version ${APP_VERSION}.`), 800); localStorage.setItem('pr-version', APP_VERSION); } catch(e){}
 applyS();
